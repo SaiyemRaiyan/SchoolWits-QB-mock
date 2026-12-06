@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "migrate": "node --env-file-if-exists=.env dist/db/migrate.js",
-    "migrate:dev": "tsx --env-file-if-exists=.env src/db/migrate.ts"
+    "migrate:dev": "tsx --env-file-if-exists=.env src/db/migrate.ts",
+    "import:supabase": "node --env-file-if-exists=.env dist/scripts/import-supabase.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

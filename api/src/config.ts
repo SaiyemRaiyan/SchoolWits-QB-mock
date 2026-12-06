@@ -16,6 +16,9 @@ const Env = z.object({
     .default("")
     .transform((s) => s.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean))
     .pipe(z.array(z.email())),
+  // Uploaded files live here on disk; nginx serves the folder at FILES_BASE_URL.
+  FILES_DIR: z.string().default("/var/lib/schoolwits/files"),
+  FILES_BASE_URL: z.url().default("https://backend.schoolwits.com/files"),
   CORS_ORIGINS: z
     .string()
     .default("http://localhost:3000")

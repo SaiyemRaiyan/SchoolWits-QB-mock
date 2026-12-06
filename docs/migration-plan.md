@@ -112,13 +112,13 @@ cookie and drops it. So:
 Express + TypeScript, health and database checks, pm2, deploy on push.
 - [x] https://backend.schoolwits.com/api/health/db reports `schoolwits`
 
-### Phase 2: the database
+### Phase 2: the database ✅
 - `api/migrations/0001_init.sql`: the final shape of migrations 0001–0021, without
   RLS, `auth`, `storage` and `is_admin()`. Ids kept as they are.
 - The new auth tables.
 - A migration runner (`npm run migrate`), with a `schema_migrations` table, run by
   `deploy.sh` before the reload.
-- [ ] On the server, `\dt` lists every table; running migrate twice changes nothing.
+- [x] On the server, `\dt` lists every table; running migrate twice changes nothing.
 
 ### Phase 3: copy the data and files
 - `api/scripts/import-from-supabase.ts` reads every public table through Supabase's

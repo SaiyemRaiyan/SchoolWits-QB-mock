@@ -3,7 +3,8 @@
  */
 import pg from "pg";
 
-export type Db = Pick<pg.Pool, "query" | "end">;
+// connect() is for transactions: a sign-in writes several rows together.
+export type Db = Pick<pg.Pool, "query" | "end" | "connect">;
 
 export function createPool(connectionString: string): pg.Pool {
   return new pg.Pool({

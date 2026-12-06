@@ -19,6 +19,14 @@ const Env = z.object({
   // Uploaded files live here on disk; nginx serves the folder at FILES_BASE_URL.
   FILES_DIR: z.string().default("/var/lib/schoolwits/files"),
   FILES_BASE_URL: z.url().default("https://backend.schoolwits.com/files"),
+  // The API's own public address: sign-in redirects come back to it.
+  PUBLIC_URL: z.url().default("https://backend.schoolwits.com"),
+  // Where a sign-in returns to when the page did not say.
+  SITE_URL: z.url().default("https://schoolwits.com"),
+  SESSION_DAYS: z.coerce.number().int().positive().max(365).default(30),
+  // Google sign-in. Without both, the provider is simply not offered.
+  GOOGLE_CLIENT_ID: z.string().optional().transform((s) => s?.trim() || undefined),
+  GOOGLE_CLIENT_SECRET: z.string().optional().transform((s) => s?.trim() || undefined),
   CORS_ORIGINS: z
     .string()
     .default("http://localhost:3000")

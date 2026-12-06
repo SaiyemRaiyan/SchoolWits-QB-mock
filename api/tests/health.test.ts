@@ -10,12 +10,18 @@ const config = loadConfig({ NODE_ENV: "test", CORS_ORIGINS: "https://schoolwits.
 const answering: Db = {
   query: (async () => ({ rows: [{ database: "schoolwits", version: "16.15" }] })) as never,
   end: async () => {},
+  connect: (async () => {
+    throw new Error("not in these tests");
+  }) as never,
 };
 const failing: Db = {
   query: (async () => {
     throw new Error("password authentication failed for user schoolwits");
   }) as never,
   end: async () => {},
+  connect: (async () => {
+    throw new Error("not in these tests");
+  }) as never,
 };
 
 describe("health", () => {

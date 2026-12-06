@@ -26,8 +26,22 @@ by step; the site still uses Supabase until each part moves here.
 | `GET /api/modules/:id` | one module, or 404 |
 | `GET /api/modules/:id/questions` | its questions, with the module's edited copies applied |
 
+| `GET /api/auth/providers` | the sign-in ways offered, e.g. `{ providers: ["google"] }` |
+| `GET /api/auth/me` | `{ user, roles, admin }`; `user` is null when signed out |
+| `GET /api/auth/google/start?returnTo=` | sends the browser to Google; comes back to `returnTo` (one of our own addresses) |
+| `GET /api/auth/google/callback` | Google sends the browser back here |
+| `POST /api/auth/logout` | ends the session (deletes its row) |
+
 All of these are public. The JSON shapes are built in `src/modules/mappers.ts`
 and read by `lib/api/` in the site: change both together.
+
+**Sign-in** lives in `src/modules/auth/`. A provider is one file in `providers/`
+implementing `AuthProvider`, plus a line in `providers/index.ts`. The session is
+a random token in an httpOnly, SameSite=Lax cookie (`sw_session`); the database
+keeps only its sha256. Admin means a verified email listed in `ADMIN_EMAILS`;
+removing it takes effect after a restart, without signing anyone out. Writes
+(POST, PUT, PATCH, DELETE) are refused unless they come from an address in
+`CORS_ORIGINS`. Admin routes use `requireAdmin` from `src/http/auth.ts`.
 
 ## On your PC
 

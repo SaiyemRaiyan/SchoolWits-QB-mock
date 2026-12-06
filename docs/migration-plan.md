@@ -151,7 +151,9 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - Google first (needs: a Google Cloud OAuth client; redirect URI
   `https://backend.schoolwits.com/api/auth/google/callback`; client id and secret
   go into `api/.env` on the server).
-- `useAuth()` keeps its shape (`user`, `admin`, `loading`) and reads `/api/auth/me`.
+- Done in code: `api/src/modules/auth/` (routes in `api/README.md`), 15 tests.
+- `useAuth()` switches to `/api/auth/me` **in phase 7, with the admin pages**:
+  until then admin saves go to Supabase and need a Supabase sign-in.
 - [ ] Sign in with Google, `/api/auth/me` shows the user, an `admin_emails` address
   gets `admin`, sign out ends the session in the database.
 

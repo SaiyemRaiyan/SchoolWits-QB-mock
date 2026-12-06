@@ -43,7 +43,16 @@ jobs:
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The key may be stored as the key file itself or as one base64 line
+          # (base64 -w0), which survives copy and paste. Windows line endings
+          # are removed either way.
+          key="$(printf '%s' "$SSH_KEY" | tr -d '\r')"
+          case "$key" in
+            *"BEGIN OPENSSH PRIVATE KEY"*) printf '%s\n' "$key" > ~/.ssh/deploy ;;
+            *) printf '%s' "$key" | tr -d ' \n' | base64 -d > ~/.ssh/deploy ;;
+          esac
+          chmod 600 ~/.ssh/deploy
+          ssh-keygen -y -f ~/.ssh/deploy > /dev/null || { echo "DEPLOY_SSH_KEY is not a valid private key." >&2; exit 1; }
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           # The server's authorized_keys pins this key to deploy.sh: it can run nothing else.
           ssh -i ~/.ssh/deploy -o BatchMode=yes mosabbir_dev@159.198.77.206

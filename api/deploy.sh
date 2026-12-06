@@ -24,7 +24,7 @@ pm2 save --force >/dev/null
 
 echo "==> checking"
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  if curl -fsS -m 3 http://127.0.0.1:3000/api/health >/dev/null; then
+  if curl -fs -m 3 http://127.0.0.1:3000/api/health >/dev/null; then
     echo "    healthy: $(curl -s -m 3 http://127.0.0.1:3000/api/health/db)"
     exit 0
   fi

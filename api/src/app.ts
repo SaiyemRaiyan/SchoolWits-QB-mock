@@ -1,0 +1,36 @@
+/**
+ * The Express app, without listening: tests drive it directly.
+ */
+import cors from "cors";
+import express, { type ErrorRequestHandler } from "express";
+import helmet from "helmet";
+
+import type { Config } from "./config.js";
+import type { Db } from "./db.js";
+import { healthRoutes } from "./routes/health.js";
+
+export function createApp(config: Config, db: Db | null) {
+  const app = express();
+
+  // nginx is the one proxy in front: trust it for the client's IP and https.
+  app.set("trust proxy", 1);
+  app.disable("x-powered-by");
+  app.use(helmet());
+  app.use(cors({ origin: config.CORS_ORIGINS, credentials: true }));
+  app.use(express.json({ limit: "1mb" }));
+
+  app.use("/api/health", healthRoutes(db));
+
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "Not found" });
+  });
+
+  const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+    console.error(err);
+    const status = typeof err?.status === "number" ? err.status : 500;
+    res.status(status).json({ error: status < 500 ? String(err.message) : "Internal error" });
+  };
+  app.use(onError);
+
+  return app;
+}

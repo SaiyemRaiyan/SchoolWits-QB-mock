@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // backend/ is its own TypeScript project with its own lint rules, and
     // system/ is an older standalone prototype.
     "backend/**",
+    "api/**",
     "system/**",
     ".dist/**",
   ]),

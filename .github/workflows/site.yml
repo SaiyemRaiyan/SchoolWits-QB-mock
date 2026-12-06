@@ -1,0 +1,60 @@
+name: Site
+
+# Builds the static site (next build -> out/) and puts it on the server, where
+# nginx serves it at https://schoolwits.com. Same key and secrets as the API.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["api/**", "backend/**", "docs/**", "**/*.md", ".github/workflows/api.yml"]
+  pull_request:
+    paths-ignore: ["api/**", "backend/**", "docs/**", "**/*.md", ".github/workflows/api.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: tar -czf site.tgz -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site.tgz
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          key="$(printf '%s' "$SSH_KEY" | tr -d '\r')"
+          case "$key" in
+            *"BEGIN OPENSSH PRIVATE KEY"*) printf '%s\n' "$key" > ~/.ssh/deploy ;;
+            *) printf '%s' "$key" | tr -d ' \n' | base64 -d > ~/.ssh/deploy ;;
+          esac
+          chmod 600 ~/.ssh/deploy
+          ssh-keygen -y -f ~/.ssh/deploy > /dev/null || { echo "DEPLOY_SSH_KEY is not a valid private key." >&2; exit 1; }
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          # The key is pinned to deploy.sh, which reads the job from this command.
+          ssh -i ~/.ssh/deploy -o BatchMode=yes mosabbir_dev@159.198.77.206 "site $GITHUB_SHA" < site.tgz

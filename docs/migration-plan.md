@@ -165,6 +165,24 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - Until DNS moves, the nginx site can be tried on the server with a hosts-file
   entry on your PC, so nothing on the old hosting is touched early.
 - A second GitHub Actions job builds the site and copies `out/` to the server on push.
+- Done in code: `.github/workflows/site.yml` builds on every push to `main` and
+  sends `out/` to `api/deploy.sh` (job `site <commit>`), which unpacks it into
+  `/var/www/schoolwits/releases/<commit>` and points `current` at it; the last 5
+  stay. Going back: `ln -sfn releases/<older> /var/www/schoolwits/current`.
+  nginx config: `ops/nginx/`. `www` redirects to `schoolwits.com`.
+- Once on the server (needs sudo):
+  ```bash
+  sudo mkdir -p /var/www/schoolwits/releases
+  sudo chown -R mosabbir_dev:mosabbir_dev /var/www/schoolwits
+  cd ~/apps/schoolwits
+  sudo cp ops/nginx/schoolwits-site-headers.conf /etc/nginx/snippets/
+  sudo cp ops/nginx/schoolwits.com.conf /etc/nginx/sites-available/schoolwits.com
+  sudo ln -s /etc/nginx/sites-available/schoolwits.com /etc/nginx/sites-enabled/
+  sudo nginx -t && sudo systemctl reload nginx
+  sudo certbot --nginx -d schoolwits.com -d www.schoolwits.com
+  ```
+  If certbot cannot reach the server through Cloudflare, set `@` and `www` to
+  DNS only (grey) in Cloudflare, run certbot again, then turn the proxy back on.
 - [ ] The site loads from the new address over HTTPS, and login works there.
 
 ### Phase 7: admin routes, then switch admin pages

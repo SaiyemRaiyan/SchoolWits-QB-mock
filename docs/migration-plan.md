@@ -147,14 +147,14 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
   same filters. Questions, figures and modules on public pages come from
   `backend.schoolwits.com`; the only `supabase.co` calls left are sign-in (phase 5).
 
-### Phase 5: auth
+### Phase 5: auth ✅
 - Google first (needs: a Google Cloud OAuth client; redirect URI
   `https://backend.schoolwits.com/api/auth/google/callback`; client id and secret
   go into `api/.env` on the server).
 - Done in code: `api/src/modules/auth/` (routes in `api/README.md`), 15 tests.
 - `useAuth()` switches to `/api/auth/me` **in phase 7, with the admin pages**:
   until then admin saves go to Supabase and need a Supabase sign-in.
-- [ ] Sign in with Google, `/api/auth/me` shows the user, an `admin_emails` address
+- [x] Sign in with Google, `/api/auth/me` shows the user, an `admin_emails` address
   gets `admin`, sign out ends the session in the database.
 
 ### Phase 6: the site on our server

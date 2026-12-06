@@ -132,7 +132,7 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - [x] Row counts match Supabase table by table. Every figure URL in the new
   database answers 200. No `supabase.co` left in any stored question.
 
-### Phase 4: read routes, then switch the public pages
+### Phase 4: read routes, then switch the public pages ✅
 - Routes for syllabuses, papers, facets, question search, a paper's questions,
   questions by topic, modules (list, one, its questions).
 - `lib/api/*` with the same functions as `lib/supabase/*`, then switch Browse,
@@ -143,7 +143,7 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - **Until phase 7, an admin save goes to Supabase and the public pages do not
   show it** until the copy is run again (`npm run import:supabase` on the server).
 - The header's sign-in check still calls Supabase on every page until phase 5.
-- [ ] Each page shows the same as before, on Supabase and on the API, for the
+- [x] Each page shows the same as before, on Supabase and on the API, for the
   same filters. Questions, figures and modules on public pages come from
   `backend.schoolwits.com`; the only `supabase.co` calls left are sign-in (phase 5).
 

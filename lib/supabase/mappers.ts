@@ -1,24 +1,22 @@
+import type { Module, Paper, Question } from "@/lib/api/types";
 import type { QuestionContent } from "@/lib/render/types";
+
+export type {
+  ContentBlock,
+  MarkSchemeRow,
+  Module,
+  Paper,
+  Question,
+  QuestionContent,
+  QuestionPart,
+  SolutionSegment,
+} from "@/lib/api/types";
 
 /* =====================================================================
    Postgres columns are snake_case; everything above this folder speaks
    camelCase. These functions are the only place that knows both, so a
    column rename stays a one-file change.
    ===================================================================== */
-
-export type Paper = {
-  /** The real Postgres id. */
-  pk: number;
-  subject: string;
-  subjectCode: string;
-  paper: string;
-  variant: string;
-  session: string;
-  year: number;
-  paperKey: string;
-  label: string;
-  createdAt: number;
-};
 
 type PaperRow = {
   id: number;
@@ -47,33 +45,6 @@ export function paperRowToRecord(row: PaperRow): Paper {
     createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
   };
 }
-
-export type Question = {
-  /** Postgres primary key. Not the same as `id`. */
-  pk: number;
-  uid: string;
-  paperKey: string;
-  subject: string;
-  subjectCode: string;
-  paper: string;
-  variant: string;
-  session: string;
-  year: number;
-  /** Per-paper question number, which is not unique across the bank. */
-  id: number;
-  kind: string;
-  topics: string[];
-  /** The topics joined for display; `topics` is the list to match on. */
-  topic: string;
-  marks: number | null;
-  ref: string | null;
-  qText: string | null;
-  /** The parsed question object. Rendered by lib/render at display time. */
-  content: QuestionContent | null;
-  videoId: string | null;
-  videoUrl: string;
-  createdAt: number;
-};
 
 export function questionRowToRecord(row: QuestionRow, paperRow?: PaperRow): Question {
   const p = paperRow || row.papers!;
@@ -116,31 +87,6 @@ type QuestionRow = {
   video_url: string | null;
   created_at: string | null;
   papers?: PaperRow;
-};
-
-/* The parser contract lives with the renderer that reads it. Re-exported so
-   callers keep importing every question type from one place. */
-export type {
-  ContentBlock,
-  MarkSchemeRow,
-  QuestionContent,
-  QuestionPart,
-  SolutionSegment,
-} from "@/lib/render/types";
-
-export type Module = {
-  id: number;
-  title: string;
-  subject: string;
-  topics: string[];
-  /** The display string every card shows, derived rather than stored. */
-  topicLabel: string;
-  description: string;
-  premium: boolean;
-  price: number;
-  currency: string;
-  questionUids: string[];
-  createdAt: number;
 };
 
 export function moduleRowToRecord(

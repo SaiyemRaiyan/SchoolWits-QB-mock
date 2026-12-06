@@ -7,12 +7,13 @@ import helmet from "helmet";
 
 import type { Config } from "./config.js";
 import type { Db } from "./db.js";
+import { catalogueRoutes } from "./modules/catalogue/routes.js";
+import { moduleRoutes } from "./modules/modules/routes.js";
+import { questionRoutes } from "./modules/questions/routes.js";
 import { healthRoutes } from "./routes/health.js";
 
 export function createApp(config: Config, db: Db | null) {
   const app = express();
-
-
 
   // nginx is the one proxy in front: trust it for the client's IP and https.
   app.set("trust proxy", 1);
@@ -22,6 +23,9 @@ export function createApp(config: Config, db: Db | null) {
   app.use(express.json({ limit: "1mb" }));
 
   app.use("/api/health", healthRoutes(db));
+  app.use("/api/questions", questionRoutes(db));
+  app.use("/api/modules", moduleRoutes(db));
+  app.use("/api", catalogueRoutes(db));
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });

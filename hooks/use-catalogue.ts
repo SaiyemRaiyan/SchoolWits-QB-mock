@@ -9,7 +9,7 @@ import {
   type Facets,
   type Paper,
   type QualificationGroup,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export type Catalogue = {
   /** Every paper, which is what the filter cascade narrows. */

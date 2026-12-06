@@ -1,15 +1,18 @@
 import { check, supabase } from "./client";
 import { questionRowToRecord, type Question } from "./mappers";
+import type { SearchFilters } from "@/lib/api/questions";
 
-export type SearchFilters = {
-  subject?: string;
-  paper?: string;
-  variant?: string;
-  session?: string;
-  year?: string;
-  topic?: string;
-  text?: string;
-};
+// The rules for when to search live with the API client; one copy of each.
+export {
+  hasAnyFilter,
+  MIN_NARROWING,
+  narrowingCount,
+  paperLabel,
+  resultsReady,
+  whatIsMissing,
+  type SearchFilters,
+} from "@/lib/api/questions";
+
 
 /** Filtering runs in Postgres; the generated search_vector holds the flattened text. */
 export async function searchQuestions(filters: SearchFilters = {}): Promise<Question[]> {
@@ -67,52 +70,4 @@ export async function getQuestionsByPaperKey(paperKey: string): Promise<Question
     .eq("papers.paper_key", paperKey);
   check(error);
   return (data || []).map((row) => questionRowToRecord(row, row.papers)).sort((a, b) => a.id - b.id);
-}
-
-/** True once the user has narrowed to something worth fetching. */
-export function hasAnyFilter(f: SearchFilters): boolean {
-  return Boolean(
-    f.subject || f.paper || f.variant || f.session || f.year || f.topic || (f.text || "").trim(),
-  );
-}
-
-/**
- * How many filters besides the subject must be set before questions show.
- *
- * A subject alone is 40-odd questions per paper from every year at once,
- * which reads as noise, not a paper. Two more choices (a paper, a session, a
- * year, a topic...) is enough to land on one paper or one topic.
- */
-export const MIN_NARROWING = 2;
-
-/** The filters that count toward MIN_NARROWING. A search term counts as one:
-    typing a word is a real narrowing, and refusing it would make the search
-    box look broken. */
-export function narrowingCount(f: SearchFilters): number {
-  return [f.paper, f.variant, f.session, f.year, f.topic, (f.text || "").trim()].filter(Boolean)
-    .length;
-}
-
-/** The single rule for "show questions yet". The search hook and the screen
-    both read it, so nothing is fetched while the screen says "keep choosing". */
-export function resultsReady(f: SearchFilters): boolean {
-  return Boolean(f.subject) && narrowingCount(f) >= MIN_NARROWING;
-}
-
-/** What is still missing, in words the empty state can print. */
-export function whatIsMissing(f: SearchFilters): { subject: boolean; more: number } {
-  return {
-    subject: !f.subject,
-    more: Math.max(MIN_NARROWING - narrowingCount(f), 0),
-  };
-}
-
-export function paperLabel(p: {
-  subjectCode?: string;
-  paper: string;
-  variant: string;
-  session: string;
-  year: string | number;
-}): string {
-  return `${p.subjectCode ? p.subjectCode + "/" : ""}${p.paper}${p.variant}/${p.session}/${String(p.year).slice(-2)}`;
 }

@@ -21,7 +21,9 @@ import { Tilt } from "@/components/common/tilt";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
-import { deleteModule, getAllModules, isPurchased, markPurchased, type Module } from "@/lib/supabase";
+import { getAllModules, isPurchased, markPurchased, type Module } from "@/lib/api";
+// Admin writes stay on Supabase until phase 7 of docs/migration-plan.md.
+import { deleteModule } from "@/lib/supabase";
 
 export function ModulesClient() {
   const { admin } = useAuth();

@@ -8,7 +8,7 @@ import {
   getSyllabuses,
   type Facets,
   type QualificationGroup,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 import { LandingStats } from "./landing-stats";
 import { SubjectPicker } from "./subject-picker";

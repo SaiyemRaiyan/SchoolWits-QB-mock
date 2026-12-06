@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getQuestionsByPaperKey, type Question } from "@/lib/supabase";
+import { getQuestionsByPaperKey, type Question } from "@/lib/api";
 
 export type FullPaper = { questions: Question[]; loading: boolean };
 

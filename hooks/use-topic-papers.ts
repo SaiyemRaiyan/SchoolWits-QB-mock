@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getPaperKeysForTopic } from "@/lib/supabase";
+import { getPaperKeysForTopic } from "@/lib/api";
 
 export type TopicPapers = { keys: Set<string> | null; loading: boolean };
 

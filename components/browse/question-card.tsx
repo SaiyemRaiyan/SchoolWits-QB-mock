@@ -7,7 +7,7 @@ import { MarksSeal } from "@/components/common/marks-seal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { collectMarksBreakdown, renderQuestionHtml, renderWorkedSolution, toMarkSchemeRows } from "@/lib/render";
-import { paperLabel, type Question } from "@/lib/supabase";
+import { paperLabel, type Question } from "@/lib/api";
 
 import { MarkSchemeTable } from "./mark-scheme-table";
 import { ModePanel, ModeTabs, TONE_TINT, type Mode } from "./mode-tabs";

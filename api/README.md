@@ -16,6 +16,18 @@ by step; the site still uses Supabase until each part moves here.
 |---|---|
 | `GET /api/health` | `{ ok: true }` when the process is up |
 | `GET /api/health/db` | `{ ok: true, database, version, ms }`, or 503 when the database does not answer |
+| `GET /api/papers` | every paper |
+| `GET /api/syllabuses` | the subject catalogue, in its own order |
+| `GET /api/facets` | the values each filter offers, and the paper and question counts |
+| `GET /api/topics?subject=` | one subject's topics |
+| `GET /api/questions?subject=&paper=&variant=&session=&year=&topic=&text=&paperKey=` | questions with their paper; every filter optional, all must match |
+| `GET /api/questions/paper-keys?subject=&topic=` | the papers of a subject with a question on the topic |
+| `GET /api/modules` | every module, with its question uids |
+| `GET /api/modules/:id` | one module, or 404 |
+| `GET /api/modules/:id/questions` | its questions, with the module's edited copies applied |
+
+All of these are public. The JSON shapes are built in `src/modules/mappers.ts`
+and read by `lib/api/` in the site: change both together.
 
 ## On your PC
 
@@ -24,8 +36,12 @@ cd api
 npm install
 cp .env.example .env      # then set DATABASE_URL to a local database
 npm run dev               # http://127.0.0.1:3000, restarts on save
-npm test
+npm test                  # the database tests need TEST_DATABASE_URL (a database they may empty)
 ```
+
+To run the site against this API, give the API another port (`PORT=3001` in
+`api/.env`, since the site uses 3000) and put `NEXT_PUBLIC_API_URL=http://localhost:3001`
+in the site's `.env.local`.
 
 ## Deploying
 

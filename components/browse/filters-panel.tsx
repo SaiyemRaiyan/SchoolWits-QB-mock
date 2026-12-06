@@ -10,7 +10,7 @@ import {
   type QualificationGroup,
   type ScopedFacets,
   type SearchFilters,
-} from "@/lib/supabase";
+} from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { FilterSelect, type Option } from "./filter-select";

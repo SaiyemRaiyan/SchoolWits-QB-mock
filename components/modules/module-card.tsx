@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import type { Module } from "@/lib/supabase";
+import type { Module } from "@/lib/api";
 
 const FALLBACK_DESCRIPTION =
   "A focused set of past-paper questions on this topic, with full mark schemes and worked solutions.";

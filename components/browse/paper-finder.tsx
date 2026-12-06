@@ -2,7 +2,7 @@
 
 import { ArrowRight, CalendarDays, FileText } from "lucide-react";
 
-import { MIN_NARROWING, narrowingCount, whatIsMissing, type Paper, type SearchFilters } from "@/lib/supabase";
+import { MIN_NARROWING, narrowingCount, whatIsMissing, type Paper, type SearchFilters } from "@/lib/api";
 
 import type { Option } from "./filter-select";
 

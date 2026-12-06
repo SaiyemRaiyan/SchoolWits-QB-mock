@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { resultsReady, searchQuestions, type Question, type SearchFilters } from "@/lib/supabase";
+import { resultsReady, searchQuestions, type Question, type SearchFilters } from "@/lib/api";
 
 export type SearchState = { questions: Question[]; loading: boolean; active: boolean };
 

@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 
 import { MarksSeal } from "@/components/common/marks-seal";
 import { renderQuestionHtml, renderWorkedSolution, toMarkSchemeRows } from "@/lib/render";
-import { paperLabel, type Question } from "@/lib/supabase";
+import { paperLabel, type Question } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { MarkSchemeTable } from "./mark-scheme-table";

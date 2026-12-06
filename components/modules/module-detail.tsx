@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { getModuleQuestions, type Module, type ModuleQuestion } from "@/lib/supabase";
+import { getModuleQuestions, type Module, type ModuleQuestion } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { QuestionPreview } from "./question-preview";

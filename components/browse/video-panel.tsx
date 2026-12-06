@@ -1,4 +1,4 @@
-import type { Question } from "@/lib/supabase";
+import type { Question } from "@/lib/api";
 
 /** video_url wins over video_id when both are set, as migration 0019 documents. */
 export function VideoPanel({ question }: { question: Question }) {

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { renderQuestionHtml, renderWorkedSolution, toMarkSchemeRows } from "@/lib/render";
-import type { Question } from "@/lib/supabase";
+import type { Question } from "@/lib/api";
 
 /** A bank question, or a module's edited copy of one. */
 type PreviewQuestion = Question & { hasOverride?: boolean };

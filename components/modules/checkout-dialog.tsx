@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Module } from "@/lib/supabase";
+import type { Module } from "@/lib/api";
 
 type CheckoutDialogProps = {
   module: Module | null;

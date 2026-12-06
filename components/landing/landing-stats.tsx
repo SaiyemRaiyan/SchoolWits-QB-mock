@@ -1,4 +1,4 @@
-import type { Facets } from "@/lib/supabase";
+import type { Facets } from "@/lib/api";
 
 /**
  * The three numbers under the picker. Renders nothing until the counts

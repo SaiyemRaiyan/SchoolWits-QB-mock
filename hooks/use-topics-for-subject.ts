@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getTopicsForSubject } from "@/lib/supabase";
+import { getTopicsForSubject } from "@/lib/api";
 
 export type TopicsState = {
   topics: string[];

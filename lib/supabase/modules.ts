@@ -6,6 +6,10 @@ import {
   type Question,
   type QuestionContent,
 } from "./mappers";
+import type { ModuleQuestion } from "@/lib/api/types";
+
+export { isPurchased, markPurchased } from "@/lib/api/modules";
+export type { ModuleQuestion } from "@/lib/api/types";
 
 /* Without generated database types, supabase-js widens an embedded to-one
    relation to an array. These are the real row shapes PostgREST returns. */
@@ -19,12 +23,6 @@ type ContentLink = {
   content_override: QuestionContent | null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   questions: any;
-};
-
-export type ModuleQuestion = Question & {
-  /** True when this module holds its own edited copy of the question. */
-  hasOverride: boolean;
-  sortOrder: number;
 };
 
 export async function getAllModules(): Promise<Module[]> {
@@ -203,21 +201,4 @@ export async function addModuleQuestion(moduleId: number, questionPk: number, so
 export async function deleteModule(id: number) {
   const { error } = await supabase.from("modules").delete().eq("id", Number(id));
   check(error);
-}
-
-/* Purchases are a local-only mock until a real payment provider is wired in. */
-export function isPurchased(moduleId: number): boolean {
-  try {
-    return localStorage.getItem(`sw_purchase_${moduleId}`) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function markPurchased(moduleId: number) {
-  try {
-    localStorage.setItem(`sw_purchase_${moduleId}`, "1");
-  } catch {
-    // A blocked localStorage just means the unlock does not persist.
-  }
 }

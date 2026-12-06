@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useTopicsForSubject } from "@/hooks/use-topics-for-subject";
-import type { QualificationGroup } from "@/lib/supabase";
+import type { QualificationGroup } from "@/lib/api";
 
 import { TopicCombobox } from "./topic-combobox";
 

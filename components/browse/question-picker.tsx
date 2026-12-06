@@ -1,6 +1,6 @@
 "use client";
 
-import { paperLabel, type Question } from "@/lib/supabase";
+import { paperLabel, type Question } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type QuestionPickerProps = {

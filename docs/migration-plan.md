@@ -137,8 +137,15 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
   questions by topic, modules (list, one, its questions).
 - `lib/api/*` with the same functions as `lib/supabase/*`, then switch Browse,
   the landing page and the Modules storefront.
+- Done in code: the routes are listed in `api/README.md`; `lib/api/` reads them.
+  Browse, the landing page and the Modules storefront import `@/lib/api`. Sign-in
+  and the admin pages (upload, edit, module builder) still import `@/lib/supabase`.
+- **Until phase 7, an admin save goes to Supabase and the public pages do not
+  show it** until the copy is run again (`npm run import:supabase` on the server).
+- The header's sign-in check still calls Supabase on every page until phase 5.
 - [ ] Each page shows the same as before, on Supabase and on the API, for the
-  same filters. The network tab shows no `supabase.co` call on public pages.
+  same filters. Questions, figures and modules on public pages come from
+  `backend.schoolwits.com`; the only `supabase.co` calls left are sign-in (phase 5).
 
 ### Phase 5: auth
 - Google first (needs: a Google Cloud OAuth client; redirect URI

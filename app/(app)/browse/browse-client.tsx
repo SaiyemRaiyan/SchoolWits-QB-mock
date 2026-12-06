@@ -19,7 +19,7 @@ import { useQuestionSearch } from "@/hooks/use-question-search";
 import { useTopicPapers } from "@/hooks/use-topic-papers";
 import { useTopicsForSubject } from "@/hooks/use-topics-for-subject";
 import { useUrlState } from "@/hooks/use-url-state";
-import { scopeFacets, type Question, type SearchFilters } from "@/lib/supabase";
+import { scopeFacets, type Question, type SearchFilters } from "@/lib/api";
 
 export function BrowseClient() {
   // Every filter lives in the query string, so a view is a link: it survives

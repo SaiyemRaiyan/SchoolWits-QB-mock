@@ -10,6 +10,12 @@ const Env = z.object({
   // Behind nginx the API listens on localhost only.
   HOST: z.string().default("127.0.0.1"),
   DATABASE_URL: z.string().min(1).optional(),
+  // Who gets the admin role on sign-in. The admin_emails table mirrors it.
+  ADMIN_EMAILS: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean))
+    .pipe(z.array(z.email())),
   CORS_ORIGINS: z
     .string()
     .default("http://localhost:3000")

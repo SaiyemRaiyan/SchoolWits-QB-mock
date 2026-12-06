@@ -12,7 +12,9 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "migrate": "node --env-file-if-exists=.env dist/db/migrate.js",
+    "migrate:dev": "tsx --env-file-if-exists=.env src/db/migrate.ts"
   },
   "dependencies": {
     "cors": "^2.8.6",

@@ -18,6 +18,9 @@ npm ci --no-audit --no-fund --loglevel=error
 echo "==> building"
 npm run --silent build
 
+echo "==> migrating"
+npm run --silent migrate
+
 echo "==> reloading"
 pm2 startOrReload ecosystem.config.cjs --update-env >/dev/null
 pm2 save --force >/dev/null

@@ -1,5 +1,4 @@
-# The API: test on every push and pull request that touches api/,
-# deploy to the server when that push is to main.
+
 name: API
 
 on:

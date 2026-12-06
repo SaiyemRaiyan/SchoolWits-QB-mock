@@ -1,5 +1,5 @@
 /**
- * The Express app, without listening: tests drive it directly.
+ * The Express app, without listening: tests drive it.
  */
 import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
@@ -11,6 +11,8 @@ import { healthRoutes } from "./routes/health.js";
 
 export function createApp(config: Config, db: Db | null) {
   const app = express();
+
+
 
   // nginx is the one proxy in front: trust it for the client's IP and https.
   app.set("trust proxy", 1);

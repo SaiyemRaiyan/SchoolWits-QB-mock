@@ -55,7 +55,7 @@ api/src/
     questions-admin/     leaves, edits, figure, video        (admin) uses backend/src/edit
     auth/                see below
 api/migrations/          0001_init.sql, ... run by deploy.sh
-api/scripts/             import-from-supabase.ts
+api/src/scripts/         import-supabase.ts
 ```
 
 Each module is `routes.ts` (HTTP only) + `service.ts` (rules) + `repo.ts` (SQL).
@@ -120,8 +120,8 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
   `deploy.sh` before the reload.
 - [x] On the server, `\dt` lists every table; running migrate twice changes nothing.
 
-### Phase 3: copy the data and files
-- `api/scripts/import-from-supabase.ts` reads every public table through Supabase's
+### Phase 3: copy the data and files ✅
+- `api/src/scripts/import-supabase.ts` (`npm run import:supabase`) reads every public table through Supabase's
   public API (no secret key needed) and downloads every figure.
 - Figures go to `/var/lib/schoolwits/files/question-images/…`. **Needs an nginx
   change (ask first):** `location /files/` serves that folder at
@@ -129,7 +129,7 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - Figure URLs stored inside `questions.content` and `paper_images.public_url` are
   rewritten from the Supabase address to the new one.
 - Safe to run again: it replaces what it copied.
-- [ ] Row counts match Supabase table by table. Every figure URL in the new
+- [x] Row counts match Supabase table by table. Every figure URL in the new
   database answers 200. No `supabase.co` left in any stored question.
 
 ### Phase 4: read routes, then switch the public pages

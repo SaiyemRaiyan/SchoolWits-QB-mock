@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // No server at runtime: every route prerenders to static HTML, so this
-  // deploys the same way to Vercel, Netlify or Cloudflare Pages.
+  // No server at runtime: every route prerenders to static HTML, so nginx
+  // serves it as plain files (ops/nginx/, deployed by api/deploy.sh).
   output: "export",
   experimental: {
     agentFeedback: true,

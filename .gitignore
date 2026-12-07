@@ -12,9 +12,7 @@ next-env.d.ts
 # Testing
 /coverage
 
-# Environment. The publishable Supabase key is committed in config/supabase.ts
-# on purpose (RLS is the boundary); the service-role key lives in backend/.env
-# and must never reach this folder.
+# Environment. Secrets live in api/.env on the server, never in Git.
 .env*
 !.env.example
 

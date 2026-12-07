@@ -11,10 +11,10 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-The app talks to a hosted Supabase project. The publishable key is committed
-in `config/supabase.ts` on purpose — it can only do what RLS allows, which is
-public read and admin-authenticated write. **No environment variables are
-needed to run or deploy.**
+The site talks to the School Wits API (`api/`, live at
+`https://backend.schoolwits.com`). Set `NEXT_PUBLIC_API_URL` to point a local
+build at another copy of the API, such as one running on your PC (see
+`api/README.md`); otherwise no environment variables are needed.
 
 ## Pages
 
@@ -25,9 +25,9 @@ needed to run or deploy.**
 | `/modules` | Topic packs. The storefront is public; the builder is admin-only, and can edit a question's values for one module without touching the paper. |
 | `/upload` | Admin-only. Upload a Questions `.tex` and an Answers `.tex` plus figures, preview what the parser produced, then commit. |
 
-Admins are rows in `admin_users` (see `backend/`). Signing in is Google OAuth
-through Supabase. Every UI gate is presentation only — RLS refuses the write
-regardless.
+Signing in is Google, through the API. An admin is a verified email listed in
+the `admin_emails` table. Every UI gate is presentation only: each `/api/admin`
+route checks the session again and refuses everyone else.
 
 ## The `.tex` format
 
@@ -45,18 +45,22 @@ two different `mstab` column counts).
 app/           Next.js routes. (app)/ is the signed-in shell: one nav, one search.
 components/    Feature folders (browse/, modules/, upload/, edit/) + ui/ from shadcn.
 lib/render/    questions.content (JSON) -> HTML. types.ts is the parser contract.
-lib/supabase/  The data layer, split by domain. Components import from "@/lib/supabase".
-config/        Supabase connection and the nav, as data.
-backend/       Postgres schema, migrations, the .tex parser, Edge Functions, ops scripts.
+lib/api/       The data layer, split by domain. Components import from "@/lib/api".
+config/        The API address and the nav, as data.
+api/           The API: Express + Postgres, schema in api/migrations/. See api/README.md.
+backend/       The .tex parser, the edit rules, paper checks. Compiled into the API.
+ops/           nginx config for the site.
 templates/     The canonical .tex templates and the format spec.
 ```
 
 ## Deploying
 
-`npm run build` writes a static export to `out/`. There is no server and no
-serverless runtime: it deploys the same way to Vercel, Netlify or Cloudflare
-Pages. `netlify.toml` is set up; Vercel detects Next.js on its own.
+Push to `main`. GitHub Actions does the rest:
 
-The only hosting-side setup is Supabase **Authentication → URL Configuration
-→ Redirect URLs**, which must list the deployed origin (`https://example.com/**`)
-or sign-in silently bounces to the Site URL instead.
+- `site.yml` builds the static export (`out/`) and sends it to the server,
+  where `api/deploy.sh` unpacks it under `/var/www/schoolwits/releases/` and
+  switches `current` to it. nginx serves it (`ops/nginx/`).
+- `api.yml` tests the API and, when `api/` or the parser changed, pulls and
+  restarts it on the server.
+
+Secrets live only in `api/.env` on the server.

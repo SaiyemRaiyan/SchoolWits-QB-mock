@@ -2,7 +2,7 @@
    The JSON contract between the parser and the renderer.
 
    backend/src/latex/ emits this shape; lib/render/ turns it into HTML.
-   It lives here rather than with the Supabase row mappers so the renderer
+   It lives here rather than with the API's types (lib/api/) so the renderer
    has no dependency on the data layer, which is what lets backend's test
    suite import it without dragging the whole app in.
    ===================================================================== */

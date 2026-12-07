@@ -5,15 +5,15 @@
  * knows how to walk a Question — and because `search_vector` is generated
  * from q_text, NOT from content. Anything that writes `content` must write
  * q_text in the same statement or the question stays findable by its old
- * wording. There were two divergent copies of this before (the parse-paper
- * Edge Function and scripts/import-paper.ts); a third was about to appear
+ * wording. There were two divergent copies of this before (the old parse-paper
+ * upload path and a terminal import script); a third was about to appear
  * for question editing, so it is one function now.
  *
  * Math is dropped rather than indexed: "$\frac{1}{2}$" yields no useful
  * search terms, only noise like "frac".
  *
  * Deliberately typed loosely (`QuestionLike`) rather than against Question.
- * The Edge Function receives `content` back as anonymous JSON from the
+ * The API receives `content` back as anonymous JSON from the
  * database and from the edit modal, where it is jsonb and not a Question
  * instance. Requiring the exact type there would mean a cast at every call
  * site, which defeats the point of having one checked implementation.

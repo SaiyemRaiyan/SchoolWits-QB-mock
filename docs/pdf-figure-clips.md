@@ -331,8 +331,8 @@ here.
 6. Update the Step 1 hint text, which currently says figures are matched "by
    filename".
 
-Crops are ordinary PNGs, so `assertUploadableFigure()` in `lib/supabase/storage.ts`
-passes them unchanged. Nothing in `lib/supabase/` needs editing.
+Crops are ordinary PNGs, so `assertUploadableFigure()` in `lib/api/figures.ts`
+passes them unchanged. Nothing in `lib/api/` needs editing.
 
 ---
 
@@ -342,12 +342,11 @@ Not needed for figures to render — the crops are already saved as PNGs. It
 matters only for re-cutting a paper later when trim values change, without
 asking the admin to find the PDF again.
 
-- `backend/supabase/migrations/0021_source_pdf.sql`: add
-  `papers.source_pdf_path text`, and add `'application/pdf'` to the
-  `question-images` bucket's `allowed_mime_types` (currently set in `0013`).
-- Keep `FIGURE_TYPES` in `lib/supabase/storage.ts` **without** PDF, so figure
-  validation stays strict; add a separate `SOURCE_PDF_TYPE` constant.
-- `npm run gen:types` in `backend/` after applying the migration.
+- A new migration in `api/migrations/`: add `papers.source_pdf_path text`.
+- A separate upload route for the PDF in `api/src/modules/admin/figures.ts`.
+  Keep the figure routes and `FIGURE_TYPES` in `lib/api/figures.ts`
+  **without** PDF, so figure validation stays strict; add a separate
+  `SOURCE_PDF_TYPE` constant.
 
 Skip this entirely if time is short. Say so in the commit message if skipped.
 

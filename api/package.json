@@ -2,7 +2,7 @@
   "name": "schoolwits-api",
   "version": "0.1.0",
   "private": true,
-  "description": "School Wits API: Express + PostgreSQL, replacing Supabase.",
+  "description": "School Wits API: Express + PostgreSQL.",
   "type": "module",
   "engines": {
     "node": ">=22"

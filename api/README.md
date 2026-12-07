@@ -1,7 +1,7 @@
 # School Wits API
 
-Express + TypeScript + PostgreSQL, on our own server. It replaces Supabase step
-by step; the site still uses Supabase until each part moves here.
+Express + TypeScript + PostgreSQL, on our own server. The site reads and writes
+only through it (`lib/api/` in the site).
 
 | | |
 |---|---|

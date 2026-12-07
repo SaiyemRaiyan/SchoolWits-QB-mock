@@ -37,7 +37,8 @@ arbitrary LaTeX; `templates/README.md` is the spec, including the conventions
 that are easy to get wrong (how mark-scheme labels carry across rows, and the
 two different `mstab` column counts).
 
-`samples/` holds older templates from the previous parser's dialect.
+`archive/` keeps leftovers from the old static site (its pages, old-dialect
+`.tex` samples, screenshots). Nothing uses them.
 
 ## Layout
 

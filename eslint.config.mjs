@@ -13,10 +13,10 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // backend/ is its own TypeScript project with its own lint rules, and
-    // system/ is an older standalone prototype.
+    // archive/ holds leftovers from the old static site.
     "backend/**",
     "api/**",
-    "system/**",
+    "archive/**",
     ".dist/**",
   ]),
 ]);

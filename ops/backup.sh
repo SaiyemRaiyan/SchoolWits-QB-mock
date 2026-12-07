@@ -22,7 +22,8 @@ set -euo pipefail
 APP_DIR="${APP_DIR:-$HOME/apps/schoolwits}"
 BACKUP_DIR="${BACKUP_DIR:-$HOME/backups}"
 KEEP="${KEEP:-14}"
-ENV_FILE="$APP_DIR/api/.env"
+ENV_FILE="$APP_DIR/apps/api/.env"
+[ -f "$ENV_FILE" ] || ENV_FILE="$APP_DIR/api/.env"   # before the monorepo move
 
 env_value() { grep -E "^$1=" "$ENV_FILE" | tail -1 | cut -d= -f2- || true; }
 

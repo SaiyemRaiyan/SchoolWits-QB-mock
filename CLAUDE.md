@@ -3,37 +3,49 @@
 Guidance for working in this repo. See `README.md` first for the product
 description (routes, the `.tex` format, how to run it).
 
-## Two projects in one repo
+## One repo, npm workspaces
 
-- **The app** at the repo root: Next.js App Router, TypeScript, Tailwind v4,
-  shadcn (base-nova preset, so the primitives are **Base UI**, not Radix —
-  `render` props rather than `asChild`, and `Menu.GroupLabel` must sit inside
-  a `Menu.Group`). Builds as `output: "export"`, so **no route may depend on
-  a server at request time**. Data loads client-side.
-- **`api/`** — the School Wits API (Express + Postgres on our own server,
-  `https://backend.schoolwits.com`). Its own npm project; see `api/README.md`.
-  The site reads and writes through `lib/api/` only.
-- **`backend/`** — its own npm project: the `.tex` parser (`src/extract`,
-  `src/latex`), the edit rules (`src/edit`), and ops scripts. The API compiles
-  `src/server.ts` into itself (`npm run vendor` in `api/`). It has its own
-  `package.json`, `tsconfig`, and test suite. Read `backend/CLAUDE.md` before
-  touching anything in it.
+```
+apps/web/          the site
+apps/api/          the API
+packages/parser/   the .tex parser, paper reader, edit rules
+packages/render/   questions.content (JSON) -> HTML
+ops/               deploy.sh, backup.sh, nginx
+```
 
-They are excluded from each other's tooling (`tsconfig.json` and
-`eslint.config.mjs` at the root ignore `backend/`), with one deliberate
-exception: `backend/tests/render/` imports `lib/render/` so the parser and
-the renderer are tested against each other.
+One `npm install` at the root installs all four (one `package-lock.json`).
+Run a script in one of them with `-w`, e.g. `npm test -w @schoolwits/parser`.
+
+- **`apps/web`** (`@schoolwits/web`): Next.js App Router, TypeScript,
+  Tailwind v4, shadcn (base-nova preset, so the primitives are **Base UI**,
+  not Radix — `render` props rather than `asChild`, and `Menu.GroupLabel` must
+  sit inside a `Menu.Group`). Builds as `output: "export"`, so **no route may
+  depend on a server at request time**. Data loads client-side, through
+  `apps/web/lib/api/` only. Read `apps/web/AGENTS.md`: this Next version
+  differs from what you may know.
+- **`apps/api`** (`@schoolwits/api`): Express + Postgres on our own server,
+  `https://backend.schoolwits.com`. See `apps/api/README.md`.
+- **`packages/parser`** (`@schoolwits/parser`): the `.tex` parser
+  (`src/latex`), the paper reader (`src/extract`) and the edit rules
+  (`src/edit`). The API imports it; `npm run build` there compiles
+  `src/server.ts` into `dist/`, and the API's build runs that first. Read
+  `packages/parser/CLAUDE.md` before touching anything in it.
+- **`packages/render`** (`@schoolwits/render`): shipped as TypeScript
+  source; the site compiles it (`transpilePackages`). The parser's tests
+  import it too, so the two halves are tested against each other.
+
+The site never imports the parser, and the API never imports the site.
 
 ## Working conventions
 
 - **Parser and renderer are one pipeline cut in half, not two copies.**
-  `backend/src/latex/` knows LaTeX and emits only inline formatting tags;
-  `lib/render/` knows CSS classes and emits only structure. They share no
-  code and meet at the JSON contract in `lib/render/types.ts`. Parsing LaTeX
-  in `lib/render/`, or hardcoding a CSS class in `backend/src/latex/`, is the
+  `packages/parser/src/latex/` knows LaTeX and emits only inline formatting tags;
+  `packages/render/` knows CSS classes and emits only structure. They share no
+  code and meet at the JSON contract in `packages/render/src/types.ts`. Parsing LaTeX
+  in `packages/render/`, or hardcoding a CSS class in `packages/parser/src/latex/`, is the
   mistake.
-- **`lib/render/` has no imports outside itself.** That is what lets the
-  backend's test suite pull it in without dragging the app along. Keep it
+- **`packages/render/` has no imports outside itself.** That is what lets the
+  parser's test suite pull it in without dragging the site along. Keep it
   that way.
 - **The parser never runs in the browser.** Upload POSTs the `.tex` to
   `POST /api/admin/papers/parse`, and committing re-parses server-side rather
@@ -41,33 +53,41 @@ the renderer are tested against each other.
   parser output.
 - **Question editing posts `{path, value}` edits, never a content tree.** The
   API (`POST /api/admin/questions/:id/edit`) returns the leaf list and validates against it,
-  so the client never decides what is editable. See `backend/src/edit/leaves.ts`.
+  so the client never decides what is editable. See `packages/parser/src/edit/leaves.ts`.
 - **The API is the security boundary.** Every UI gate (`useAuth().admin`,
   `AdminGate`) is presentation; every `/api/admin` route runs `requireAdmin`.
   The login is an httpOnly session cookie the page never sees.
-- `backend/src/latex/` and `backend/src/extract/` must stay **dependency-free
+- `packages/parser/src/latex/` and `packages/parser/src/extract/` must stay **dependency-free
   with no `node:` imports**, so they compile for the API with web-standard
-  types only (`backend/tsconfig.server.json`).
-- **Uploads are read by `backend/src/extract/`** (`docs/paper-extractor.md`): one
+  types only (`packages/parser/tsconfig.server.json`).
+- **Uploads are read by `packages/parser/src/extract/`** (`docs/paper-extractor.md`): one
   base class for every subject. Fix a misread with a rule that is true of any
-  paper, never a special case, and check all subjects with `npm run check-papers`.
+  paper, never a special case, and check all subjects with `npm run check-papers -w @schoolwits/parser`.
   An equation that is not certain is passed and flagged, never guessed.
 
 ## Styling
 
-- School Wits colours live in `app/globals.css` as `--sw-*`, with the shadcn
+- School Wits colours live in `apps/web/app/globals.css` as `--sw-*`, with the shadcn
   semantic tokens defined in terms of them. Change the token, not the
   component, when a colour is wrong in several places at once.
-- `styles/question-content.css` styles the HTML `lib/render/` emits. Tailwind
+- `apps/web/styles/question-content.css` styles the HTML `packages/render/` emits. Tailwind
   cannot reach inside `dangerouslySetInnerHTML`, so that file is the only way
   to style a question body.
-- `styles/landing.css` is the landing page's own stylesheet, carried over from
+- `apps/web/styles/landing.css` is the landing page's own stylesheet, carried over from
   the static site. It must not style `<body>` or anything outside `.landing-*`:
   page CSS stays in the document after a client-side navigation and will leak.
 
 ## Checks
 
 ```bash
-npm run lint && npx tsc --noEmit && npm run build   # the app
-cd backend && npm run typecheck && npm test          # the parser, 545 tests
+npm run lint -w @schoolwits/web && npm run typecheck -w @schoolwits/web   # the site
+npm run typecheck -w @schoolwits/parser && npm test -w @schoolwits/parser # the parser, 545 tests
+npm run typecheck -w @schoolwits/api && npm test -w @schoolwits/api       # the API; tests need TEST_DATABASE_URL
+```
+
+`npm run build -w @schoolwits/web` is the production build; CI runs it on every
+push, so it need not be run locally.
+
+```bash
+npm run check-papers -w @schoolwits/parser   # after any change to src/extract or src/latex
 ```

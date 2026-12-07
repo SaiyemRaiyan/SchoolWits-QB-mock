@@ -1,0 +1,29 @@
+{
+  "name": "@schoolwits/parser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The .tex parser (latex/), the paper reader (extract/) and the edit rules (edit/). The API imports src/server.ts, built into dist/.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.server.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "parse": "tsx scripts/parse-paper.ts",
+    "check-papers": "tsx scripts/check-papers.ts"
+  },
+  "devDependencies": {
+    "@schoolwits/render": "*",
+    "@types/node": "^20.14.0",
+    "katex": "^0.19.0",
+    "tsx": "^4.23.12",
+    "typescript": "^5.5.0",
+    "vitest": "^5.1.2"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    }
+  }
+}

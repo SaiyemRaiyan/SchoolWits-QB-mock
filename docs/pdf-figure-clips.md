@@ -3,13 +3,18 @@
 Implementation spec. Written to be executed start to finish by someone (or
 some model) with no memory of the conversation that produced it.
 
+> Written before the repo became npm workspaces, and before the API replaced
+> Supabase. Paths are as they were then: `app/`, `lib/`, `components/` and
+> `public/` are now under `apps/web/`, `lib/render/` is `packages/render/src/`,
+> and `backend/` is `packages/parser/`.
+
 ## Status
 
 §1–§4 are implemented. §5 (storing the source PDF) was skipped as optional.
 Step 0 was NOT done — no new-style `.tex` was available — so the parser
 handles the two shapes this spec guessed at (`\includegraphics[page=,trim=]`
 and `\qfig[page=,trim=]{..}{caption}`). If the real files use anything
-else, `backend/src/latex/clip.ts` is the one place to change.
+else, `packages/parser/src/latex/clip.ts` is the one place to change.
 
 Where the code differs from the text below, the code is right:
 
@@ -20,7 +25,7 @@ Where the code differs from the text below, the code is right:
 - pdf.js is imported dynamically inside `openPdf()`, because it touches DOM
   globals on import and would break the static prerender.
 
-Still to do by hand: `cd backend && npm run deploy:function` (§1e), then the
+Still to do by hand: `cd packages/parser && npm run deploy:function` (§1e), then the
 manual check in §6.
 
 ## Why
@@ -111,7 +116,7 @@ parser matches against".
 
 ## 1. Parser: read the clip
 
-### 1a. New file `backend/src/latex/clip.ts`
+### 1a. New file `packages/parser/src/latex/clip.ts`
 
 Must stay dependency-free with no `node:` imports — this file also runs
 inside a Deno Edge Function.
@@ -156,7 +161,7 @@ Readable in the bucket, stable across re-parses, and distinct per rectangle.
 Two figures with identical page and trim are the same picture and should
 share one file; that is correct, not a collision.
 
-### 1b. `backend/src/latex/types.ts`
+### 1b. `packages/parser/src/latex/types.ts`
 
 Add `clip` to the `figure` variant of `Block`:
 
@@ -175,7 +180,7 @@ Add `clip` to the `figure` variant of `Block`:
 Also add `sourcePdf: string | null` to `PaperMeta` — the filename the `.tex`
 refers to, for the upload page's mismatch warning. Null for old papers.
 
-### 1c. `backend/src/latex/content.ts`
+### 1c. `packages/parser/src/latex/content.ts`
 
 In `toBlocks()`, both the `qfig` loop (~line 100) and the `includegraphics`
 loop below it:
@@ -195,29 +200,29 @@ const block = {
 
 `resolveImage` is called with the derived key and needs no change.
 
-### 1d. Tests — `backend/tests/latex/clip.test.ts` (new)
+### 1d. Tests — `packages/parser/tests/latex/clip.test.ts` (new)
 
 Cover every bullet in §1a, plus `clipKey` stability (the same clip always
-produces the same string). Add two cases to `backend/tests/latex/blocks.test.ts`:
+produces the same string). Add two cases to `packages/parser/tests/latex/blocks.test.ts`:
 a new-style figure produces `clip` + the derived `file`, and an old-style
 `\qfig[0.42\linewidth]{fig1.png}{...}` is byte-for-byte unchanged.
 
-Run `cd backend && npm test`. 203 tests pass today; none may break.
+Run `cd packages/parser && npm test`. 203 tests pass today; none may break.
 
 ### 1e. Deploy the function
 
-`backend/src/latex/` is bundled into the Edge Function, so the parser change
+`packages/parser/src/latex/` is bundled into the Edge Function, so the parser change
 only reaches the site after:
 
 ```bash
-cd backend && npm run deploy:function
+cd packages/parser && npm run deploy:function
 ```
 
 ---
 
 ## 2. App: mirror the contract
 
-`lib/render/types.ts` — add `clip` to the figure block so the upload page can
+`packages/render/types.ts` — add `clip` to the figure block so the upload page can
 read it with types:
 
 ```ts
@@ -225,7 +230,7 @@ read it with types:
     clip?: { page: number; left: number; bottom: number; right: number; top: number } }
 ```
 
-`lib/render/` must keep having **no imports outside itself** — declare the
+`packages/render/` must keep having **no imports outside itself** — declare the
 shape inline as above, do not import from `backend/`.
 
 The renderer itself needs no change: it draws `src`, and `src` resolves
@@ -331,8 +336,8 @@ here.
 6. Update the Step 1 hint text, which currently says figures are matched "by
    filename".
 
-Crops are ordinary PNGs, so `assertUploadableFigure()` in `lib/api/figures.ts`
-passes them unchanged. Nothing in `lib/api/` needs editing.
+Crops are ordinary PNGs, so `assertUploadableFigure()` in `apps/web/lib/api/figures.ts`
+passes them unchanged. Nothing in `apps/web/lib/api/` needs editing.
 
 ---
 
@@ -342,9 +347,9 @@ Not needed for figures to render — the crops are already saved as PNGs. It
 matters only for re-cutting a paper later when trim values change, without
 asking the admin to find the PDF again.
 
-- A new migration in `api/migrations/`: add `papers.source_pdf_path text`.
-- A separate upload route for the PDF in `api/src/modules/admin/figures.ts`.
-  Keep the figure routes and `FIGURE_TYPES` in `lib/api/figures.ts`
+- A new migration in `apps/api/migrations/`: add `papers.source_pdf_path text`.
+- A separate upload route for the PDF in `apps/api/src/modules/admin/figures.ts`.
+  Keep the figure routes and `FIGURE_TYPES` in `apps/web/lib/api/figures.ts`
   **without** PDF, so figure validation stays strict; add a separate
   `SOURCE_PDF_TYPE` constant.
 
@@ -356,7 +361,7 @@ Skip this entirely if time is short. Say so in the commit message if skipped.
 
 ```bash
 npm run lint && npx tsc --noEmit && npm run build   # app; all routes still ○ (Static)
-cd backend && npm run typecheck && npm test         # 203 passing, plus the new ones
+cd packages/parser && npm run typecheck && npm test         # 203 passing, plus the new ones
 ```
 
 Then, by hand on `/upload`: drop a new-style `.tex` and its PDF, and confirm

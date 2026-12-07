@@ -4,7 +4,7 @@
 limits: `extractor-handoff/RESULTS.md` and section 8 of `how-it-works.md`.
 
 One system reads every paper of every subject. It replaces the
-command-by-command reader in `backend/src/latex/layout.ts`, whose hand-written
+command-by-command reader in `packages/parser/src/latex/layout.ts`, whose hand-written
 command list broke on each new batch of papers.
 
 ## Why it can be generic
@@ -26,7 +26,7 @@ of keeping a list.
 ## Shape
 
 ```
-PaperExtractor (abstract)                 backend/src/extract/
+PaperExtractor (abstract)                 packages/parser/src/extract/
   extract()  = the template
   ├─ understand()  MacroTable    the file's own definitions
   │                Typesetter    LaTeX -> placed Pieces (types.ts)
@@ -57,7 +57,7 @@ existing readers; the extractor calls them.
 6. **Output contract unchanged**: `ParsedPaper` in `src/latex/types.ts`, plus
    `passes`. The database, the renderer and the edit dialog do not change.
 7. No dependencies, no `node:` imports, no DOM in `src/extract/` (the API compiles
-   it with web-standard types only, `backend/tsconfig.server.json`). Nothing in `lib/` changes.
+   it with web-standard types only, `packages/parser/tsconfig.server.json`). Nothing in the site changes.
 8. Page furniture (BLANK PAGE, "Question 10 is printed on the next page", the
    Periodic Table / data pages after the last question) is not question text.
 
@@ -65,5 +65,5 @@ existing readers; the extractor calls them.
 
 Truth is the **printed PDF page**, never our own output and never the old
 reader. A test's expected value is what a person reading the page would type.
-`npm run check-papers` runs every paper and reports what is read, passed and
+`npm run check-papers -w @schoolwits/parser` runs every paper and reports what is read, passed and
 suspicious; a change is better only if that improves with no new wrong text.

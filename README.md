@@ -7,14 +7,14 @@ into structured JSON; nothing on screen is hand-written content.
 ## Running it
 
 ```bash
-npm install
-npm run dev          # http://localhost:3000
+npm install          # at the repo root: the site, the API and the shared packages
+npm run dev          # the site, http://localhost:3000
 ```
 
-The site talks to the School Wits API (`api/`, live at
+The site talks to the School Wits API (`apps/api/`, live at
 `https://backend.schoolwits.com`). Set `NEXT_PUBLIC_API_URL` to point a local
 build at another copy of the API, such as one running on your PC (see
-`api/README.md`); otherwise no environment variables are needed.
+`apps/api/README.md`); otherwise no environment variables are needed.
 
 ## Pages
 
@@ -42,26 +42,38 @@ two different `mstab` column counts).
 
 ## Layout
 
+One repo, npm workspaces: one `npm install` at the root, one lock file.
+
 ```
-app/           Next.js routes. (app)/ is the signed-in shell: one nav, one search.
-components/    Feature folders (browse/, modules/, upload/, edit/) + ui/ from shadcn.
-lib/render/    questions.content (JSON) -> HTML. types.ts is the parser contract.
-lib/api/       The data layer, split by domain. Components import from "@/lib/api".
-config/        The API address and the nav, as data.
-api/           The API: Express + Postgres, schema in api/migrations/. See api/README.md.
-backend/       The .tex parser, the edit rules, paper checks. Compiled into the API.
-ops/           nginx config for the site.
-templates/     The canonical .tex templates and the format spec.
+apps/
+  web/           The site (@schoolwits/web). Next.js, static export.
+    app/           routes; (app)/ is the signed-in shell: one nav, one search
+    components/    feature folders (browse/, modules/, upload/, edit/) + ui/ from shadcn
+    lib/api/       the data layer, split by domain; components import "@/lib/api"
+    config/        the API address and the nav, as data
+  api/           The API (@schoolwits/api): Express + Postgres, schema in
+                 migrations/. See apps/api/README.md.
+packages/
+  parser/        The .tex parser, the paper reader, the edit rules
+                 (@schoolwits/parser). Built into the API.
+  render/        questions.content (JSON) -> HTML (@schoolwits/render).
+                 src/types.ts is the parser contract.
+ops/             deploy.sh, backup.sh, nginx config.
+templates/       The canonical .tex templates and the format spec.
+docs/            How it works, the extractor, the migration plan.
+archive/         Leftovers from the old static site.
 ```
+
+Run a script in one workspace with `-w`, e.g. `npm test -w @schoolwits/parser`.
 
 ## Deploying
 
 Push to `main`. GitHub Actions does the rest:
 
-- `site.yml` builds the static export (`out/`) and sends it to the server,
-  where `api/deploy.sh` unpacks it under `/var/www/schoolwits/releases/` and
+- `site.yml` builds the static export (`apps/web/out/`) and sends it to the server,
+  where `ops/deploy.sh` unpacks it under `/var/www/schoolwits/releases/` and
   switches `current` to it. nginx serves it (`ops/nginx/`).
-- `api.yml` tests the API and, when `api/` or the parser changed, pulls and
-  restarts it on the server.
+- `api.yml` tests the parser and the API and, when either changed, pulls and
+  restarts the API on the server.
 
-Secrets live only in `api/.env` on the server.
+Secrets live only in `apps/api/.env` on the server.

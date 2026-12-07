@@ -1,0 +1,10 @@
+{
+  "name": "@schoolwits/render",
+  "version": "0.1.0",
+  "private": true,
+  "description": "questions.content (the parser's JSON) -> HTML strings. Browser side of the parser/renderer pair; no imports outside itself.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts"
+  }
+}

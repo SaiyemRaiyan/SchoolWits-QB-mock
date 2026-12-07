@@ -236,6 +236,13 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - [ ] Cron installed and the first night's backup in `~/backups/backup.log`.
 - [ ] Supabase paused (dashboard), deleted after two weeks with `import:supabase`.
 
+### After the move: one repo, npm workspaces (2026-12-07)
+- `apps/web` (the site), `apps/api`, `packages/parser` (was `backend/`),
+  `packages/render` (was `lib/render/`), one lock file. Paths above are as they
+  were when each phase was done.
+- The deploy key runs `ops/deploy.sh` (the server's `authorized_keys` was
+  changed once). The server's secrets are in `apps/api/.env`.
+
 ## Decisions
 
 1. **The site lives on the main domain**, `schoolwits.com` and `www`, on our

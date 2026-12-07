@@ -4,15 +4,15 @@ node_modules/
 .pnp.*
 
 # Next.js
-/.next/
-/out/
+.next/
+apps/web/out/
 next-env.d.ts
 *.tsbuildinfo
 
 # Testing
 /coverage
 
-# Environment. Secrets live in api/.env on the server, never in Git.
+# Environment. Secrets live in apps/api/.env on the server, never in Git.
 .env*
 !.env.example
 

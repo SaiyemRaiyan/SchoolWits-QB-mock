@@ -1,5 +1,0 @@
-node_modules/
-dist/
-.env
-# backend/src compiled for the API (npm run vendor)
-vendor

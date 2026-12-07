@@ -4,10 +4,11 @@ name: API
 on:
   push:
     branches: [main]
-    # The API compiles backend/src (the parser and edit rules) into itself.
-    paths: ["api/**", "backend/src/**", "backend/tsconfig*.json", "ops/deploy.sh", ".github/workflows/api.yml"]
+    # The API builds the parser (packages/parser) into itself; the parser's
+    # tests also cover the renderer (packages/render).
+    paths: ["apps/api/**", "packages/parser/**", "packages/render/**", "package.json", "package-lock.json", "ops/deploy.sh", ".github/workflows/api.yml"]
   pull_request:
-    paths: ["api/**", "backend/src/**", "backend/tsconfig*.json"]
+    paths: ["apps/api/**", "packages/parser/**", "packages/render/**", "package.json", "package-lock.json"]
   workflow_dispatch:
 
 concurrency:
@@ -29,20 +30,19 @@ jobs:
           --health-cmd "pg_isready -U test" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql://test:test@localhost:5432/test
-    defaults:
-      run:
-        working-directory: api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: api/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      # npm workspaces: the API and the parser, not the site.
+      - run: npm ci -w @schoolwits/api -w @schoolwits/parser --include-workspace-root=false
+      - run: npm run typecheck -w @schoolwits/parser
+      - run: npm test -w @schoolwits/parser
+      - run: npm run typecheck -w @schoolwits/api
+      - run: npm test -w @schoolwits/api
+      - run: npm run build -w @schoolwits/api
 
   deploy:
     needs: test
@@ -66,5 +66,5 @@ jobs:
           chmod 600 ~/.ssh/deploy
           ssh-keygen -y -f ~/.ssh/deploy > /dev/null || { echo "DEPLOY_SSH_KEY is not a valid private key." >&2; exit 1; }
           printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
-          # The server's authorized_keys pins this key to deploy.sh: it can run nothing else.
+          # The server's authorized_keys pins this key to ops/deploy.sh: it can run nothing else.
           ssh -i ~/.ssh/deploy -o BatchMode=yes mosabbir_dev@159.198.77.206

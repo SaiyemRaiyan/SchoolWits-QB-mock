@@ -20,7 +20,7 @@ SITE_KEEP=5
 
 # Where the API lives in the repo. Everything else is found from this file's
 # own place, ops/, so the deploy key's path never has to change again.
-API_SUBDIR="api"
+API_SUBDIR="apps/api"
 
 main() {
   local repo_dir
@@ -42,22 +42,46 @@ main() {
 
   local job="${SSH_ORIGINAL_COMMAND:-$*}"
   case "$job" in
-    "") deploy_api "$repo_dir/$API_SUBDIR" ;;
+    "") deploy_api "$repo_dir" ;;
     site\ *) deploy_site "${job#site }" ;;
     *) echo "Unknown deploy job: $job" >&2; return 2 ;;
   esac
 }
 
 deploy_api() {
-  cd "$1"
+  local repo_dir="$1" api_dir="$1/$API_SUBDIR"
+
+  # Once, after the monorepo move: the secrets file is not in Git, so the pull
+  # left it in the old api/ folder. Copied, not moved, so the old process can
+  # still restart if this deploy fails; the old folder is removed by hand.
+  if [ ! -f "$api_dir/.env" ] && [ -f "$repo_dir/api/.env" ]; then
+    echo "==> copying api/.env to $API_SUBDIR/.env"
+    cp -p "$repo_dir/api/.env" "$api_dir/.env"
+  fi
+
+  cd "$repo_dir"
   echo "==> installing"
-  npm ci --no-audit --no-fund --loglevel=error
+  # npm workspaces: only what the API and the parser need, not the site.
+  npm ci --workspace @schoolwits/api --include-workspace-root=false --no-audit --no-fund --loglevel=error
   echo "==> building"
-  npm run --silent build
+  npm run --silent build --workspace @schoolwits/api
+  cd "$api_dir"
   echo "==> migrating"
   npm run --silent migrate
 
   echo "==> reloading"
+  # pm2 keeps the folder a process was started from. If that is not this one
+  # (the API moved), start it afresh instead of reloading it in the old place.
+  local running_in
+  running_in="$(pm2 jlist 2>/dev/null | node -e '
+    let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+      const p = JSON.parse(s || "[]").find((x) => x.name === "schoolwits-api");
+      process.stdout.write(p ? p.pm2_env.pm_cwd : "");
+    });' || true)"
+  if [ -n "$running_in" ] && [ "$running_in" != "$api_dir" ]; then
+    echo "    moving the process from $running_in"
+    pm2 delete schoolwits-api >/dev/null
+  fi
   pm2 startOrReload ecosystem.config.cjs --update-env >/dev/null
   pm2 save --force >/dev/null
 

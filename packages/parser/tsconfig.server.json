@@ -1,0 +1,15 @@
+{
+  // Builds src/server.ts, and only what it imports, into dist/: what the API
+  // imports as @schoolwits/parser. npm run build (the API's build runs it).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    // Web-standard globals only (structuredClone): no node: imports here.
+    "lib": ["ES2022", "DOM"],
+    "types": []
+  },
+  "include": [],
+  "files": ["src/server.ts"]
+}

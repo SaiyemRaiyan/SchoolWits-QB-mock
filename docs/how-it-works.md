@@ -43,17 +43,17 @@ Two words used throughout:
 
 | Piece | What it is | Where it runs | Where the code is |
 |---|---|---|---|
-| The website | The pages people see | The visitor's browser | `app/`, `components/` |
-| The API | The only program that reads or writes the data | Our server, `https://backend.schoolwits.com` | `api/` |
-| The database | Stores papers, questions, modules, users | PostgreSQL on our server, reachable only from the server itself | schema in `api/migrations/` |
-| The file store | Stores figure images | A folder on our server, `/var/lib/schoolwits/files`, served at `backend.schoolwits.com/files` | `api/src/modules/admin/figures.ts` |
-| The parser | Reads `.tex`, produces structured data | Inside the API | `backend/src/latex/`, `backend/src/extract/` |
-| The renderer | Turns structured data into HTML | The visitor's browser | `lib/render/` |
-| Sign-in | Google login | The API | `api/src/modules/auth/` |
+| The website | The pages people see | The visitor's browser | `apps/web/` |
+| The API | The only program that reads or writes the data | Our server, `https://backend.schoolwits.com` | `apps/api/` |
+| The database | Stores papers, questions, modules, users | PostgreSQL on our server, reachable only from the server itself | schema in `apps/api/migrations/` |
+| The file store | Stores figure images | A folder on our server, `/var/lib/schoolwits/files`, served at `backend.schoolwits.com/files` | `apps/api/src/modules/admin/figures.ts` |
+| The parser | Reads `.tex`, produces structured data | Inside the API | `packages/parser/src/latex/`, `packages/parser/src/extract/` |
+| The renderer | Turns structured data into HTML | The visitor's browser | `packages/render/` |
+| Sign-in | Google login | The API | `apps/api/src/modules/auth/` |
 
-The website is a set of static files (built into `out/`), served by nginx on
+The website is a set of static files (built into `apps/web/out/`), served by nginx on
 our server at `https://schoolwits.com`. All data comes from the API: the
-site's `lib/api/` is the only code that talks to it. Pushing to GitHub
+site's `apps/web/lib/api/` is the only code that talks to it. Pushing to GitHub
 builds and deploys both (section 13).
 
 ---
@@ -126,7 +126,7 @@ only thing that separates one question from the next. Everything up to the
 next `\examq` belongs to that question.
 
 After the header comes the body, in the **documented format**
-(`public/templates/README.md` is the full specification):
+(`templates/README.md` is the full specification):
 
 ```latex
 Fig. 1.1 shows a skydiver falling vertically through the air.
@@ -165,16 +165,16 @@ matched by question number. Under each header it has:
 
 ## 5. Inside the parser
 
-Uploads are read by the **paper extractor**, `backend/src/extract/`. It looks at
+Uploads are read by the **paper extractor**, `packages/parser/src/extract/`. It looks at
 the file first:
 
 - a paper written as a copy of the printed page (all papers we get now) is read
   by the extractor itself: section 8
 - a paper in the **documented format** (the older ones) is handed to the reader
-  in `backend/src/latex/`, described here
-- **answer files** are always read by `backend/src/latex/`
+  in `packages/parser/src/latex/`, described here
+- **answer files** are always read by `packages/parser/src/latex/`
 
-The folder `backend/src/latex/`, file by file, roughly in the order they run:
+The folder `packages/parser/src/latex/`, file by file, roughly in the order they run:
 
 | File | Job |
 |---|---|
@@ -223,8 +223,9 @@ kept, with a warning. This is why the questions file can be uploaded first
 and the answers added later.
 
 **It has no dependencies.** The folder uses no outside libraries and nothing
-specific to Node. That keeps it portable: the API compiles these files into itself
-(`npm run vendor` in `api/`, using `backend/tsconfig.server.json`). A change
+specific to Node. That keeps it portable: the parser package builds them into `dist/` with
+web-standard types only (`packages/parser/tsconfig.server.json`), and the API
+imports that as `@schoolwits/parser`. A change
 to the parser reaches the live site when it is pushed: the API's deploy
 rebuilds it.
 
@@ -255,8 +256,8 @@ One object per question. Simplified:
 ```
 
 This shape is the **contract** between the parser and the renderer. It is
-defined in `backend/src/latex/types.ts` and mirrored in
-`lib/render/types.ts`. The two halves share no code; they only agree on this
+defined in `packages/parser/src/latex/types.ts` and mirrored in
+`packages/render/types.ts`. The two halves share no code; they only agree on this
 shape.
 
 ---
@@ -304,7 +305,7 @@ original paper PDF, and the browser:
 
 The parser produces that same name from the same numbers, so the two meet
 without the browser and the parser sharing any code. The code is in
-`lib/pdf/`. No LaTeX is compiled and no extra server is involved.
+`apps/web/lib/pdf/`. No LaTeX is compiled and no extra server is involved.
 
 > Status: the cutting and uploading work. The part that reads the command
 > was written for `\includegraphics[page=..., trim=...]`; the real files use
@@ -374,7 +375,7 @@ used exactly as it is, so nothing has to change here.
 - A sentence is sometimes split into two paragraphs (roughly 155 questions).
 - Underlines may be lost; those questions are flagged.
 - A paper is identified by subject, code, paper, variant, session and year
-  (migration 0021). Subject names are in `config/subjects.ts`. Saving a paper again
+  (migration 0021). Subject names are in `apps/web/config/subjects.ts`. Saving a paper again
   under another subject name makes a second copy; delete the old one.
 - A preview is not a check. Compare flagged questions with the PDF before saving.
 
@@ -399,7 +400,7 @@ anyone sign in. Writes must also come from the site's own address, which
 stops another website from using a visitor's login.
 
 The website contains no keys. Secrets (the database password, the Google
-client secret) live only in `api/.env` on the server, never in Git.
+client secret) live only in `apps/api/.env` on the server, never in Git.
 
 **Adding an admin**: on the server, add the email to `admin_emails`:
 
@@ -415,7 +416,7 @@ verified, which a Google sign-in does.
 
 ## 10. The renderer
 
-The folder `lib/render/` turns one stored question into HTML strings:
+The folder `packages/render/` turns one stored question into HTML strings:
 
 | File | Draws |
 |---|---|
@@ -427,7 +428,7 @@ The folder `lib/render/` turns one stored question into HTML strings:
 | `index.ts` | the functions the page components call |
 
 The HTML is placed on the page, and then KaTeX runs over it and draws every
-`$...$` as proper maths. `styles/question-content.css` controls how it
+`$...$` as proper maths. `apps/web/styles/question-content.css` controls how it
 looks.
 
 The split of responsibility is strict: the parser knows LaTeX and nothing
@@ -472,26 +473,26 @@ so a filtered view can be bookmarked or shared.
 
 ## 13. Running and checking things
 
+All from the repo root. The repo is npm workspaces: `-w` picks one part.
+
 ```bash
-npm install
-npm run dev                 # the site, at http://localhost:3000
+npm install                                   # everything, once
+npm run dev                                   # the site, at http://localhost:3000
 
-npm run lint                # code style
-npx tsc --noEmit            # type errors
-npm run build               # the production build (slow)
+npm run lint -w @schoolwits/web               # code style
+npm run typecheck -w @schoolwits/web          # type errors
+npm run build -w @schoolwits/web              # the production build (slow; CI runs it)
 
-cd backend
-npm test                    # the parser's tests
-npm run typecheck
-npm run check-papers        # read every paper in ~/Documents/Question_Papers and report
+npm test -w @schoolwits/parser                # the parser's tests
+npm run typecheck -w @schoolwits/parser
+npm run check-papers -w @schoolwits/parser    # read every paper in ~/Documents/Question_Papers and report
 
-cd api
-npm test                    # the API's tests; needs a scratch database, see api/README.md
+npm test -w @schoolwits/api                   # the API's tests; needs a scratch database, see apps/api/README.md
 ```
 
 Nothing is live until it is pushed to `main`. GitHub Actions then builds the
 site and sends it to the server (`site.yml`), and tests and restarts the API
-when `api/` or the parser changed (`api.yml`). Both runs show on the
+when `apps/api/` or the parser changed (`api.yml`). Both runs show on the
 repository's Actions tab.
 
 ---
@@ -501,13 +502,13 @@ repository's Actions tab.
 | Symptom | Likely cause | Look at |
 |---|---|---|
 | `□` in an equation | A symbol drawn as a picture | section 8; have it typed in the LaTeX |
-| Question text has stray numbers or `bp` in it | A command that could not be understood | section 8; `npm run check-papers` |
+| Question text has stray numbers or `bp` in it | A command that could not be understood | section 8; `npm run check-papers -w @schoolwits/parser` |
 | Figure shows as missing | The figure name in the `.tex` has no matching upload | upload the file, or check the name |
 | Mark scheme rows are on the wrong part | Part labels did not line up | `structure.ts`, `markscheme.ts`, and the conventions in `templates/README.md` |
 | "Check before saving: some of this will be wrong" | Drawn maths, unknown commands or leaked measurements | the red box names the questions |
 | Save or edit fails with a permission error | The user is not an admin, or the session expired | section 9 |
 | A parser fix works in tests but not on the site | It was not pushed, or the API deploy failed | the repository's Actions tab, `api.yml` |
-| Sign-in fails or returns to the wrong site | The address is not in the API's allowed origins, or the Google redirect URI is wrong | `SITE_URL` / `CORS_ORIGINS` in `api/.env`; Google Cloud OAuth client |
+| Sign-in fails or returns to the wrong site | The address is not in the API's allowed origins, or the Google redirect URI is wrong | `SITE_URL` / `CORS_ORIGINS` in `apps/api/.env`; Google Cloud OAuth client |
 | Nothing loads, or "the API answered 502" | The API process stopped | on the server: `pm2 status`, `pm2 logs schoolwits-api` |
 | A question cannot be found by search | Search uses `q_text`, and maths is not indexed | section 6 |
 
@@ -526,5 +527,5 @@ for text that should not be on a page.
 
 The filters on `/browse` cascade: Paper, Variant, Session and Year list only
 values that exist for the other choices (`scopeFacets` in
-`lib/api/facets.ts`), so no combination of dropdowns reaches an empty page.
+`apps/web/lib/api/facets.ts`), so no combination of dropdowns reaches an empty page.
 

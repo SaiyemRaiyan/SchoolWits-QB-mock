@@ -219,7 +219,7 @@ the prose. Worth adding an explicit `\answer{A}` macro.
 
 ## On the JSON target
 
-Before designing the JSON schema, read `backend/CLAUDE.md`. The database
+Before designing the JSON schema, read `packages/parser/CLAUDE.md`. The database
 schema deliberately stores **what the parser produces today (rendered
 HTML blobs)**, not a structured representation, and `CLAUDE.md` warns
 against inventing structured content fields without revisiting that

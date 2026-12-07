@@ -157,7 +157,7 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - [x] Sign in with Google, `/api/auth/me` shows the user, an `admin_emails` address
   gets `admin`, sign out ends the session in the database.
 
-### Phase 6: the site on our server
+### Phase 6: the site on our server ✅
 - `next build` makes a static site (`out/`). nginx serves it; no Node process
   needed. **The site moves to the main domain, `schoolwits.com` and `www`.** Netlify
   is retired. Needs an nginx site and a certificate for both names (ask first),
@@ -183,7 +183,8 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
   ```
   If certbot cannot reach the server through Cloudflare, set `@` and `www` to
   DNS only (grey) in Cloudflare, run certbot again, then turn the proxy back on.
-- [ ] The site loads from the new address over HTTPS, and login works there.
+- [x] The site loads from https://schoolwits.com (www and http redirect there), its
+  pages read from the API. Login on the site moves with the admin pages (phase 7).
 
 ### Phase 7: admin routes, then switch admin pages
 - Upload: figures to disk, parse, commit, using `backend/src/extract`. Delete a paper.

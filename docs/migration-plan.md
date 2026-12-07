@@ -212,8 +212,27 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
   Supabase docs.
 - Nightly `pg_dump` and a copy of the files folder, kept for 14 days.
 - Supabase is paused, not deleted, for two weeks.
-- [ ] `grep -ri supabase app components hooks lib` finds nothing. A restore from
-  last night's backup works on a scratch database.
+- Done: `lib/supabase/`, `config/supabase.ts`, `@supabase/supabase-js` (site and
+  `backend`), the Edge Functions, `backend`'s Supabase client and import script,
+  the Supabase migrations and the Netlify config are gone. The docs describe
+  the API. The old static site's files moved to `archive/`.
+- Kept until Supabase is deleted: `api`'s `npm run import:supabase`, in case it
+  must be woken up and copied again. Delete it with the project.
+- Backups: `ops/backup.sh`, run by cron at 03:17 UTC as `mosabbir_dev`. Database
+  (`pg_dump`) and figure folder (dated copies, unchanged files hard-linked) in
+  `~/backups`, newest 14 kept, log in `~/backups/backup.log`. They are on the
+  same disk as the data, so they undo mistakes, not a lost server; copying
+  them off the server is a later step.
+- Restore:
+  ```bash
+  pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" ~/backups/db/schoolwits-<date>.dump
+  rsync -a --delete ~/backups/files/<date>/ /var/lib/schoolwits/files/
+  ```
+- [x] `grep -ri supabase app components hooks lib` finds nothing.
+- [x] A backup restored into a scratch database matches the live one (2026-12-07:
+  12 papers, 227 questions, 6 modules, 13 links, 104 images; search works).
+- [ ] Cron installed and the first night's backup in `~/backups/backup.log`.
+- [ ] Supabase paused (dashboard), deleted after two weeks with `import:supabase`.
 
 ## Decisions
 

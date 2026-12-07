@@ -75,7 +75,7 @@ describe('src/extract knows no paper', () => {
     expect(found).toEqual([]);
   });
 
-  it('imports nothing but its own folder and src/latex (it runs inside Deno)', () => {
+  it('imports nothing but its own folder and src/latex (the API compiles it with web-standard types only)', () => {
     const bad = files(ROOT).flatMap((path) =>
       [...readFileSync(path, 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)]
         .map((m) => m[1])

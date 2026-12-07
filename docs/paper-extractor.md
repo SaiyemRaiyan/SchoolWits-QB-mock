@@ -56,8 +56,8 @@ existing readers; the extractor calls them.
    declarative table. Every other command is expanded from its definition.
 6. **Output contract unchanged**: `ParsedPaper` in `src/latex/types.ts`, plus
    `passes`. The database, the renderer and the edit dialog do not change.
-7. No dependencies, no `node:` imports, no DOM in `src/extract/` (it is bundled
-   into a Deno Edge Function). Nothing in `lib/` changes.
+7. No dependencies, no `node:` imports, no DOM in `src/extract/` (the API compiles
+   it with web-standard types only, `backend/tsconfig.server.json`). Nothing in `lib/` changes.
 8. Page furniture (BLANK PAGE, "Question 10 is printed on the next page", the
    Periodic Table / data pages after the last question) is not question text.
 

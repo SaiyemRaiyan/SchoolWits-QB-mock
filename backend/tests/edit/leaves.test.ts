@@ -227,7 +227,7 @@ describe('applyEdits', () => {
 
 /**
  * The module path (migration 0018) does not add a code path inside
- * leaves.ts — the Edge Function just hands it a different base content
+ * leaves.ts — the API just hands it a different base content
  * (content_override ?? questions.content) and writes the result somewhere
  * else. These pin the behaviour that makes that safe.
  */

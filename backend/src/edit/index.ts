@@ -1,11 +1,8 @@
 /**
  * Public API for question editing.
  *
- * This is the bundle entry point for the `update-question` Edge Function
- * (`npm run build:edit-function`), which is why flattenQuestion is
- * re-exported here rather than imported from '../latex/index.js' inside the
- * function: the function gets exactly one generated file, the same way
- * parse-paper does.
+ * The API reaches it through src/server.ts. flattenQuestion is re-exported
+ * here because every edit must rewrite q_text along with content.
  */
 
 export { collectLeaves, applyEdits, addFigure, listFigureContainers, EditError } from './leaves.js';

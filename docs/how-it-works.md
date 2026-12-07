@@ -21,8 +21,8 @@ into the web page they see. No one types questions into the website by hand.
 
 ```
   .tex files ──> PARSER ──> structured data ──> DATABASE ──> RENDERER ──> web page
-  (written by      (reads      (JSON)            (Supabase)   (draws        (student)
-   the LaTeX       LaTeX)                                       HTML)
+  (written by      (reads      (JSON)          (Postgres on   (draws        (student)
+   the LaTeX       LaTeX)                       our server)    HTML)
    author)
 ```
 
@@ -44,23 +44,17 @@ Two words used throughout:
 | Piece | What it is | Where it runs | Where the code is |
 |---|---|---|---|
 | The website | The pages people see | The visitor's browser | `app/`, `components/` |
-| The database | Stores papers, questions, modules, admins | Supabase (hosted) | schema in `backend/supabase/migrations/` |
-| The file store | Stores figure images | Supabase Storage, bucket `question-images` | - |
-| The parser | Reads `.tex`, produces structured data | A Supabase Edge Function (a small server program) | `backend/src/latex/` |
+| The API | The only program that reads or writes the data | Our server, `https://backend.schoolwits.com` | `api/` |
+| The database | Stores papers, questions, modules, users | PostgreSQL on our server, reachable only from the server itself | schema in `api/migrations/` |
+| The file store | Stores figure images | A folder on our server, `/var/lib/schoolwits/files`, served at `backend.schoolwits.com/files` | `api/src/modules/admin/figures.ts` |
+| The parser | Reads `.tex`, produces structured data | Inside the API | `backend/src/latex/`, `backend/src/extract/` |
 | The renderer | Turns structured data into HTML | The visitor's browser | `lib/render/` |
-| Sign-in | Google login | Supabase Auth | `lib/supabase/auth.ts` |
+| Sign-in | Google login | The API | `api/src/modules/auth/` |
 
-There is **no server of our own**. The website is a set of static files
-(built by `npm run build` into `out/`) that any static host can serve. All
-data comes from Supabase, directly from the browser.
-
-**Supabase** is a hosted service that gives us a Postgres database, file
-storage, login, and the ability to run small server programs called Edge
-Functions. We have two Edge Functions:
-
-- `parse-paper`: takes `.tex` text, returns the parsed result, and saves it
-  when asked.
-- `update-question`: applies an admin's edit to one stored question.
+The website is a set of static files (built into `out/`), served by nginx on
+our server at `https://schoolwits.com`. All data comes from the API: the
+site's `lib/api/` is the only code that talks to it. Pushing to GitHub
+builds and deploys both (section 13).
 
 ---
 
@@ -68,8 +62,8 @@ Functions. We have two Edge Functions:
 
 ### Step 1: the admin opens `/upload`
 
-Only admins can use it. The page asks Supabase "is this person an admin?"
-and shows the upload form if so. (Section 9 explains why this check is not
+Only admins can use it. The page asks the API "is this person an admin?"
+(`/api/auth/me`) and shows the upload form if so. (Section 9 explains why this check is not
 what actually protects the data.)
 
 ### Step 2: the admin drops the files
@@ -81,8 +75,8 @@ what actually protects the data.)
 
 ### Step 3: first parse
 
-The browser sends the text of the `.tex` files to the `parse-paper` Edge
-Function. The function runs the parser and sends back the structured result
+The browser sends the text of the `.tex` files to the API
+(`POST /api/admin/papers/parse`). The API runs the parser and sends back the structured result
 plus a list of **warnings**. Nothing is saved yet.
 
 This first pass also tells the browser the paper's id (for example
@@ -90,7 +84,7 @@ This first pass also tells the browser the paper's id (for example
 
 ### Step 4: figures are uploaded
 
-The browser uploads each figure to the file store and gets back a web
+The browser uploads each figure to the API, which saves it in the file store, and gets back a web
 address (URL) for it. If the figures come from a PDF, the browser first cuts
 each one out as a PNG image (section 7).
 
@@ -102,7 +96,7 @@ preview on the right-hand side shows the real pictures.
 
 ### Step 6: the admin checks the preview and presses Save
 
-The browser sends the `.tex` a third time with `commit: true`. The function
+The browser sends the `.tex` a third time with `commit: true`. The API
 **parses it again from scratch** and writes the result to the database.
 
 Why parse again instead of saving the preview? Because then the database can
@@ -229,10 +223,10 @@ kept, with a warning. This is why the questions file can be uploaded first
 and the answers added later.
 
 **It has no dependencies.** The folder uses no outside libraries and nothing
-specific to Node. That is deliberate: the same files are bundled into one
-file (`vendor/extract.js`) and run inside the Edge Function, which is a
-different environment (Deno). A change to the parser only reaches the live
-site after `npm run deploy:function` in `backend/`.
+specific to Node. That keeps it portable: the API compiles these files into itself
+(`npm run vendor` in `api/`, using `backend/tsconfig.server.json`). A change
+to the parser reaches the live site when it is pushed: the API's deploy
+rebuilds it.
 
 ### What the parser produces
 
@@ -278,7 +272,8 @@ shape.
 | `module_questions` | one question inside one module | may hold an edited copy of the question just for that module |
 | `syllabuses` | one syllabus (code, title, qualification) | drives the subject pickers |
 | `admin_emails` | one email that should be admin | the roster you edit |
-| `admin_users` | one user who is admin | filled automatically from `admin_emails` |
+| `users`, `identities`, `user_roles` | one person, their Google account, their roles | filled at sign-in |
+| `sessions` | one signed-in browser | only a hash of the login cookie is stored |
 
 Deleting a paper deletes its questions with it.
 
@@ -316,7 +311,7 @@ without the browser and the parser sharing any code. The code is in
 > `\qfig{page}{trim}{caption}{above}{below}{left}`. That needs correcting as
 > part of supporting the new format (section 8).
 
-Limits set by the file store: 5 MB per file, images only (PNG, JPG, GIF,
+Limits set by the API: 5 MB per file, images only (PNG, JPG, GIF,
 WEBP, SVG).
 
 ---
@@ -389,28 +384,32 @@ used exactly as it is, so nothing has to change here.
 
 Anyone can **read**. Only admins can **write**.
 
-The rule is enforced inside the database, by a feature called Row Level
-Security (RLS). Every write to `papers`, `questions`, `modules` and the file
-store is checked against a function `is_admin()`, which looks the current
-user up in `admin_users`.
+The rule is enforced by the API. Every route under `/api/admin` first checks
+the login cookie, looks the person up, and refuses anyone whose verified
+email is not in `admin_emails`. This is checked on every request, so taking
+an email out of `admin_emails` removes the access at once.
 
 This is why the hidden buttons and the admin-only upload page are described
 as "presentation only". They make the site pleasant to use, but if someone
-bypassed them, the database would still refuse the write.
+bypassed them, the API would still refuse the write.
 
-The Edge Functions follow the same rule: they act **as the signed-in
-user**, with that user's own login token, and never with a master key. So a
-bug in a function cannot do more than the user could do anyway.
+The login is a cookie the page's own code cannot read (httpOnly). The
+database stores only a hash of it, so a copy of the database does not let
+anyone sign in. Writes must also come from the site's own address, which
+stops another website from using a visitor's login.
 
-The website contains a Supabase key in `config/supabase.ts`. It is the
-*publishable* key, meant to be public. It can only do what RLS allows. The
-*service-role* key, which bypasses RLS, must never be put in the website or
-committed; it is only for scripts run from a terminal.
+The website contains no keys. Secrets (the database password, the Google
+client secret) live only in `api/.env` on the server, never in Git.
 
-**Adding an admin**: add the person's email to `admin_emails` and run the
-backfill, both in the Supabase SQL editor. See
-`backend/supabase/migrations/0020_admin_email_saiyem.sql` for the exact two
-statements. The email must be verified, which a Google sign-in does.
+**Adding an admin**: on the server, add the email to `admin_emails`:
+
+```bash
+psql "$DATABASE_URL" -c "insert into admin_emails (email) values ('name@example.com')"
+```
+
+Write the email in lower case (the table refuses capitals). The person
+becomes admin the next time they load a page. The email must be
+verified, which a Google sign-in does.
 
 ---
 
@@ -441,11 +440,11 @@ about LaTeX.
 
 An admin can press Edit on a question in `/browse`.
 
-The browser asks the `update-question` function for the question's
+The browser asks the API (`POST /api/admin/questions/:id/edit`) for the question's
 **leaves**: the list of individual pieces of text that may be edited, each
 with a path saying where it lives inside the question. The admin changes
 some, and the browser sends back only `{ path, new value }` pairs. The
-function checks every path against its own list before saving.
+API checks every path against its own list before saving.
 
 The browser never sends a whole question back. That keeps the structure
 under the server's control: an edit can change wording, but cannot add a
@@ -485,15 +484,15 @@ cd backend
 npm test                    # the parser's tests
 npm run typecheck
 npm run check-papers        # read every paper in ~/Documents/Question_Papers and report
-npm run deploy:function     # put a parser change on the live site
+
+cd api
+npm test                    # the API's tests; needs a scratch database, see api/README.md
 ```
 
-Two things that are easy to forget:
-
-- A parser change is **not live** until `npm run deploy:function` has run,
-  even if all tests pass.
-- A website change is **not live** until it has been pushed and the host has
-  rebuilt the site. Setting up the host: `netlify.md`.
+Nothing is live until it is pushed to `main`. GitHub Actions then builds the
+site and sends it to the server (`site.yml`), and tests and restarts the API
+when `api/` or the parser changed (`api.yml`). Both runs show on the
+repository's Actions tab.
 
 ---
 
@@ -507,8 +506,9 @@ Two things that are easy to forget:
 | Mark scheme rows are on the wrong part | Part labels did not line up | `structure.ts`, `markscheme.ts`, and the conventions in `templates/README.md` |
 | "Check before saving: some of this will be wrong" | Drawn maths, unknown commands or leaked measurements | the red box names the questions |
 | Save or edit fails with a permission error | The user is not an admin, or the session expired | section 9 |
-| A parser fix works in tests but not on the site | The function was not redeployed | `npm run deploy:function` |
-| Login returns to the wrong site | The address is missing from Supabase's allowed redirect URLs | Supabase > Authentication > URL Configuration |
+| A parser fix works in tests but not on the site | It was not pushed, or the API deploy failed | the repository's Actions tab, `api.yml` |
+| Sign-in fails or returns to the wrong site | The address is not in the API's allowed origins, or the Google redirect URI is wrong | `SITE_URL` / `CORS_ORIGINS` in `api/.env`; Google Cloud OAuth client |
+| Nothing loads, or "the API answered 502" | The API process stopped | on the server: `pm2 status`, `pm2 logs schoolwits-api` |
 | A question cannot be found by search | Search uses `q_text`, and maths is not indexed | section 6 |
 
 ---
@@ -526,5 +526,5 @@ for text that should not be on a page.
 
 The filters on `/browse` cascade: Paper, Variant, Session and Year list only
 values that exist for the other choices (`scopeFacets` in
-`lib/supabase/facets.ts`), so no combination of dropdowns reaches an empty page.
+`lib/api/facets.ts`), so no combination of dropdowns reaches an empty page.
 

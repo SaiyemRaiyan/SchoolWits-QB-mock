@@ -4,7 +4,7 @@
  * (tsconfig.server.json) into api/vendor/backend/, so the code is shared, not
  * copied, and checked by the settings it was written for.
  *
- * Everything reachable from here must stay dependency-free, like edge.ts.
+ * Everything reachable from here must stay dependency-free, with no node: imports.
  */
 export { extractPaper } from './extract/index.js';
 export type { ExtractedPaper, PaperSource } from './extract/types.js';

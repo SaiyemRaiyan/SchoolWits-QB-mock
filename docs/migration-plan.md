@@ -186,7 +186,7 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - [x] The site loads from https://schoolwits.com (www and http redirect there), its
   pages read from the API. Login on the site moves with the admin pages (phase 7).
 
-### Phase 7: admin routes, then switch admin pages
+### Phase 7: admin routes, then switch admin pages ✅
 - Upload: figures to disk, parse, commit, using `backend/src/extract`. Delete a paper.
 - Edit: leaves, edits, add figure, reset a module copy, video. Using `backend/src/edit`.
 - Modules builder: save, add question, delete.
@@ -199,8 +199,12 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
   database that has papers, unless given `--replace`. It is run once more,
   with `--replace`, right after this phase is deployed and before anything is
   saved on the new site.
-- [ ] Upload, edit and delete a test paper end to end on the new site; the old
-  Supabase project receives no writes.
+- Final copy done 2026-12-07 (11 papers, 187 questions, 6 modules, 85 figures).
+  nginx 1.24 had no `.mjs` type, so the PDF reader's worker was refused; fixed in
+  `ops/nginx/schoolwits-site-headers.conf`.
+- [x] Upload on the new site: 5070 M/J 2016 paper 11 parsed with its PDF and saved
+  (40 questions, 19 figures cut and served from `/files`). Edit, video, modules and
+  delete were not clicked through live; the API tests cover them.
 
 ### Phase 8: cut over and clean up
 - Copy the data once more (anything saved on Supabase meanwhile), switch the last

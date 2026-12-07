@@ -2,8 +2,8 @@
    One import point for reading the question bank from the School Wits API.
    Components import from "@/lib/api" and never reach into a file under it.
 
-   While the move off Supabase is under way (docs/migration-plan.md), public
-   pages read from here; sign-in and admin pages still use "@/lib/supabase".
+   Reading is public; the admin functions (upload, edit, modules) send the
+   login cookie and the API refuses anyone who is not an admin.
    ===================================================================== */
 export type {
   ContentBlock,
@@ -39,7 +39,42 @@ export {
   whatIsMissing,
   type SearchFilters,
 } from "./questions";
-export { getAllModules, getModule, getModuleQuestions, isPurchased, markPurchased } from "./modules";
+export {
+  addModuleQuestion,
+  deleteModule,
+  getAllModules,
+  getModule,
+  getModuleQuestions,
+  isPurchased,
+  markPurchased,
+  saveModule,
+  type SaveModuleInput,
+} from "./modules";
+export { AUTH_CHANGED, getMe, signInWithGoogle, signOut, type Me } from "./auth";
+export { assertUploadableFigure, FIGURE_ACCEPT, FIGURE_TYPES, MAX_FIGURE_BYTES } from "./figures";
+export {
+  deletePaper,
+  parsePaper,
+  uploadFigures,
+  type ParsedPaper,
+  type ParsedQuestion,
+  type ParseRequest,
+  type ParseResult,
+  type ParseWarning,
+} from "./parse-paper";
+export {
+  addQuestionFigure,
+  extractYouTubeId,
+  getQuestionLeaves,
+  resetQuestionOverride,
+  saveQuestionEdits,
+  setVideoSource,
+  uploadQuestionFigure,
+  type EditResponse,
+  type FigureContainer,
+  type Leaf,
+  type LeafKind,
+} from "./edit";
 export {
   getSyllabuses,
   invalidateSyllabusCache,

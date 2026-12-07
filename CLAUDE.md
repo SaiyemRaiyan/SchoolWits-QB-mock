@@ -10,8 +10,12 @@ description (routes, the `.tex` format, how to run it).
   `render` props rather than `asChild`, and `Menu.GroupLabel` must sit inside
   a `Menu.Group`). Builds as `output: "export"`, so **no route may depend on
   a server at request time**. Data loads client-side.
-- **`backend/`** — its own npm project: Postgres schema and migrations, the
-  `.tex` parser, the Edge Functions, and ops scripts. It has its own
+- **`api/`** — the School Wits API (Express + Postgres on our own server,
+  `https://backend.schoolwits.com`). Its own npm project; see `api/README.md`.
+  The site reads and writes through `lib/api/` only.
+- **`backend/`** — its own npm project: the `.tex` parser (`src/extract`,
+  `src/latex`), the edit rules (`src/edit`), and ops scripts. The API compiles
+  `src/server.ts` into itself (`npm run vendor` in `api/`). It has its own
   `package.json`, `tsconfig`, and test suite. Read `backend/CLAUDE.md` before
   touching anything in it.
 
@@ -31,18 +35,19 @@ the renderer are tested against each other.
 - **`lib/render/` has no imports outside itself.** That is what lets the
   backend's test suite pull it in without dragging the app along. Keep it
   that way.
-- **The parser never runs in the browser.** Upload POSTs the `.tex` to the
-  `parse-paper` Edge Function, and committing re-parses server-side rather
+- **The parser never runs in the browser.** Upload POSTs the `.tex` to
+  `POST /api/admin/papers/parse`, and committing re-parses server-side rather
   than posting back the preview JSON, so the database can only ever hold
   parser output.
 - **Question editing posts `{path, value}` edits, never a content tree.** The
-  `update-question` function returns the leaf list and validates against it,
+  API (`POST /api/admin/questions/:id/edit`) returns the leaf list and validates against it,
   so the client never decides what is editable. See `backend/src/edit/leaves.ts`.
-- **RLS is the security boundary.** Every UI gate (`useAuth().admin`,
-  `AdminGate`) is presentation. Writes carry the signed-in admin's own token,
-  never the anon key.
+- **The API is the security boundary.** Every UI gate (`useAuth().admin`,
+  `AdminGate`) is presentation; every `/api/admin` route runs `requireAdmin`.
+  The login is an httpOnly session cookie the page never sees.
 - `backend/src/latex/` and `backend/src/extract/` must stay **dependency-free
-  with no `node:` imports**, so the same files run inside a Deno Edge Function.
+  with no `node:` imports**, so they compile for the API with web-standard
+  types only (`backend/tsconfig.server.json`).
 - **Uploads are read by `backend/src/extract/`** (`docs/paper-extractor.md`): one
   base class for every subject. Fix a misread with a rule that is true of any
   paper, never a special case, and check all subjects with `npm run check-papers`.

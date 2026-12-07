@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Paper } from "@/lib/supabase";
+import type { Paper } from "@/lib/api";
 
 type ExistingPapersProps = { papers: Paper[]; onDelete: (paperKey: string) => Promise<void> };
 

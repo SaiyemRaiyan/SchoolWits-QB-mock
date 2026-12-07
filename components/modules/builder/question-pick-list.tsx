@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { paperLabel, type Question } from "@/lib/supabase";
+import { paperLabel, type Question } from "@/lib/api";
 
 type QuestionPickListProps = {
   questions: Question[];

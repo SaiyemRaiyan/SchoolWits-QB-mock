@@ -20,7 +20,7 @@ import {
   saveModule,
   type Module,
   type Question,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 import { EditQuestionDialog } from "@/components/edit/edit-question-dialog";
 

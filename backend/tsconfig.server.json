@@ -1,0 +1,15 @@
+{
+  // Compiles src/server.ts, and only what it imports, for the API.
+  // Run from api/: npm run vendor (output in api/vendor/backend/, not committed).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../api/vendor/backend",
+    "rootDir": "src",
+    "declaration": true,
+    // Web-standard globals only (structuredClone): the same code runs in Deno.
+    "lib": ["ES2022", "DOM"],
+    "types": []
+  },
+  "include": [],
+  "files": ["src/server.ts"]
+}

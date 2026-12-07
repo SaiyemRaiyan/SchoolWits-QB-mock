@@ -2,7 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { ParsedPaper } from "@/lib/supabase";
+import type { ParsedPaper } from "@/lib/api";
 
 type PaperMetaProps = {
   paper: ParsedPaper | null;

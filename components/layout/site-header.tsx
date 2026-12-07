@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { NAV_ITEMS, SITE } from "@/config/site";
 import { useAuth, type AuthUser } from "@/hooks/use-auth";
-import { signInWithGoogle, signOut } from "@/lib/supabase";
+import { signInWithGoogle, signOut } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type SiteHeaderProps = {

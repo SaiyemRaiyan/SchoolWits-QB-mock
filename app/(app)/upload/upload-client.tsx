@@ -27,7 +27,7 @@ import {
   uploadFigures,
   type Paper,
   type ParseResult,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 type TexFile = { name: string; text: string };
 

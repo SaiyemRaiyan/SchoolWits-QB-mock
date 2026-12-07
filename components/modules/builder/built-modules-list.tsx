@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Module } from "@/lib/supabase";
+import type { Module } from "@/lib/api";
 
 type BuiltModulesListProps = {
   modules: Module[];

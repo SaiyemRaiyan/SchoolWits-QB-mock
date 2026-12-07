@@ -32,7 +32,18 @@ by step; the site still uses Supabase until each part moves here.
 | `GET /api/auth/google/callback` | Google sends the browser back here |
 | `POST /api/auth/logout` | ends the session (deletes its row) |
 
-All of these are public. The JSON shapes are built in `src/modules/mappers.ts`
+| `POST /api/admin/figures/paper?paperId=&name=` | admin: upload a paper's figure (body: the image, max 5 MB) → `{ url }` |
+| `POST /api/admin/figures/question/:id?name=` | admin: upload a figure while editing a question → `{ url }` |
+| `POST /api/admin/papers/parse` | admin: `{ qpTex, qaTex?, images?, subject?, commit? }`; preview, or save with `commit: true` |
+| `DELETE /api/admin/papers/:paperKey` | admin: a paper, its questions and module links |
+| `POST /api/admin/questions/:id/edit` | admin: leaves, `{ path, value }` edits, add a figure; with `moduleId`, that module's copy |
+| `PUT /api/admin/questions/video` | admin: `{ uid, videoId, videoUrl }` |
+| `PUT /api/admin/modules` | admin: save a module and its question order → `{ id }` |
+| `POST /api/admin/modules/:id/questions` | admin: link one question |
+| `DELETE /api/admin/modules/:id` | admin: a module and its links |
+
+The read and auth routes are public; `/api/admin/*` answers 401 without a
+session and 403 for anyone not an admin. The JSON shapes are built in `src/modules/mappers.ts`
 and read by `lib/api/` in the site: change both together.
 
 **Sign-in** lives in `src/modules/auth/`. A provider is one file in `providers/`
@@ -51,9 +62,12 @@ npm install
 cp .env.example .env      # then set DATABASE_URL to a local database
 npm run dev               # http://127.0.0.1:3000, restarts on save
 npm test                  # the database tests need TEST_DATABASE_URL (a database they may empty)
+# The parser and edit rules come from ../backend/src, compiled into vendor/ by
+# `npm run vendor` (build, typecheck, test and dev run it first).
 ```
 
-To run the site against this API, give the API another port (`PORT=3001` in
+The login cookie only reaches the API from a page on the same site, so to try
+sign-in or the admin pages on your PC, run the API locally too: give the API another port (`PORT=3001` in
 `api/.env`, since the site uses 3000) and put `NEXT_PUBLIC_API_URL=http://localhost:3001`
 in the site's `.env.local`.
 

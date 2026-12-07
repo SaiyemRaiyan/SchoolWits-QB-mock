@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { FigureContainer } from "@/lib/supabase";
+import type { FigureContainer } from "@/lib/api";
 
 type AddFigureProps = {
   containers: FigureContainer[];

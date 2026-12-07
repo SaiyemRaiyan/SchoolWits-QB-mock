@@ -31,7 +31,7 @@ import {
   type Leaf,
   type Question,
   type QuestionContent,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 import { AddFigure } from "./add-figure";
 import { LeafField } from "./leaf-field";

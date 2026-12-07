@@ -8,7 +8,7 @@ import { ModeTabs, TONE_GRAD, type Mode } from "@/components/browse/mode-tabs";
 import { QuestionHtml } from "@/components/browse/question-html";
 import { MarksSeal } from "@/components/common/marks-seal";
 import { renderQuestionHtml, renderWorkedSolution, toMarkSchemeRows } from "@/lib/render";
-import type { ParsedQuestion } from "@/lib/supabase";
+import type { ParsedQuestion } from "@/lib/api";
 
 type Kind = "paper" | "markscheme" | "worked-solution";
 

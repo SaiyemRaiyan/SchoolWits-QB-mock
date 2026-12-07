@@ -1,6 +1,6 @@
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 
-import type { ParseWarning } from "@/lib/supabase";
+import type { ParseWarning } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 // Same codes as backend/src/latex/guard.ts.

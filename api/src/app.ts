@@ -8,6 +8,7 @@ import helmet from "helmet";
 import type { Config } from "./config.js";
 import type { Db } from "./db.js";
 import { checkOrigin } from "./http/auth.js";
+import { adminRoutes } from "./modules/admin/routes.js";
 import { allowedOrigins, authRoutes } from "./modules/auth/routes.js";
 import { configuredProviders } from "./modules/auth/providers/index.js";
 import type { Fetch } from "./modules/auth/providers/provider.js";
@@ -25,11 +26,11 @@ export function createApp(config: Config, db: Db | null, deps: { fetch?: Fetch }
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(cors({ origin: config.CORS_ORIGINS, credentials: true }));
-  app.use(express.json({ limit: "1mb" }));
   app.use(checkOrigin(allowedOrigins(config)));
 
   app.use("/api/health", healthRoutes(db));
   app.use("/api/auth", authRoutes(config, db, configuredProviders(config, deps.fetch)));
+  app.use("/api/admin", adminRoutes(config, db));
   app.use("/api/questions", questionRoutes(db));
   app.use("/api/modules", moduleRoutes(db));
   app.use("/api", catalogueRoutes(db));

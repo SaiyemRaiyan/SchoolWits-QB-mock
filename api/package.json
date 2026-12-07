@@ -9,13 +9,16 @@
   },
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "npm run vendor && tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/index.js",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run vendor && tsc --noEmit",
     "test": "vitest run",
     "migrate": "node --env-file-if-exists=.env dist/db/migrate.js",
     "migrate:dev": "tsx --env-file-if-exists=.env src/db/migrate.ts",
-    "import:supabase": "node --env-file-if-exists=.env dist/scripts/import-supabase.js"
+    "import:supabase": "node --env-file-if-exists=.env dist/scripts/import-supabase.js",
+    "vendor": "tsc -p ../backend/tsconfig.server.json",
+    "pretest": "npm run vendor",
+    "predev": "npm run vendor"
   },
   "dependencies": {
     "cors": "^2.8.6",

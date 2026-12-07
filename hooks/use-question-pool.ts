@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getAllPapers, getAllQuestions, type Paper, type Question } from "@/lib/supabase";
+import { getAllPapers, getAllQuestions, type Paper, type Question } from "@/lib/api";
 
 export type QuestionPool = {
   questions: Question[];

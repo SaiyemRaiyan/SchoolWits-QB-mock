@@ -1,4 +1,4 @@
-import { getJson } from "./client";
+import { getJson, sendJson } from "./client";
 import type { Module, ModuleQuestion } from "./types";
 
 export function getAllModules(): Promise<Module[]> {
@@ -39,4 +39,39 @@ export function markPurchased(moduleId: number) {
   } catch {
     // A blocked localStorage just means the unlock does not persist.
   }
+}
+
+export type SaveModuleInput = {
+  id?: number | null;
+  title: string;
+  subject: string;
+  topics: string[];
+  description: string;
+  premium: boolean;
+  price: number;
+  currency?: string;
+  questionUids: string[];
+};
+
+/**
+ * Creates the module (no id) or updates it, linking its questions in this
+ * order. The API refuses the save if any question cannot be found, rather than
+ * dropping it and the edits made for it. Answers the module's id.
+ */
+export async function saveModule(mod: SaveModuleInput): Promise<number> {
+  const { id } = await sendJson<{ id: number }>("PUT", "/api/admin/modules", {
+    ...mod,
+    id: mod.id || null,
+    price: Number(mod.price) || 0,
+  });
+  return id;
+}
+
+/** Links one question without disturbing the rest, so an edited copy can hang off it. */
+export async function addModuleQuestion(moduleId: number, questionPk: number, sortOrder: number) {
+  await sendJson("POST", `/api/admin/modules/${moduleId}/questions`, { questionPk, sortOrder: sortOrder || 0 });
+}
+
+export async function deleteModule(id: number) {
+  await sendJson("DELETE", `/api/admin/modules/${Number(id)}`);
 }

@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { extractYouTubeId, setVideoSource, type Question } from "@/lib/supabase";
+import { extractYouTubeId, setVideoSource, type Question } from "@/lib/api";
 
 const KINDS = { none: "No video", youtube: "YouTube", url: "Direct / bucket link" };
 

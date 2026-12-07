@@ -190,6 +190,15 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - Upload: figures to disk, parse, commit, using `backend/src/extract`. Delete a paper.
 - Edit: leaves, edits, add figure, reset a module copy, video. Using `backend/src/edit`.
 - Modules builder: save, add question, delete.
+- Done in code: `api/src/modules/admin/` (routes in `api/README.md`), tested on a
+  real paper (`api/tests/fixtures/`, 5054 M/J 2016 paper 22). The parser and edit
+  rules are `backend/src`, compiled into the API by `npm run vendor`. Every page
+  now imports `@/lib/api`; `useAuth()` reads `/api/auth/me`; nothing in `app/`,
+  `components/` or `hooks/` mentions Supabase.
+- The copy from Supabase (`npm run import:supabase`) now refuses to overwrite a
+  database that has papers, unless given `--replace`. It is run once more,
+  with `--replace`, right after this phase is deployed and before anything is
+  saved on the new site.
 - [ ] Upload, edit and delete a test paper end to end on the new site; the old
   Supabase project receives no writes.
 

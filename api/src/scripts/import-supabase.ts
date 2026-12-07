@@ -8,7 +8,12 @@
  * the site ships), so no secret key is needed. Downloads every figure the data
  * links to, rewrites those links to FILES_BASE_URL, then replaces the six
  * tables in one transaction: a failure leaves the database as it was.
- * Safe to run again; it copies everything afresh each time.
+ * It replaces everything, so once the site saves to this database (phase 7 of
+ * docs/migration-plan.md) running it again would throw away that work. It
+ * therefore refuses when the tables already hold papers, unless given
+ * --replace:
+ *
+ *   npm run import:supabase -- --replace
  */
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -95,6 +100,18 @@ async function main() {
   const key = need("SUPABASE_KEY");
   const filesDir = resolve(config.FILES_DIR);
   const filesBase = config.FILES_BASE_URL.replace(/\/+$/, "");
+
+  // Refuse before reading or downloading anything.
+  const check = new pg.Client({ connectionString: config.DATABASE_URL });
+  await check.connect();
+  const existing = await check.query<{ n: number }>("select count(*)::int as n from papers");
+  await check.end();
+  if (existing.rows[0]!.n > 0 && !process.argv.includes("--replace")) {
+    throw new Error(
+      `This database already holds ${existing.rows[0]!.n} papers. Copying would replace everything in it, ` +
+        "including anything saved here since. Run with --replace if that is what you want.",
+    );
+  }
 
   // ---- read ------------------------------------------------------------------
   const data = new Map<string, Row[]>();

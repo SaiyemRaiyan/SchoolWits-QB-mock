@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { currentUser, isAdmin, supabase } from "@/lib/supabase";
+import { AUTH_CHANGED, getMe } from "@/lib/api";
 
 export type AuthUser = {
   email: string;
-  /** Display name and picture come from the OAuth provider's metadata. */
+  /** Display name and picture come from the sign-in provider (Google). */
   name: string;
   avatarUrl: string;
 };
@@ -17,36 +17,40 @@ export type AuthState = {
   loading: boolean;
 };
 
-/** Who is signed in, and are they an admin. Gates UI only; RLS is the boundary. */
+/**
+ * Who is signed in, and are they an admin, as the API says (/api/auth/me).
+ * Gates UI only: every admin request is checked again by the API.
+ *
+ * Signing in leaves the page and comes back, so it reads on load. Signing out
+ * fires AUTH_CHANGED, and coming back to the tab reads again, so a session
+ * ended elsewhere does not linger on screen.
+ */
 export function useAuth(): AuthState {
   const [state, setState] = useState<AuthState>({ user: null, admin: false, loading: true });
 
   useEffect(() => {
     let alive = true;
 
-    const read = async () => {
-      const [user, admin] = await Promise.all([currentUser(), isAdmin()]);
-      if (!alive) return;
-      const meta = (user?.user_metadata ?? {}) as Record<string, string>;
-      setState({
-        user: user
-          ? {
-              email: user.email ?? "",
-              name: meta.full_name || meta.name || user.email || "",
-              avatarUrl: meta.avatar_url || meta.picture || "",
-            }
-          : null,
-        admin,
-        loading: false,
-      });
-    };
+    const read = () =>
+      getMe().then(
+        (me) =>
+          alive &&
+          setState({
+            user: me.user ? { email: me.user.email, name: me.user.name || me.user.email, avatarUrl: me.user.avatarUrl } : null,
+            admin: me.admin,
+            loading: false,
+          }),
+        () => alive && setState({ user: null, admin: false, loading: false }),
+      );
 
-    read().catch(() => alive && setState({ user: null, admin: false, loading: false }));
-    const { data } = supabase.auth.onAuthStateChange(() => void read());
-
+    void read();
+    const onVisible = () => document.visibilityState === "visible" && void read();
+    window.addEventListener(AUTH_CHANGED, read);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;
-      data.subscription.unsubscribe();
+      window.removeEventListener(AUTH_CHANGED, read);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 

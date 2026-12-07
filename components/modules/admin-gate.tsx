@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { signInWithGoogle } from "@/lib/supabase";
+import { signInWithGoogle } from "@/lib/api";
 
 /** UI only. Every write is refused by RLS, which runs its own is_admin(). */
 export function AdminGate() {

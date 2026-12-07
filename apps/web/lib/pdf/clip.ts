@@ -24,10 +24,13 @@ export type PdfSource = {
 /** pdf.js touches DOM globals on import, so it is loaded only when used. */
 export async function openPdf(file: File): Promise<PdfSource> {
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  // ?v=2: browsers that opened Upload before nginx knew .mjs (2026-12-07)
+  // cached the worker as a non-script for a year under its plain address.
+  // A new query string is a new cache entry; nginx ignores it.
+  pdfjs.GlobalWorkerOptions.workerSrc = `${new URL(
     "pdfjs-dist/build/pdf.worker.min.mjs",
     import.meta.url,
-  ).toString();
+  ).toString()}?v=2`;
 
   const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
   return { task, doc: await task.promise, pages: new Map() };

@@ -204,7 +204,7 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
   `ops/nginx/schoolwits-site-headers.conf`.
 - [x] Upload on the new site: 5070 M/J 2016 paper 11 parsed with its PDF and saved
   (40 questions, 19 figures cut and served from `/files`). Edit, video, modules and
-  delete were not clicked through live; the API tests cover them.
+  delete clicked through on the live site and working (2026-12-07).
 
 ### Phase 8: cut over and clean up
 - Copy the data once more (anything saved on Supabase meanwhile), switch the last

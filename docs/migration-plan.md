@@ -221,8 +221,10 @@ Express + TypeScript, health and database checks, pm2, deploy on push.
 - Backups: `ops/backup.sh`, run by cron at 03:17 UTC as `mosabbir_dev`. Database
   (`pg_dump`) and figure folder (dated copies, unchanged files hard-linked) in
   `~/backups`, newest 14 kept, log in `~/backups/backup.log`. They are on the
-  same disk as the data, so they undo mistakes, not a lost server; copying
-  them off the server is a later step.
+  same disk as the data, so they undo mistakes, not a lost server.
+- Later: copy each night's backup off the server to Cloudflare R2, keeping the
+  newest 5 there (the 14 local copies stay). `rclone` from `ops/backup.sh`, with
+  an R2 key limited to that one bucket, stored in `api/.env`.
 - Restore:
   ```bash
   pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" ~/backups/db/schoolwits-<date>.dump

@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     # The API compiles backend/src (the parser and edit rules) into itself.
-    paths: ["api/**", "backend/src/**", "backend/tsconfig*.json", ".github/workflows/api.yml"]
+    paths: ["api/**", "backend/src/**", "backend/tsconfig*.json", "ops/deploy.sh", ".github/workflows/api.yml"]
   pull_request:
     paths: ["api/**", "backend/src/**", "backend/tsconfig*.json"]
   workflow_dispatch:

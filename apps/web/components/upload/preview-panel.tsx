@@ -45,7 +45,7 @@ export function PreviewPanel({ questions, label }: PreviewPanelProps) {
 
       {!questions.length ? (
         <p className="flex min-h-[28rem] items-center justify-center p-10 text-center text-[15px] text-ink-muted">
-          Parsed questions appear here as soon as the questions file is loaded, exactly as students will read them.
+          The paper appears here once the server has read it, exactly as students will read it. Pick Review in the queue to open one.
         </p>
       ) : (
         <div

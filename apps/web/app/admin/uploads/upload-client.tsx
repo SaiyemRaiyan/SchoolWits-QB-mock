@@ -58,6 +58,21 @@ export function UploadClient() {
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState<UploadJob | null>(null);
   const reviewRef = useRef<HTMLDivElement>(null);
+  // The upload under review, with the paper the server read.
+  const [loaded, setLoaded] = useState<UploadJob | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const reviewJob = loaded && loaded.id === reviewing ? loaded : null;
+  useEffect(() => {
+    if (reviewing === null) return;
+    let alive = true;
+    getUpload(reviewing).then(
+      (j) => alive && setLoaded(j),
+      (e: Error) => alive && setLoadError(e.message),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [reviewing]);
 
   const loadJobs = useCallback(() => getUploads().then(setJobs, (e: Error) => setError(e.message)), []);
   const loadPapers = useCallback(() => {
@@ -143,31 +158,44 @@ export function UploadClient() {
         }
       />
 
-      {error && (
+      {(error || loadError) && (
         <p role="alert" className="mb-6 rounded-[12px] bg-bad/10 px-4 py-3 text-[15px] font-semibold whitespace-pre-line text-bad">
-          {error}
+          {[error, loadError].filter(Boolean).join("\n")}
         </p>
       )}
 
-      {mode === "single" ? (
-        <SingleUpload busy={sending} onSend={(folder) => send([folder], "review", true)} />
-      ) : (
-        <BulkUpload busy={sending} onSend={(folders, replace, onEach) => send(folders, "auto", replace, onEach)} />
-      )}
+      {/* Upload and review on the left, the paper as students will read it on the right. */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(24rem,30rem)_minmax(0,1fr)]">
+        <div className="grid min-w-0 content-start gap-5">
+          {mode === "single" ? (
+            <SingleUpload busy={sending} onSend={(folder) => send([folder], "review", true)} />
+          ) : (
+            <BulkUpload busy={sending} onSend={(folders, replace, onEach) => send(folders, "auto", replace, onEach)} />
+          )}
 
-      {reviewing !== null && (
-        <div ref={reviewRef} className="mt-8 scroll-mt-24">
-          <ReviewPanel
-            key={reviewing}
-            id={reviewing}
-            onClose={() => setReviewing(null)}
-            onChanged={() => {
-              void loadJobs();
-              loadPapers();
-            }}
+          {reviewing !== null && (
+            <div ref={reviewRef} className="scroll-mt-24">
+              <ReviewPanel
+                key={reviewing}
+                id={reviewing}
+                job={reviewJob}
+                onClose={() => setReviewing(null)}
+                onChanged={() => {
+                  void loadJobs();
+                  loadPapers();
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="min-w-0 xl:sticky xl:top-24 xl:self-start">
+          <PreviewPanel
+            questions={reviewJob?.result?.questions ?? []}
+            label={reviewJob?.result?.paper?.paperId ?? reviewJob?.label ?? null}
           />
         </div>
-      )}
+      </div>
 
       <Card className="mt-8 ring-line">
         <CardHeader>
@@ -261,7 +289,7 @@ function SingleUpload({ busy, onSend }: { busy: boolean; onSend: (folder: PaperF
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid gap-3">
           <Dropzone
             id="tex-q"
             title="Questions .tex"
@@ -424,24 +452,21 @@ function BulkUpload({
   );
 }
 
-/** A paper the server has read, as students will see it, to save or discard. */
-function ReviewPanel({ id, onClose, onChanged }: { id: number; onClose: () => void; onChanged: () => void }) {
-  const [job, setJob] = useState<UploadJob | null>(null);
+/** The paper under review: its warnings, and Save or Discard. The preview is beside it. */
+function ReviewPanel({
+  id,
+  job,
+  onClose,
+  onChanged,
+}: {
+  id: number;
+  job: UploadJob | null;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    // Keyed by id in the parent, so a new review starts from fresh state.
-    let alive = true;
-    getUpload(id).then(
-      (j) => alive && setJob(j),
-      (e: Error) => alive && setError(e.message),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [id]);
 
   const act = async (what: "save" | "discard") => {
     setStatus(what === "save" ? "Saving…" : "Discarding…");
@@ -465,7 +490,7 @@ function ReviewPanel({ id, onClose, onChanged }: { id: number; onClose: () => vo
   const result = job?.result;
   return (
     <Card className="ring-2 ring-brand">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+      <CardHeader className="grid gap-3">
         <div>
           <CardTitle className="text-lg font-bold text-ink">Review {job?.label || job?.folder || "upload"}</CardTitle>
           <CardDescription className="text-ink-muted">
@@ -498,8 +523,8 @@ function ReviewPanel({ id, onClose, onChanged }: { id: number; onClose: () => vo
       <CardContent className="grid gap-5">
         {error && <p className="rounded-[12px] bg-bad/10 px-4 py-3 text-[15px] font-semibold text-bad">{error}</p>}
         {!job && !error && <p className="text-ink-muted">Loading…</p>}
+        {job && job.warnings.length === 0 && <p className="text-[15px] text-ok">No warnings.</p>}
         {job && job.warnings.length > 0 && <WarningsList warnings={job.warnings} />}
-        {result && <PreviewPanel questions={result.questions} label={result.paper?.paperId ?? null} />}
       </CardContent>
     </Card>
   );

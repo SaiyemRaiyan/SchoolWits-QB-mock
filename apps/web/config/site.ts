@@ -6,8 +6,8 @@ export const NAV_ITEMS = [
   { href: "/upload", label: "Upload", adminOnly: true },
 ] as const;
 
-/** Routes whose header carries a search box. Elsewhere it would do nothing. */
-export const SEARCH_ROUTES = ["/browse"];
+/** Routes whose old dark header carries a search box. Browse moved to the design system and has its own. */
+export const SEARCH_ROUTES: string[] = [];
 
 export const SITE = {
   name: "School Wits",

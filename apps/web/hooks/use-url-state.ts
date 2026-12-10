@@ -55,3 +55,15 @@ export function useUrlState(): [URLSearchParams, (patch: UrlPatch) => void] {
 
   return [params, set];
 }
+
+/**
+ * Moves to another query string on the same page as a new history entry,
+ * so Back returns to where you were. For links within one page (Browse
+ * home -> a subject); typing and filter chips use the replacing setter.
+ */
+export function pushQuery(href: string) {
+  const url = new URL(href, window.location.href);
+  window.history.pushState(null, "", url.pathname + url.search);
+  window.scrollTo(0, 0);
+  emit();
+}

@@ -17,6 +17,8 @@ Mobile first, then desktop. Edexcel is out of scope for now.
 
 Newest first. Add a line whenever a choice changes what is built.
 
+- **2026-12-10.** Browse and the viewer are separate pages: Browse lists papers, the viewer (`/browse/paper`) steps through one paper. Full-text question search and the topic filter are kept from the old site (the boards have neither): the search box offers "Search questions for …", and a subject page has a Topic select that lists that topic's questions. "Whole paper" (every question in one scroll) is kept too. Moving to the next question goes back to the Question tab.
+- **2026-12-10.** Pinned subjects and Recent live in the browser (localStorage), no account. Question content in the viewer uses the `.ds-reading` styles: part labels in the margin, mono [marks], no boxes or shadows.
 - **2026-12-10.** Build with the tokens below (Inter, purple, yellow); the client spec stays a later swap.
 - **2026-12-10.** The landing page may use motion, depth and parallax; the app pages follow the design rules strictly. Same tokens and buttons everywhere.
 - **2026-12-10.** In this redesign: Continue / Recent / pinned subjects (stored in the browser) and the desktop Split view. Self-marking and the copyright safeguards come later; leave room for them.
@@ -33,8 +35,13 @@ Newest first. Add a line whenever a choice changes what is built.
 | Footer | `apps/web/components/ds/site-footer.tsx` |
 | Everything on one page | `/design-system` on the site (not linked, not indexed) |
 | Landing page | `apps/web/app/page.tsx`, sections in `apps/web/components/landing/` |
+| Bottom sheet | `apps/web/components/ds/bottom-sheet.tsx`: shadcn `Sheet` in our tokens |
+| Browse | `apps/web/app/browse/browse-client.tsx`, pieces in `apps/web/components/browse/` |
+| Viewer | `apps/web/app/browse/paper/paper-client.tsx`, pieces in `apps/web/components/viewer/` |
+| Question content styles | `.ds-reading` block at the end of `apps/web/styles/question-content.css` |
+| Pinned / Recent / Continue | `apps/web/lib/reading-history.ts` |
 
-Never write a hex value in a component: add a token. Pages not yet redesigned still use the old dark theme (`--sw-*` in `app/globals.css`); it is deleted once the last of them moves over.
+Overlays and form primitives (sheet, dialog, menu, select) come from shadcn in `apps/web/components/ui/`; a `components/ds/` wrapper gives them the tokens, so pages never restyle a primitive inline. Never write a hex value in a component: add a token. Pages not yet redesigned still use the old dark theme (`--sw-*` in `app/globals.css`); it is deleted once the last of them moves over.
 
 ## Tokens
 
@@ -128,11 +135,15 @@ The Cambridge risk is accepted with safeguards:
 - **Footer** (`SiteFooter`): dark ink band closing every page: logo and one line, link columns, the wordmark set large, a bottom bar with the trademark note and Back to top.
 - **Landing page**: no small eyebrow labels above headings (removed at the owner's request). (1) hero with kinetic headline, two-tap subject picker (qualification chip, then subject by code), live counts, and a CSS-3D stack of three exam sheets that fans out on scroll; (2) one statement pinned while its words fill in; (3) Question / Mark scheme / Worked solution cards stacking as you scroll; (4) subjects from the bank by code, with codes drifting behind; (5) modules with generated covers; (6) final call to action. Smooth scrolling (Lenis) and motion are off for anyone with reduced motion set.
 
+- **Browse search** suggests, in order: a paper-code jump, matching subjects, then "Search questions for …" (in this subject, and in every subject). Picking one clears the box.
+- **Question results** (text or topic search): one row per question with paper, [marks], the first lines of text and the topic; 40 at a time.
+- **Whole paper** in the viewer: every question in one scroll with sticky document tabs; the rail and question grid jump within it.
+
 ## Not designed yet
 
 - Full page / focus mode (mobile and desktop)
 - Aa sheet (text size, dark mode, figure handling) and figure tap-to-zoom
-- Topical filtering and the By topic / By subject toggle (placeholder only)
+- The By topic / By subject toggle (a Topic select on the subject page stands in for now)
 - Module detail page on desktop, module builder, admin and creator panel
 - Progress tracking (plain CRUD, later), annotation and markup (later)
 - Empty states, Teach mode

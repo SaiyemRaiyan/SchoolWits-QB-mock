@@ -1,0 +1,416 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useId, useMemo, useState } from "react";
+
+import { BottomSheet } from "@/components/ds/bottom-sheet";
+import { Code } from "@/components/ds/chip";
+import { PressButton, PressLink } from "@/components/ds/press-button";
+import { EditQuestionDialog } from "@/components/edit/edit-question-dialog";
+import { DocTabs } from "@/components/viewer/doc-tabs";
+import { docsFor, QuestionDocument, type Doc } from "@/components/viewer/question-document";
+import { useAuth } from "@/hooks/use-auth";
+import { useCatalogue } from "@/hooks/use-catalogue";
+import { useFullPaper } from "@/hooks/use-full-paper";
+import { pushQuery, useUrlState } from "@/hooks/use-url-state";
+import type { Question } from "@/lib/api";
+import { byNewest, paperHref, paperName, sessionLabel, subjectHref } from "@/lib/paper-format";
+import { rememberPaper } from "@/lib/reading-history";
+import { cn } from "@/lib/utils";
+
+/**
+ * One paper, question by question (or whole, with view=all).
+ *
+ *   ?key=4037/12/M/J/16   the paper
+ *   &n=3                  the question on screen
+ *   &doc=markscheme       the tab (resets to Question on moving on)
+ *   &split=1&pane=solution  desktop Split view: the question beside another document
+ *   &view=all             every question in one scroll
+ */
+export function PaperClient() {
+  const [params, setParams] = useUrlState();
+  const key = params.get("key") ?? "";
+  const { papers, groups } = useCatalogue();
+  const { admin } = useAuth();
+  const full = useFullPaper(key || null);
+
+  const [edited, setEdited] = useState<Record<string, Question>>({});
+  const [editing, setEditing] = useState<Question | null>(null);
+  const [gridOpen, setGridOpen] = useState(false);
+  const panelId = useId();
+
+  const questions = useMemo(() => full.questions.map((q) => edited[q.uid] ?? q), [full.questions, edited]);
+  const n = Number(params.get("n"));
+  const index = Math.max(questions.findIndex((q) => q.id === n), 0);
+  const question = questions[index];
+
+  const docs = docsFor(question);
+  const docParam = params.get("doc") as Doc | null;
+  const doc: Doc = docParam && docs.includes(docParam) ? docParam : "question";
+  const paneDocs: Doc[] = docs.filter((d) => d !== "question");
+  const paneParam = params.get("pane") as Doc | null;
+  const pane: Doc = paneParam && paneDocs.includes(paneParam) ? paneParam : "markscheme";
+  const split = params.get("split") === "1";
+  const whole = params.get("view") === "all";
+
+  const meta = papers?.find((p) => p.paperKey === key) ?? question;
+  const subjectTitle =
+    groups?.flatMap((g) => g.subjects).find((s) => s.code === meta?.subjectCode)?.title ?? meta?.subject ?? "";
+  const siblings = useMemo(
+    () => (papers ?? []).filter((p) => p.subjectCode === meta?.subjectCode).sort(byNewest),
+    [papers, meta?.subjectCode],
+  );
+
+  // Where you were, for the Continue card and Recent on Browse.
+  const shownId = question?.id;
+  useEffect(() => {
+    if (key && shownId && !whole) rememberPaper(key, shownId);
+  }, [key, shownId, whole]);
+
+  const go = (i: number) => {
+    const target = questions[Math.min(Math.max(i, 0), questions.length - 1)];
+    if (!target) return;
+    if (whole) {
+      document.getElementById(`q-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    setParams({ n: String(target.id), doc: null });
+    window.scrollTo(0, 0);
+  };
+
+  // Left and right arrows step through the questions, unless a field, a tab
+  // list or a dialog has the keyboard.
+  useEffect(() => {
+    if (whole || editing || gridOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, select, [contenteditable], [role=tablist], [role=radiogroup], [role=dialog]")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "ArrowRight") go(index + 1);
+      else if (e.key === "ArrowLeft") go(index - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (!key) {
+    return (
+      <Message title="No paper chosen">
+        <PressLink href="/browse">Browse papers</PressLink>
+      </Message>
+    );
+  }
+
+  const backHref = meta ? subjectHref(meta.subjectCode) : "/browse";
+  const counter = question ? `Question ${index + 1} of ${questions.length}` : "";
+  const editButton = (q: Question) =>
+    admin && (
+      <button
+        type="button"
+        onClick={() => setEditing(q)}
+        className="ml-auto flex h-12 items-center rounded-lg px-3 text-[15px] font-semibold text-brand hover:bg-brand-tint"
+      >
+        Edit
+      </button>
+    );
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-line bg-page">
+        <div className="flex h-16 items-center gap-2 px-2 md:gap-3 md:px-4">
+          <Link href="/" className="hidden shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-brand md:block" aria-label="School Wits home">
+            <Image src="/img/logo.jpg" alt="" width={32} height={32} className="size-8 rounded-lg object-cover" />
+          </Link>
+          <Link
+            href={backHref}
+            aria-label={`Back to ${subjectTitle || "Browse"}`}
+            className="flex size-12 shrink-0 items-center justify-center rounded-lg text-brand hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </Link>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[16px] leading-tight font-bold text-ink md:text-[17px]">
+              {subjectTitle}
+              {meta && ` · ${sessionLabel(meta)}`}
+            </h1>
+            <p className="truncate text-sm text-ink-muted">
+              {meta && paperName(meta)}
+              {meta && <Code className="ml-2 hidden md:inline">{meta.paperKey}</Code>}
+            </p>
+          </div>
+
+          {siblings.length > 1 && (
+            <label className="hidden md:block">
+              <span className="sr-only">Switch paper</span>
+              <select
+                value={key}
+                onChange={(e) => pushQuery(paperHref(e.target.value))}
+                className="h-12 max-w-64 rounded-[12px] border-2 border-edge bg-page px-3 text-[15px] text-ink outline-none focus:border-brand"
+              >
+                {siblings.map((p) => (
+                  <option key={p.paperKey} value={p.paperKey}>
+                    {sessionLabel(p)} · {paperName(p)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <ToggleButton on={whole} onClick={() => setParams({ view: whole ? null : "all" })} className="hidden md:flex">
+            Whole paper
+          </ToggleButton>
+          {!whole && (
+            <ToggleButton on={split} onClick={() => setParams({ split: split ? null : "1" })} className="hidden lg:flex">
+              Split view
+            </ToggleButton>
+          )}
+        </div>
+
+        {!whole && questions.length > 0 && (
+          <div className="flex h-14 items-center gap-2 bg-brand-tint px-2 lg:hidden">
+            <StepButton dir="prev" disabled={index === 0} onClick={() => go(index - 1)} />
+            <button
+              type="button"
+              onClick={() => setGridOpen(true)}
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg text-[16px] font-semibold text-ink hover:bg-chip"
+              aria-haspopup="dialog"
+            >
+              {counter}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <StepButton dir="next" disabled={index >= questions.length - 1} onClick={() => go(index + 1)} />
+          </div>
+        )}
+      </header>
+
+      {full.loading ? (
+        <div className="mx-auto grid w-full max-w-[720px] gap-4 px-4 py-8" aria-busy="true">
+          <div className="h-8 w-48 animate-pulse rounded-lg bg-chip" />
+          <div className="h-72 animate-pulse rounded-[16px] bg-chip" />
+          <span className="sr-only">Loading the paper.</span>
+        </div>
+      ) : !questions.length ? (
+        <Message title="This paper could not be found">
+          <PressLink href="/browse">Browse papers</PressLink>
+        </Message>
+      ) : (
+        <div className="flex flex-1">
+          <QuestionRail
+            questions={questions}
+            current={whole ? null : index}
+            onPick={go}
+          />
+
+          <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-8 lg:pb-16">
+            {whole ? (
+              <div className="mx-auto max-w-[720px]">
+                <div className="sticky top-16 z-30 -mx-4 bg-page px-4 md:-mx-8 md:px-8">
+                  <DocTabs docs={["question", "markscheme", "solution"]} value={doc === "video" ? "question" : doc} onChange={(d) => setParams({ doc: d === "question" ? null : d })} label="Document" panelId={panelId} />
+                </div>
+                <div id={panelId} role="tabpanel" className="grid gap-12 pt-6">
+                  {questions.map((q) => (
+                    <article key={q.uid} id={`q-${q.id}`} className="scroll-mt-32">
+                      <QuestionHeading question={q} action={editButton(q)} />
+                      <div className="mt-4">
+                        <QuestionDocument question={q} doc={doc === "video" ? "question" : doc} />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              question && (
+                <>
+                  {split && (
+                    <div className="mx-auto hidden max-w-[1480px] grid-cols-2 items-start gap-8 lg:grid">
+                      <section aria-label="Question" className="min-w-0">
+                        <QuestionHeading question={question} action={editButton(question)} />
+                        <div className="mt-4">
+                          <QuestionDocument question={question} doc="question" />
+                        </div>
+                      </section>
+                      <section className="sticky top-24 max-h-[calc(100vh-7rem)] min-w-0 overflow-y-auto rounded-[16px] bg-brand-tint px-6 pb-6">
+                        <div className="sticky top-0 z-10 -mx-6 bg-brand-tint px-6 pt-2">
+                          <DocTabs docs={paneDocs} value={pane} onChange={(d) => setParams({ pane: d })} label="Beside the question" panelId={`${panelId}-pane`} />
+                        </div>
+                        <div id={`${panelId}-pane`} role="tabpanel" className="pt-5">
+                          <QuestionDocument question={question} doc={pane} />
+                        </div>
+                      </section>
+                    </div>
+                  )}
+
+                  <div className={cn("mx-auto max-w-[720px]", split && "lg:hidden")}>
+                    <div className="hidden lg:block">
+                      <DocTabs docs={docs} value={doc} onChange={(d) => setParams({ doc: d === "question" ? null : d })} label="Document" panelId={panelId} />
+                    </div>
+                    <div className="pt-0 lg:pt-6">
+                      <QuestionHeading question={question} action={editButton(question)} />
+                    </div>
+                    <div id={panelId} role="tabpanel" className="mt-4">
+                      <QuestionDocument question={question} doc={doc} />
+                    </div>
+                  </div>
+
+                  <div className="mx-auto mt-12 flex max-w-[720px] items-center justify-between gap-3">
+                    <PressButton variant="secondary" disabled={index === 0} onClick={() => go(index - 1)}>
+                      Previous
+                    </PressButton>
+                    <span className="hidden text-[15px] text-ink-muted sm:block">{counter}</span>
+                    <PressButton disabled={index >= questions.length - 1} onClick={() => go(index + 1)}>
+                      Next
+                    </PressButton>
+                  </div>
+                </>
+              )
+            )}
+          </main>
+        </div>
+      )}
+
+      {!whole && question && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] lg:hidden">
+          <DocTabs docs={docs} value={doc} onChange={(d) => setParams({ doc: d === "question" ? null : d })} label="Document" panelId={panelId} variant="bar" />
+        </div>
+      )}
+
+      <BottomSheet open={gridOpen} onOpenChange={setGridOpen} title="Questions">
+        <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+          {questions.map((q, i) => (
+            <button
+              key={q.uid}
+              type="button"
+              aria-current={i === index ? "true" : undefined}
+              onClick={() => {
+                setGridOpen(false);
+                go(i);
+              }}
+              className={cn(
+                "flex h-12 items-center justify-center rounded-[10px] text-[16px] font-semibold",
+                i === index ? "bg-brand text-page" : "bg-chip text-ink hover:bg-brand-tint",
+              )}
+            >
+              {q.id}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setGridOpen(false);
+            setParams({ view: "all" });
+          }}
+          className="mt-4 h-12 w-full rounded-[12px] border border-edge text-[15px] font-semibold text-brand hover:bg-brand-tint"
+        >
+          Whole paper
+        </button>
+      </BottomSheet>
+
+      <EditQuestionDialog
+        question={editing}
+        onClose={() => setEditing(null)}
+        onSaved={(content) => editing && setEdited((prev) => ({ ...prev, [editing.uid]: { ...editing, content } }))}
+        onVideoSaved={(updated) => setEdited((prev) => ({ ...prev, [updated.uid]: updated }))}
+      />
+    </>
+  );
+}
+
+function QuestionHeading({ question, action }: { question: Question; action?: React.ReactNode }) {
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        <h2 className="text-[26px] leading-tight font-bold text-ink">Question {question.id}</h2>
+        {question.marks != null && <Code className="text-[16px] text-ink-muted">[{question.marks}]</Code>}
+        {action}
+      </div>
+      {question.topic && <p className="mt-1 text-[15px] text-ink-muted">{question.topic}</p>}
+    </div>
+  );
+}
+
+/** The desktop rail: every question, its marks and topic, the current one marked. */
+function QuestionRail({
+  questions,
+  current,
+  onPick,
+}: {
+  questions: Question[];
+  current: number | null;
+  onPick: (index: number) => void;
+}) {
+  return (
+    <nav aria-label="Questions" className="hidden w-60 shrink-0 border-r border-line lg:block">
+      <ol className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto py-2">
+        {questions.map((q, i) => {
+          const on = i === current;
+          return (
+            <li key={q.uid}>
+              <button
+                type="button"
+                aria-current={on ? "true" : undefined}
+                onClick={() => onPick(i)}
+                className={cn(
+                  "relative flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left",
+                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand",
+                  on ? "bg-brand-tint" : "hover:bg-chip",
+                )}
+              >
+                {on && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-brand" />}
+                <span className={cn("w-7 text-[17px] font-bold", on ? "text-brand" : "text-ink")}>{q.id}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-ink-muted">{q.topic || (q.kind === "mcq" ? "Multiple choice" : "Structured")}</span>
+                </span>
+                {q.marks != null && <Code className="text-ink-muted">[{q.marks}]</Code>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+function ToggleButton({ on, className, ...rest }: { on: boolean } & React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      className={cn(
+        "h-12 shrink-0 items-center rounded-[12px] border px-4 text-[15px] font-semibold",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        on ? "border-transparent bg-marker text-ink" : "border-edge text-ink hover:bg-chip",
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+function StepButton({ dir, ...rest }: { dir: "prev" | "next" } & React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      aria-label={dir === "prev" ? "Previous question" : "Next question"}
+      className="flex size-12 items-center justify-center rounded-lg text-brand hover:bg-chip disabled:opacity-40"
+      {...rest}
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={dir === "prev" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+      </svg>
+    </button>
+  );
+}
+
+function Message({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 py-24 text-center">
+      <h1 className="text-2xl font-bold text-ink">{title}</h1>
+      {children}
+    </div>
+  );
+}

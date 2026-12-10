@@ -655,3 +655,198 @@
     padding: 12px 14px 0;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Design system reading view (docs/design/DESIGN.md)                  */
+/* ------------------------------------------------------------------ */
+/* The redesigned Browse viewer wraps content in .ds-reading. Same markup,
+   restyled to the design rules: no shadows, colour only for meaning, part
+   labels in the margin like a printed paper, marks as mono [n]. Pages not
+   yet redesigned (the upload preview) keep the look above. */
+
+.ds-reading {
+  --sw-ink: var(--ink);
+  --sw-paper: var(--page);
+  --sw-paper-edge: var(--line);
+  --sw-shadow-box: none;
+  --sw-ms-tint: var(--brand-tint);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.ds-reading .question-body,
+.ds-reading .worked-solution {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.ds-reading .question-body > p:first-child {
+  font-weight: 400;
+}
+
+/* Parts: label in the margin, text beside it, a rule between parts. */
+.ds-reading .question-body .qpart {
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  margin: 0;
+  padding: 16px 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ds-reading .question-body .qpart--sub {
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 0;
+  box-shadow: none;
+}
+
+.ds-reading .question-body .pmark,
+.ds-reading .question-body .qpart--sub > .pmark {
+  justify-content: flex-start;
+  padding: 0;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  background: none;
+  text-shadow: none;
+}
+
+.ds-reading .question-body .qpart > div {
+  padding: 0 64px 0 0;
+}
+
+.ds-reading .question-body .qpart:has(> div > .qpart--sub) > div {
+  padding-right: 0;
+}
+
+.ds-reading .question-body .marktag,
+.ds-reading .question-body .qpart--sub .marktag {
+  /* Inline, not the seal's grid: the brackets are pseudo-elements and a
+     grid stacked them into three rows. */
+  display: inline-block;
+  white-space: nowrap;
+  top: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.ds-reading .question-body .marktag::before {
+  content: "[";
+}
+
+.ds-reading .question-body .marktag::after {
+  content: "]";
+}
+
+.ds-reading .question-body .qfig,
+.ds-reading .question-body table.datatable,
+.ds-reading .worked-solution .qfig {
+  box-shadow: none;
+}
+
+.ds-reading .question-body table.datatable th {
+  color: var(--ink);
+  background: var(--chip);
+}
+
+.ds-reading .question-body .mcq-note {
+  background: var(--brand-tint);
+}
+
+/* Mark scheme: one ruled table, parts in the margin. */
+.ds-reading .ms-cols {
+  color: var(--ink-muted);
+  background: none;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.ds-reading .ms-part {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.ds-reading .ms-gutter {
+  color: var(--ink);
+  background: var(--chip);
+}
+
+.ds-reading .ms-ref {
+  text-shadow: none;
+}
+
+.ds-reading .ms-total {
+  color: var(--ink-muted);
+  background: none;
+}
+
+.ds-reading .ms-row {
+  background: none;
+}
+
+.ds-reading .ms-answer {
+  font-size: 16px;
+}
+
+.ds-reading .ms-marks {
+  background: none;
+  border-left: 1px solid var(--line);
+}
+
+.ds-reading .ms-banner {
+  color: var(--ink);
+  background: var(--marker);
+  box-shadow: none;
+}
+
+.ds-reading .ms-code,
+.ds-reading .ms-code[data-kind="M"],
+.ds-reading .ms-code[data-kind="A"],
+.ds-reading .ms-code[data-kind="B"] {
+  color: var(--ink);
+  background: var(--chip);
+  border: 1px solid var(--chip-edge);
+  box-shadow: none;
+}
+
+/* Worked solution: the same margin labels as the question. */
+.ds-reading .worked-solution .worked-solution-correct {
+  color: var(--page);
+  background: var(--ok);
+  box-shadow: none;
+}
+
+.ds-reading .worked-solution .worked-solution-part {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.ds-reading .worked-solution .ws-ref {
+  color: var(--ink);
+  background: var(--chip);
+  text-shadow: none;
+}
+
+.ds-reading .worked-solution .ws-title {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.ds-reading .worked-solution .ws-body {
+  background: none;
+}

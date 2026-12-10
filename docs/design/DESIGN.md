@@ -17,6 +17,7 @@ Mobile first, then desktop. Edexcel is out of scope for now.
 
 Newest first. Add a line whenever a choice changes what is built.
 
+- **2026-12-10.** Browse follows the DesktopBrowse board: search in the top bar, a fixed left column (qualification switch, subject list with pins, then filters), Continue card above the subject. Multiple-choice options are always clickable; without a stored answer the pick is shown and the hint points to the mark scheme.
 - **2026-12-10.** Modules: the storefront is `/modules` (search, All / Free / Owned and subject chips, generated covers); one module is `/modules?module=ID`, a link you can share, with each question on its own Question / Mark scheme / Solution tabs. A module not owned shows question 1 as a free preview and lists the rest. The builder moved to `/modules/builder` (admin) and keeps the old look until the admin pages are restyled.
 - **2026-12-10.** Browse and the viewer are separate pages: Browse lists papers, the viewer (`/browse/paper`) steps through one paper. Full-text question search and the topic filter are kept from the old site (the boards have neither): the search box offers "Search questions for …", and a subject page has a Topic select that lists that topic's questions. "Whole paper" (every question in one scroll) is kept too. Moving to the next question goes back to the Question tab.
 - **2026-12-10.** Pinned subjects and Recent live in the browser (localStorage), no account. Question content in the viewer uses the `.ds-reading` styles: part labels in the margin, mono [marks], no boxes or shadows.
@@ -32,7 +33,7 @@ Newest first. Add a line whenever a choice changes what is built.
 | Tokens (colours, fonts) | `apps/web/styles/tokens.css`: the one file to change. Tailwind names: `bg-brand`, `text-ink`, `text-ink-muted`, `border-line`, `border-edge`, `bg-chip`, `bg-marker`, `font-ui`, `font-code` |
 | Buttons | `apps/web/components/ds/press-button.tsx`: `PressButton`, `PressLink` (primary / secondary / quiet) |
 | Chips, codes | `apps/web/components/ds/chip.tsx` |
-| Top bar | `apps/web/components/ds/site-nav.tsx` |
+| Top bar | `apps/web/components/ds/site-nav.tsx` (landing, with the call to action); `apps/web/components/ds/app-bar.tsx` (app pages: search in the bar, Papers / Modules) |
 | Footer | `apps/web/components/ds/site-footer.tsx` |
 | Everything on one page | `/design-system` on the site (not linked, not indexed) |
 | Landing page | `apps/web/app/page.tsx`, sections in `apps/web/components/landing/` |

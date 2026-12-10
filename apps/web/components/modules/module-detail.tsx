@@ -6,6 +6,7 @@ import { QueryLink } from "@/components/browse/query-link";
 import { Code } from "@/components/ds/chip";
 import { PressButton } from "@/components/ds/press-button";
 import { DocTabs } from "@/components/viewer/doc-tabs";
+import { MarksPill } from "@/components/viewer/marks-pill";
 import { docsFor, QuestionDocument, type Doc } from "@/components/viewer/question-document";
 import { getModuleQuestions, type Module, type ModuleQuestion } from "@/lib/api";
 import { paperName, sessionLabel } from "@/lib/paper-format";
@@ -112,7 +113,7 @@ function ModuleQuestionView({ question: q, number, preview }: { question: Module
       {preview && <p className="mb-2 text-[15px] font-semibold text-ok">Free preview</p>}
       <div className="flex items-center gap-3">
         <h2 className="text-[26px] leading-tight font-bold text-ink">Question {number}</h2>
-        {q.marks != null && <Code className="text-[16px] text-ink-muted">[{q.marks}]</Code>}
+        <MarksPill marks={q.marks} />
       </div>
       <p className="mt-1 text-[15px] text-ink-muted">
         From <Code>{q.subjectCode}</Code> {paperName(q)} · {sessionLabel(q)}, question {q.id}

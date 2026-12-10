@@ -1,51 +1,92 @@
 "use client";
 
 import NextLink from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import { Chip, Code } from "@/components/ds/chip";
-import { PressLink } from "@/components/ds/press-button";
+import { Code } from "@/components/ds/chip";
 import { useReadingHistory } from "@/hooks/use-reading-history";
 import type { Paper, QualificationGroup } from "@/lib/api";
 import { paperHref, paperName, sessionLabel, subjectHref } from "@/lib/paper-format";
-import { forgetRecent } from "@/lib/reading-history";
+import { forgetRecent, type RecentPaper } from "@/lib/reading-history";
 
 import { QueryLink as Link } from "./query-link";
+import { SubjectPicker } from "./subject-nav";
 
-/** Home state of Browse: Continue, your subjects, every subject, Recent. */
-export function BrowseHome({ papers, groups }: { papers: Paper[]; groups: QualificationGroup[] }) {
+type TitleOf = (code: string) => string;
+
+/** Recent papers that still exist, newest first. */
+export function useRecentPapers(papers: Paper[]) {
   const history = useReadingHistory();
   const byKey = useMemo(() => new Map(papers.map((p) => [p.paperKey, p])), [papers]);
-  const titleOf = useMemo(() => {
-    const m = new Map(groups.flatMap((g) => g.subjects).map((s) => [s.code, s.title]));
-    return (code: string) => m.get(code) ?? code;
-  }, [groups]);
-
   // A paper deleted since it was opened just drops out.
   const recent = history.recent
     .map((r) => ({ ...r, paper: byKey.get(r.paperKey) }))
-    .filter((r): r is typeof r & { paper: Paper } => Boolean(r.paper));
+    .filter((r): r is RecentPaper & { paper: Paper } => Boolean(r.paper));
+  return { recent, pinned: history.pinned };
+}
+
+/** "Physics 5054 · O/N 24 P2": short enough for a chip. */
+function shortLabel(p: Paper, titleOf: TitleOf) {
+  return `${titleOf(p.subjectCode)} ${p.subjectCode} · ${p.session} ${String(p.year).slice(-2)} P${p.paper}`;
+}
+
+/**
+ * "Continue where you left off" (DesktopBrowse board): the last paper and
+ * question, the next few recent papers as chips, one round button to go on.
+ */
+export function ContinueCard({ papers, titleOf }: { papers: Paper[]; titleOf: TitleOf }) {
+  const { recent } = useRecentPapers(papers);
   const [last, ...earlier] = recent;
-  const pinned = history.pinned.filter((code) => papers.some((p) => p.subjectCode === code));
+  if (!last) return null;
+  const href = paperHref(last.paperKey, last.question);
+
+  return (
+    <section aria-labelledby="continue-h" className="flex items-center gap-4 rounded-[16px] bg-brand-tint p-4 md:p-5">
+      <div className="min-w-0 flex-1">
+        <h2 id="continue-h" className="text-sm font-semibold text-brand">
+          Continue where you left off
+        </h2>
+        <p className="mt-0.5 truncate text-[17px] font-bold text-ink">
+          {titleOf(last.paper.subjectCode)} {last.paper.subjectCode} · {sessionLabel(last.paper)} · {paperName(last.paper)}
+        </p>
+        <p className="text-sm text-ink-muted">Question {last.question}</p>
+      </div>
+      {earlier.length > 0 && (
+        <ul className="hidden shrink-0 gap-2 xl:flex">
+          {earlier.slice(0, 2).map((r) => (
+            <li key={r.paperKey}>
+              <NextLink
+                href={paperHref(r.paperKey, r.question)}
+                className="flex h-9 items-center rounded-full bg-page px-3 text-sm font-semibold text-brand hover:bg-chip"
+              >
+                {shortLabel(r.paper, titleOf)}
+              </NextLink>
+            </li>
+          ))}
+        </ul>
+      )}
+      <NextLink
+        href={href}
+        aria-label={`Continue ${titleOf(last.paper.subjectCode)}, question ${last.question}`}
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-page hover:bg-brand-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </NextLink>
+    </section>
+  );
+}
+
+/** Home state of Browse. On a wide screen the subject list is in the side column. */
+export function BrowseHome({ papers, groups, titleOf }: { papers: Paper[]; groups: QualificationGroup[]; titleOf: TitleOf }) {
+  const { recent, pinned: pinnedCodes } = useRecentPapers(papers);
+  const earlier = recent.slice(1);
+  const pinned = pinnedCodes.filter((code) => papers.some((p) => p.subjectCode === code));
 
   return (
     <div className="grid gap-10">
-      {last && (
-        <section aria-labelledby="continue-h" className="rounded-[16px] bg-brand-tint p-5 md:p-6">
-          <h2 id="continue-h" className="text-sm font-semibold text-ink-muted">
-            Continue
-          </h2>
-          <p className="mt-1 text-xl font-bold text-ink">
-            {titleOf(last.paper.subjectCode)} <Code className="text-ink-muted">{last.paper.subjectCode}</Code>
-          </p>
-          <p className="mt-0.5 text-[15px] text-ink-muted">
-            {paperName(last.paper)} · {sessionLabel(last.paper)} · Question {last.question}
-          </p>
-          <PressLink href={paperHref(last.paperKey, last.question)} className="mt-4">
-            Continue
-          </PressLink>
-        </section>
-      )}
+      <ContinueCard papers={papers} titleOf={titleOf} />
 
       {pinned.length > 0 && (
         <section aria-labelledby="pinned-h">
@@ -57,9 +98,9 @@ export function BrowseHome({ papers, groups }: { papers: Paper[]; groups: Qualif
               <li key={code}>
                 <Link
                   href={subjectHref(code)}
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-edge px-5 text-[15px] font-semibold text-ink hover:bg-chip focus-visible:outline-2 focus-visible:outline-brand"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-chip px-5 text-[15px] font-semibold text-brand hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand"
                 >
-                  {titleOf(code)} <Code className="text-ink-muted">{code}</Code>
+                  {titleOf(code)} <Code>{code}</Code>
                 </Link>
               </li>
             ))}
@@ -67,7 +108,15 @@ export function BrowseHome({ papers, groups }: { papers: Paper[]; groups: Qualif
         </section>
       )}
 
-      <SubjectPicker groups={groups} />
+      <div className="lg:hidden">
+        <SubjectPicker groups={groups} />
+      </div>
+
+      {!recent.length && !pinned.length && (
+        <p className="hidden rounded-[16px] bg-brand-tint p-6 text-[17px] text-ink lg:block">
+          Choose a subject on the left to see its papers. The papers you open and the subjects you pin show up here.
+        </p>
+      )}
 
       {earlier.length > 0 && (
         <section aria-labelledby="recent-h">
@@ -92,13 +141,15 @@ export function BrowseHome({ papers, groups }: { papers: Paper[]; groups: Qualif
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-semibold text-ink">
-                      {titleOf(r.paper.subjectCode)} · {paperName(r.paper)}
+                      {titleOf(r.paper.subjectCode)} {r.paper.subjectCode} · {sessionLabel(r.paper)}
                     </span>
                     <span className="block text-sm text-ink-muted">
-                      {sessionLabel(r.paper)} · Question {r.question}
+                      {paperName(r.paper)} · Question {r.question}
                     </span>
                   </span>
-                  <Code className="shrink-0 text-ink-muted">{r.paperKey}</Code>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="shrink-0 text-brand" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
                 </NextLink>
               </li>
             ))}
@@ -106,48 +157,5 @@ export function BrowseHome({ papers, groups }: { papers: Paper[]; groups: Qualif
         </section>
       )}
     </div>
-  );
-}
-
-/** Qualification, then subject by code (DESIGN.md: "Physics" alone is ambiguous). */
-export function SubjectPicker({ groups }: { groups: QualificationGroup[] }) {
-  const withPapers = groups.filter((g) => g.paperCount > 0);
-  const [picked, setPicked] = useState<string | null>(null);
-  const qualification = picked ?? withPapers[0]?.qualification ?? "";
-  const group = withPapers.find((g) => g.qualification === qualification);
-
-  return (
-    <section aria-labelledby="all-subjects-h">
-      <h2 id="all-subjects-h" className="text-lg font-bold text-ink">
-        All subjects
-      </h2>
-      {withPapers.length > 1 && (
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Qualification">
-          {withPapers.map((g) => (
-            <Chip key={g.qualification} selected={g.qualification === qualification} onClick={() => setPicked(g.qualification)}>
-              {g.qualification}
-            </Chip>
-          ))}
-        </div>
-      )}
-      <ul className="mt-3 divide-y divide-line border-y border-line">
-        {(group?.subjects ?? [])
-          .filter((s) => s.paperCount > 0)
-          .map((s) => (
-            <li key={s.code}>
-              <Link
-                href={subjectHref(s.code)}
-                className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand"
-              >
-                <span className="flex-1 text-[16px] font-semibold text-ink">{s.title}</span>
-                <Code className="text-ink-muted">{s.code}</Code>
-                <span className="w-20 text-right text-sm text-ink-muted">
-                  {s.paperCount} paper{s.paperCount === 1 ? "" : "s"}
-                </span>
-              </Link>
-            </li>
-          ))}
-      </ul>
-    </section>
   );
 }

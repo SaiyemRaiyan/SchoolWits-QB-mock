@@ -23,6 +23,7 @@ export function BrowseSearch({
   scopeCode,
   scopeTitle,
   onSearchText,
+  size = "page",
   className,
 }: {
   papers: Paper[];
@@ -31,6 +32,8 @@ export function BrowseSearch({
   scopeCode?: string;
   scopeTitle?: string;
   onSearchText: (text: string, withinSubject: boolean) => void;
+  /** "bar" is the smaller box that sits in the top bar. */
+  size?: "page" | "bar";
   className?: string;
 }) {
   const router = useRouter();
@@ -124,7 +127,12 @@ export function BrowseSearch({
       <label htmlFor={`${listId}-input`} className="sr-only">
         Search subjects, paper codes or questions
       </label>
-      <div className="flex h-14 items-center gap-3 rounded-[12px] border-2 border-edge bg-page px-4 focus-within:border-brand">
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-[12px] border-edge bg-page px-4 focus-within:border-brand",
+          size === "bar" ? "h-11 border" : "h-14 border-2",
+        )}
+      >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-ink-muted" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-4-4" />
@@ -161,7 +169,10 @@ export function BrowseSearch({
               setOpen(false);
             }
           }}
-          className="h-full min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-muted"
+          className={cn(
+            "h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-muted",
+            size === "bar" ? "text-[15px]" : "text-[17px]",
+          )}
         />
       </div>
 

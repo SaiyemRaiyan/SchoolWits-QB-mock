@@ -51,39 +51,47 @@ function QuestionText({ question }: { question: Question }) {
   const content = question.content;
   const items = content?.options?.items ?? [];
   const correct = content?.answer?.correct?.trim().toUpperCase() || null;
-  const checkable = items.length > 0 && Boolean(correct) && items.some((i) => i.label.toUpperCase() === correct);
+  const checkable = Boolean(correct) && items.some((i) => i.label.toUpperCase() === correct);
 
-  // Stem and parts; the options are drawn below as buttons when they can be checked.
+  // Stem and parts; listed options are drawn below in the board's layout,
+  // answerable when the correct letter is known.
   const html = useMemo(
-    () => renderQuestionHtml(checkable && content ? { ...content, options: null } : content),
-    [content, checkable],
+    () => renderQuestionHtml(items.length && content ? { ...content, options: null } : content),
+    [content, items.length],
   );
 
   return (
     <>
       <QuestionHtml html={html} className="question-body" />
-      {checkable && <McqOptions key={question.uid} items={items} correct={correct!} />}
+      {items.length > 0 && <McqOptions key={question.uid} items={items} correct={checkable ? correct : null} />}
     </>
   );
 }
 
+const OPTION_ROW =
+  "flex min-h-14 w-full items-center gap-3 rounded-[12px] border-2 px-3 py-2 text-left text-[17px] text-ink";
+const OPTION_KEY = "flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-bold";
+
 /**
- * Multiple choice you can answer: pick one, it says right or wrong and
- * which is correct. Nothing is saved; self-marking with a score comes later.
+ * Multiple choice as the boards draw it: one full-width row per option,
+ * the letter in a round badge. Always clickable: with a stored answer it
+ * says right or wrong, without one it points to the mark scheme. Nothing is saved;
+ * self-marking with a score comes later.
  */
-function McqOptions({ items, correct }: { items: { label: string; content: string }[]; correct: string }) {
+function McqOptions({ items, correct }: { items: { label: string; content: string }[]; correct: string | null }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const ref = useRenderedMath([items]);
-  const right = chosen === correct;
+  const right = correct !== null && chosen === correct;
 
   return (
     <div ref={ref} className="mt-4">
-      <div role="radiogroup" aria-label="Answer options" className="grid gap-3 sm:grid-cols-2">
+      <div role="radiogroup" aria-label="Answer options" className="grid gap-3">
         {items.map((item) => {
           const label = item.label.toUpperCase();
           const picked = chosen === label;
-          const showRight = chosen !== null && label === correct;
-          const showWrong = picked && !right;
+          // Without a stored answer there is nothing to mark: the pick is just shown.
+          const showRight = correct !== null && chosen !== null && label === correct;
+          const showWrong = correct !== null && picked && !right;
           return (
             <button
               key={item.label}
@@ -92,15 +100,15 @@ function McqOptions({ items, correct }: { items: { label: string; content: strin
               aria-checked={picked}
               onClick={() => setChosen(label)}
               className={cn(
-                "flex min-h-14 items-center gap-3 rounded-[12px] border-2 px-3 py-2 text-left text-[17px] text-ink transition-colors",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                OPTION_ROW,
+                "transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                 showRight ? "border-ok" : showWrong ? "border-bad" : picked ? "border-brand" : "border-edge hover:bg-chip",
               )}
             >
               <span
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-bold",
-                  showRight ? "bg-ok text-page" : showWrong ? "bg-bad text-page" : "bg-chip text-ink",
+                  OPTION_KEY,
+                  showRight ? "bg-ok text-page" : showWrong ? "bg-bad text-page" : picked ? "bg-brand text-page" : "bg-chip text-brand",
                 )}
               >
                 {item.label}
@@ -110,9 +118,16 @@ function McqOptions({ items, correct }: { items: { label: string; content: strin
           );
         })}
       </div>
-      <p className={cn("mt-3 text-[15px]", chosen === null ? "text-ink-muted" : right ? "text-ok" : "text-bad")} aria-live="polite">
+      <p
+        className={cn("mt-3 text-[15px]", chosen === null || correct === null ? "text-ink-muted" : right ? "text-ok" : "text-bad")}
+        aria-live="polite"
+      >
         {chosen === null
-          ? "Choose an answer to check it."
+          ? correct === null
+            ? "Choose an answer, then open Mark scheme to compare."
+            : "Choose an answer to check it."
+          : correct === null
+            ? `You chose ${chosen}. Open Mark scheme to see the answer.`
           : right
             ? "Correct. Open Mark scheme or Solution to see why."
             : `Not quite. The correct answer is ${correct}.`}

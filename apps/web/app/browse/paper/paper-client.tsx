@@ -9,6 +9,7 @@ import { Code } from "@/components/ds/chip";
 import { PressButton, PressLink } from "@/components/ds/press-button";
 import { EditQuestionDialog } from "@/components/edit/edit-question-dialog";
 import { DocTabs } from "@/components/viewer/doc-tabs";
+import { MarksPill } from "@/components/viewer/marks-pill";
 import { docsFor, QuestionDocument, type Doc } from "@/components/viewer/question-document";
 import { useAuth } from "@/hooks/use-auth";
 import { useCatalogue } from "@/hooks/use-catalogue";
@@ -258,11 +259,13 @@ export function PaperClient() {
 
                   <div className="mx-auto mt-12 flex max-w-[720px] items-center justify-between gap-3">
                     <PressButton variant="secondary" disabled={index === 0} onClick={() => go(index - 1)}>
+                      <Chevron dir="prev" />
                       Previous
                     </PressButton>
                     <span className="hidden text-[15px] text-ink-muted sm:block">{counter}</span>
                     <PressButton disabled={index >= questions.length - 1} onClick={() => go(index + 1)}>
                       Next
+                      <Chevron dir="next" />
                     </PressButton>
                   </div>
                 </>
@@ -273,7 +276,7 @@ export function PaperClient() {
       )}
 
       {!whole && question && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden">
           <DocTabs docs={docs} value={doc} onChange={(d) => setParams({ doc: d === "question" ? null : d })} label="Document" panelId={panelId} variant="bar" />
         </div>
       )}
@@ -325,7 +328,7 @@ function QuestionHeading({ question, action }: { question: Question; action?: Re
     <div>
       <div className="flex items-center gap-3">
         <h2 className="text-[26px] leading-tight font-bold text-ink">Question {question.id}</h2>
-        {question.marks != null && <Code className="text-[16px] text-ink-muted">[{question.marks}]</Code>}
+        <MarksPill marks={question.marks} />
         {action}
       </div>
       {question.topic && <p className="mt-1 text-[15px] text-ink-muted">{question.topic}</p>}
@@ -345,7 +348,8 @@ function QuestionRail({
 }) {
   return (
     <nav aria-label="Questions" className="hidden w-60 shrink-0 border-r border-line lg:block">
-      <ol className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto py-2">
+      <p className="px-5 pt-4 pb-1 text-sm font-semibold text-ink-muted">{questions.length} questions</p>
+      <ol className="sticky top-16 grid max-h-[calc(100vh-4rem)] grid-cols-[minmax(0,1fr)] gap-1 overflow-x-hidden overflow-y-auto px-2 pb-4 [scrollbar-color:var(--edge)_transparent] [scrollbar-width:thin]">
         {questions.map((q, i) => {
           const on = i === current;
           return (
@@ -355,17 +359,16 @@ function QuestionRail({
                 aria-current={on ? "true" : undefined}
                 onClick={() => onPick(i)}
                 className={cn(
-                  "relative flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left",
-                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand",
-                  on ? "bg-brand-tint" : "hover:bg-chip",
+                  "flex min-h-12 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                  on ? "bg-brand text-page" : "text-ink hover:bg-chip",
                 )}
               >
-                {on && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-brand" />}
-                <span className={cn("w-7 text-[17px] font-bold", on ? "text-brand" : "text-ink")}>{q.id}</span>
+                <span className="w-7 text-[17px] font-bold">{q.id}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-ink-muted">{q.topic || (q.kind === "mcq" ? "Multiple choice" : "Structured")}</span>
+                  <span className={cn("block truncate text-sm", on ? "text-page" : "text-ink-muted")}>{q.topic || (q.kind === "mcq" ? "Multiple choice" : "Structured")}</span>
                 </span>
-                {q.marks != null && <Code className="text-ink-muted">[{q.marks}]</Code>}
+                {q.marks != null && <Code className={on ? "text-page" : "text-ink-muted"}>[{q.marks}]</Code>}
               </button>
             </li>
           );
@@ -388,6 +391,14 @@ function ToggleButton({ on, className, ...rest }: { on: boolean } & React.Compon
       )}
       {...rest}
     />
+  );
+}
+
+function Chevron({ dir }: { dir: "prev" | "next" }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={dir === "prev" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+    </svg>
   );
 }
 

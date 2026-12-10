@@ -2,10 +2,11 @@
 
 import { useCallback, useMemo } from "react";
 
-import { BrowseHome } from "@/components/browse/browse-home";
+import { BrowseHome, ContinueCard } from "@/components/browse/browse-home";
 import { BrowseSearch } from "@/components/browse/browse-search";
 import { QueryLink } from "@/components/browse/query-link";
 import { QuestionResults } from "@/components/browse/question-results";
+import { PinIcon, QualificationSwitch, SubjectList } from "@/components/browse/subject-nav";
 import {
   facetOptions,
   FacetFilters,
@@ -17,7 +18,7 @@ import {
 } from "@/components/browse/subject-papers";
 import { Chip, Code } from "@/components/ds/chip";
 import { SiteFooter } from "@/components/ds/site-footer";
-import { SiteNav } from "@/components/ds/site-nav";
+import { AppBar } from "@/components/ds/app-bar";
 import { useCatalogue } from "@/hooks/use-catalogue";
 import { useReadingHistory } from "@/hooks/use-reading-history";
 import { useTopicsForSubject } from "@/hooks/use-topics-for-subject";
@@ -83,24 +84,47 @@ export function BrowseClient() {
   const loading = !papers || !groups;
   const pinned = history.pinned.includes(code);
 
-  const filtersAside = code && subject && !text && (
-    <aside className="hidden w-64 shrink-0 lg:block">
-      <div className="sticky top-24 grid gap-6">
-        <QueryLink href="/browse" className="flex h-12 items-center text-[15px] font-semibold text-brand hover:underline">
-          ← All subjects
-        </QueryLink>
-        <FacetFilters options={options} selection={selection} onToggle={toggle} layout="column" />
+  const qualification =
+    params.get("qual") ?? subject?.qualification ?? groups?.find((g) => g.paperCount > 0)?.qualification ?? "";
+  const qualGroup = groups?.find((g) => g.qualification === qualification);
+
+  // DesktopBrowse board: qualification, subjects, then the filters, always on the left.
+  const sideColumn = groups && (
+    <aside className="hidden w-[280px] shrink-0 border-r border-line lg:block">
+      <div className="sticky top-[72px] grid max-h-[calc(100vh-72px)] grid-cols-[minmax(0,1fr)] gap-6 overflow-x-hidden overflow-y-auto px-5 py-6 [scrollbar-color:var(--edge)_transparent] [scrollbar-width:thin]">
+        <div>
+          <p className="mb-2 text-sm font-semibold text-ink">Qualification</p>
+          <QualificationSwitch groups={groups} value={qualification} onChange={(q) => setParams({ qual: q })} />
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-semibold text-ink">Subject</p>
+          <SubjectList group={qualGroup} current={code} pinned={history.pinned} />
+        </div>
+        {code && subject && !text && (
+          <FacetFilters options={options} selection={selection} onToggle={toggle} layout="column" />
+        )}
       </div>
     </aside>
   );
 
+  const search = papers && groups && (
+    <BrowseSearch
+      papers={papers}
+      subjects={subjects}
+      scopeCode={subject?.code}
+      scopeTitle={subject?.title}
+      onSearchText={onSearchText}
+      size="bar"
+    />
+  );
+
   return (
     <>
-      <SiteNav />
-      <div className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-1 gap-10 px-4 pt-6 pb-16 md:px-6 md:pt-10">
-        {filtersAside}
+      <AppBar search={search} />
+      <div className="flex min-h-[calc(100svh-4rem)] w-full flex-1">
+        {sideColumn}
 
-        <main className="mx-auto w-full max-w-[880px] min-w-0 flex-1">
+        <main className="w-full max-w-[880px] min-w-0 flex-1 px-4 pt-6 pb-16 md:px-8 md:pt-8">
           {failed ? (
             <p className="py-16 text-center text-[17px] text-ink-muted">
               Could not load the question bank. Please refresh the page.
@@ -120,9 +144,10 @@ export function BrowseClient() {
                 scopeCode={subject?.code}
                 scopeTitle={subject?.title}
                 onSearchText={onSearchText}
+                className="mb-8 md:hidden"
               />
 
-              <div className="mt-8">
+              <div>
                 {text ? (
                   <section aria-labelledby="results-h">
                     <h2 id="results-h" className="text-2xl font-bold text-ink">
@@ -151,13 +176,19 @@ export function BrowseClient() {
                     <QueryLink href="/browse" className="flex h-12 items-center text-[15px] font-semibold text-brand lg:hidden">
                       ← All subjects
                     </QueryLink>
+                    <div className="mb-8 hidden lg:block">
+                      <ContinueCard papers={papers} titleOf={titleOf} />
+                    </div>
                     <div className="flex items-start gap-4">
                       <div className="min-w-0 flex-1">
                         <h2 id="subject-h" className="text-[28px] leading-tight font-bold text-ink md:text-[32px]">
-                          {subject.title} <Code className="text-ink-muted">{subject.code}</Code>
+                          {subject.title} {subject.code}
                         </h2>
                         <p className="mt-1 text-[15px] text-ink-muted">
-                          {subject.qualification} · {visible.length} of {subjectPapers.length} papers
+                          {subject.qualification} ·{" "}
+                          {visible.length === subjectPapers.length
+                            ? `${subjectPapers.length} paper${subjectPapers.length === 1 ? "" : "s"}`
+                            : `${visible.length} of ${subjectPapers.length} papers`}
                         </p>
                       </div>
                       <button
@@ -165,13 +196,12 @@ export function BrowseClient() {
                         onClick={() => togglePinned(subject.code)}
                         aria-pressed={pinned}
                         className={cn(
-                          "flex h-12 shrink-0 items-center gap-2 rounded-[12px] border px-4 text-[15px] font-semibold",
-                          pinned ? "border-transparent bg-marker text-ink" : "border-edge text-ink hover:bg-chip",
+                          "flex h-12 shrink-0 items-center gap-2 rounded-full px-5 text-[15px] font-semibold",
+                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                          pinned ? "bg-brand text-page" : "bg-chip text-brand hover:bg-brand-tint",
                         )}
                       >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill={pinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
-                        </svg>
+                        <PinIcon filled={pinned} />
                         {pinned ? "Pinned" : "Pin"}
                       </button>
                     </div>
@@ -248,7 +278,7 @@ export function BrowseClient() {
                         There are no papers for <Code>{code}</Code> yet. Pick another subject.
                       </p>
                     )}
-                    <BrowseHome papers={papers} groups={groups} />
+                    <BrowseHome papers={papers} groups={groups} titleOf={titleOf} />
                   </>
                 )}
               </div>

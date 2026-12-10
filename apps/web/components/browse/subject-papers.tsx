@@ -53,10 +53,10 @@ export function FacetFilters({
   layout: "column" | "rows";
 }) {
   return (
-    <div className={cn("grid", layout === "column" ? "gap-6" : "gap-3")}>
+    <div className={cn("grid", layout === "column" ? "gap-5" : "gap-3")}>
       {FACETS.filter((f) => options[f].length > 1 || selection[f].length).map((f) => (
         <div key={f} role="group" aria-label={FACET_LABEL[f]}>
-          <p className={cn("text-sm font-semibold text-ink-muted", layout === "rows" && "sr-only")}>{FACET_LABEL[f]}</p>
+          <p className={cn("text-sm font-semibold text-ink", layout === "rows" && "sr-only")}>{FACET_LABEL[f]}</p>
           <div
             className={cn(
               "flex gap-2",
@@ -71,7 +71,7 @@ export function FacetFilters({
                   selected={on}
                   disabled={!on && o.count === 0}
                   onClick={() => onToggle(f, o.value)}
-                  className="shrink-0"
+                  className={cn("shrink-0", layout === "column" && "h-9 gap-1.5 px-3 text-sm font-semibold")}
                 >
                   {f === "paper" ? `Paper ${o.value}` : o.value}
                   <span className={cn("font-code text-xs", on ? "text-ink" : "text-ink-muted")}>{o.count}</span>
@@ -105,23 +105,21 @@ export function PaperGroups({ papers }: { papers: Paper[] }) {
     <div className="grid gap-8">
       {sittings.map((s) => (
         <section key={s.label} aria-label={s.label}>
-          <h3 className="text-lg font-bold text-ink">{s.label}</h3>
-          <ul className="mt-2 divide-y divide-line border-y border-line">
+          <h3 className="text-[17px] font-bold text-ink">{s.label}</h3>
+          <ul className="mt-2 divide-y divide-line border-t border-line">
             {s.rows.map((r) => (
-              <li key={r.paper} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                <span className="w-24 shrink-0 pl-4 text-[16px] font-semibold text-ink">Paper {r.paper}</span>
-                <span className="flex flex-wrap gap-2">
+              <li key={r.paper} className="flex items-center gap-4 py-2.5">
+                <span className="min-w-0 flex-1 text-[16px] font-semibold text-ink">Paper {r.paper}</span>
+                <span className="flex flex-wrap justify-end gap-2">
                   {r.variants.map((v) => (
                     <Link
                       key={v.paperKey}
                       href={paperHref(v.paperKey)}
-                      aria-label={`Paper ${v.paper} variant ${v.variant}, ${s.label}`}
-                      className="flex h-14 min-w-[88px] flex-col items-center justify-center rounded-[10px] bg-chip px-3 hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand"
+                      aria-label={`${v.subjectCode}/${componentCode(v)}: paper ${v.paper} variant ${v.variant}, ${s.label}`}
+                      className="flex h-12 w-[72px] flex-col items-center justify-center rounded-[10px] bg-chip hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand"
                     >
-                      <Code className="text-[14px] text-ink">
-                        {v.subjectCode}/{componentCode(v)}
-                      </Code>
-                      <span className="text-xs text-ink-muted">Variant {v.variant || "–"}</span>
+                      <Code className="text-[15px] font-semibold text-brand">{componentCode(v)}</Code>
+                      <span className="text-[11px] text-ink-muted">Variant {v.variant || "–"}</span>
                     </Link>
                   ))}
                 </span>

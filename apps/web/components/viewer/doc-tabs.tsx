@@ -8,7 +8,8 @@ import { DOC_LABEL, type Doc } from "./question-document";
 
 /**
  * Question / Mark scheme / Solution as tabs. Arrow keys move between them
- * (the WAI tabs pattern). `variant="bar"` is the phone's bottom bar.
+ * (the WAI tabs pattern). A segmented control as in the boards;
+ * `variant="bar"` is the phone's bottom bar, the chosen tab filled.
  */
 export function DocTabs({
   docs,
@@ -31,7 +32,10 @@ export function DocTabs({
     <div
       role="tablist"
       aria-label={label}
-      className={cn("flex", variant === "bar" ? "w-full" : "gap-1 border-b border-line")}
+      className={cn(
+        "flex gap-1 bg-brand-tint p-1",
+        variant === "bar" ? "w-full rounded-[14px]" : "w-fit max-w-full overflow-x-auto rounded-[12px]",
+      )}
       onKeyDown={(e) => {
         const i = docs.indexOf(value);
         const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -57,19 +61,17 @@ export function DocTabs({
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(d)}
             className={cn(
-              "relative flex h-12 items-center justify-center px-4 text-[15px] font-semibold transition-colors",
+              "flex h-10 shrink-0 items-center justify-center rounded-[10px] px-4 text-[15px] font-semibold transition-colors",
               "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand",
-              variant === "bar" && "h-14 flex-1 px-1",
-              on ? "text-brand" : "text-ink-muted hover:text-ink",
+              variant === "bar" && "h-12 flex-1 px-1 leading-tight",
+              on
+                ? variant === "bar"
+                  ? "bg-brand text-page"
+                  : "bg-page text-ink"
+                : "text-brand hover:bg-chip",
             )}
           >
             {DOC_LABEL[d]}
-            {on && (
-              <span
-                aria-hidden
-                className={cn("absolute inset-x-3 h-[3px] rounded-full bg-brand", variant === "bar" ? "top-0" : "-bottom-px")}
-              />
-            )}
           </button>
         );
       })}

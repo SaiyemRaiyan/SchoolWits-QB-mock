@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 
 import { PressLink } from "@/components/ds/press-button";
 import { ModuleCover } from "@/components/modules/module-cover";
@@ -40,10 +40,11 @@ export function ModulesSection() {
 
       {ready && shown.length > 0 && (
         // Swipeable on a phone; on wide screens the row drifts instead.
-        <div className="mt-14 snap-x overflow-x-auto pb-2 [scrollbar-width:none] md:overflow-visible">
+        <div className="mt-14 snap-x scroll-px-4 overflow-x-auto pb-2 [scrollbar-width:none] md:overflow-visible">
         <motion.ul
-          style={reduce ? undefined : { x }}
-          className="flex w-max gap-5 px-4 md:px-[max(24px,calc((100vw-72rem)/2+24px))]"
+          // The drift is for wide screens only: on a phone it would fight the swipe.
+          style={reduce ? undefined : ({ "--drift": x } as unknown as CSSProperties)}
+          className="flex w-max gap-5 px-4 md:translate-x-(--drift) md:px-[max(24px,calc((100vw-72rem)/2+24px))]"
         >
           {shown.map((m) => (
             <li key={m.id} className="w-[280px] shrink-0 snap-start md:w-[320px]">

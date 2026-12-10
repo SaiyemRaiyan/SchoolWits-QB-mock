@@ -10,14 +10,16 @@ import { Code } from "@/components/ds/chip";
 import { PressButton, PressLink } from "@/components/ds/press-button";
 import { EditQuestionDialog } from "@/components/edit/edit-question-dialog";
 import { DocTabs } from "@/components/viewer/doc-tabs";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MarksPill } from "@/components/viewer/marks-pill";
+import { PaperSwitcherBody } from "@/components/viewer/paper-switcher";
 import { docsFor, hasSolution, QuestionDocument, type Doc } from "@/components/viewer/question-document";
 import { useAuth } from "@/hooks/use-auth";
 import { useCatalogue } from "@/hooks/use-catalogue";
 import { useFullPaper } from "@/hooks/use-full-paper";
 import { pushQuery, useUrlState } from "@/hooks/use-url-state";
 import type { Question } from "@/lib/api";
-import { byNewest, paperHref, paperName, sessionLabel, subjectHref } from "@/lib/paper-format";
+import { byNewest, paperHref, paperName, printedCode, sessionLabel, subjectHref } from "@/lib/paper-format";
 import { rememberPaper } from "@/lib/reading-history";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +42,9 @@ export function PaperClient() {
   const [edited, setEdited] = useState<Record<string, Question>>({});
   const [editing, setEditing] = useState<Question | null>(null);
   const [gridOpen, setGridOpen] = useState(false);
+  // One open flag; which surface shows it depends on the trigger used.
+  const [switchOpen, setSwitchOpen] = useState(false);
+  const [desktopSwitch, setDesktopSwitch] = useState(false);
   const panelId = useId();
 
   const questions = useMemo(() => full.questions.map((q) => edited[q.uid] ?? q), [full.questions, edited]);
@@ -115,6 +120,25 @@ export function PaperClient() {
   }
 
   const backHref = meta ? subjectHref(meta.subjectCode) : "/browse";
+  const title = `${subjectTitle}${meta ? ` · ${sessionLabel(meta)}` : ""}`;
+  const sub = meta ? paperName(meta) : "";
+  const current = siblings.find((p) => p.paperKey === key);
+  const canSwitch = Boolean(current) && siblings.length > 1;
+  const qualification = groups?.find((g) => g.subjects.some((s) => s.code === meta?.subjectCode))?.qualification;
+  const switcher = current && (
+    <PaperSwitcherBody
+      key={key}
+      current={current}
+      siblings={siblings}
+      subjectTitle={subjectTitle}
+      qualification={qualification}
+      onOpen={(paperKey) => {
+        setSwitchOpen(false);
+        pushQuery(paperHref(paperKey));
+        window.scrollTo(0, 0);
+      }}
+    />
+  );
   const counter = question ? `Question ${index + 1} of ${questions.length}` : "";
   const editButton = (q: Question) =>
     admin && (
@@ -144,32 +168,49 @@ export function PaperClient() {
             </svg>
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[16px] leading-tight font-semibold text-ink md:text-[17px]">
-              {subjectTitle}
-              {meta && ` · ${sessionLabel(meta)}`}
-            </h1>
-            <p className="truncate text-sm text-ink-muted">
-              {meta && paperName(meta)}
-              {meta && <Code className="ml-2 hidden md:inline">{meta.paperKey}</Code>}
-            </p>
+            <h1 className="sr-only">{`${title} ${sub}`}</h1>
+            {canSwitch ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDesktopSwitch(false);
+                    setSwitchOpen(true);
+                  }}
+                  aria-haspopup="dialog"
+                  aria-label={`${title}. Switch paper`}
+                  className="-mx-2 flex max-w-full items-center gap-1 rounded-lg px-2 py-1 text-left hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand md:hidden"
+                >
+                  {/* A phone has room for the subject on line one, so the session moves down. */}
+                  <TitleLines title={subjectTitle} sub={meta ? `${sessionLabel(meta)} · ${sub}` : sub} />
+                  <SwitchChevron />
+                </button>
+                <Popover open={switchOpen && desktopSwitch} onOpenChange={(o) => { setDesktopSwitch(true); setSwitchOpen(o); }}>
+                  <PopoverTrigger
+                    render={
+                      <button
+                        type="button"
+                        aria-label={`${title}. Switch paper`}
+                        className="-mx-2 hidden max-w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand md:flex"
+                      />
+                    }
+                  >
+                    <TitleLines title={title} sub={sub} code={meta ? printedCode(meta) : undefined} />
+                    <SwitchChevron />
+                  </PopoverTrigger>
+                  <PopoverContent align="start" sideOffset={8} className="w-[420px] gap-0 rounded-[16px] bg-page p-5 text-ink shadow-lg ring-line">
+                    <p className="mb-4 text-lg font-semibold">Switch paper</p>
+                    {switcher}
+                  </PopoverContent>
+                </Popover>
+              </>
+            ) : (
+              <div aria-hidden="true">
+                <TitleLines title={title} sub={sub} code={meta ? printedCode(meta) : undefined} />
+              </div>
+            )}
           </div>
 
-          {siblings.length > 1 && (
-            <label className="hidden md:block">
-              <span className="sr-only">Switch paper</span>
-              <select
-                value={key}
-                onChange={(e) => pushQuery(paperHref(e.target.value))}
-                className="h-12 max-w-64 rounded-[12px] border-2 border-edge bg-page px-3 text-[15px] text-ink outline-none focus:border-brand"
-              >
-                {siblings.map((p) => (
-                  <option key={p.paperKey} value={p.paperKey}>
-                    {sessionLabel(p)} · {paperName(p)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <ToggleButton on={whole} onClick={() => setParams({ view: whole ? null : "all" })} className="hidden md:flex">
             Whole paper
           </ToggleButton>
@@ -293,6 +334,10 @@ export function PaperClient() {
         </div>
       )}
 
+      <BottomSheet open={switchOpen && !desktopSwitch} onOpenChange={setSwitchOpen} title="Switch paper">
+        {switcher}
+      </BottomSheet>
+
       <BottomSheet open={gridOpen} onOpenChange={setGridOpen} title="Questions">
         <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
           {questions.map((q, i) => (
@@ -332,6 +377,26 @@ export function PaperClient() {
         onVideoSaved={(updated) => setEdited((prev) => ({ ...prev, [updated.uid]: updated }))}
       />
     </>
+  );
+}
+
+function TitleLines({ title, sub, code }: { title: string; sub: string; code?: string }) {
+  return (
+    <span className="block min-w-0">
+      <span className="block truncate text-[16px] leading-tight font-semibold text-ink md:text-[17px]">{title}</span>
+      <span className="block truncate text-sm text-ink-muted">
+        {sub}
+        {code && <Code className="ml-2 hidden md:inline">{code}</Code>}
+      </span>
+    </span>
+  );
+}
+
+function SwitchChevron() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="shrink-0 text-brand" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
   );
 }
 

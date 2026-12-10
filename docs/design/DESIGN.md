@@ -17,6 +17,8 @@ Mobile first, then desktop. Edexcel is out of scope for now.
 
 Newest first. Add a line whenever a choice changes what is built.
 
+- **2026-12-11.** Switch paper (the Switch board) on every screen: tap the viewer title to pick Year / Session / Paper / Variant of the same subject. A bottom sheet on a phone, a popover under the title on desktop (it replaces the native paper select). A choice that would leave no paper moves the others to one that exists and says so; values not in the chosen year or session are dimmed. The header shows the code as printed ("4037/22/M/J/25"), not the internal key. On a phone the module row on the landing page only swipes; the scroll drift is desktop-only.
+
 - **2026-12-10.** Polish pass: weights capped at 600 (Fraunces reads best there), no uppercase tracked labels, no trailing periods on section headings (the hero keeps its three beats). Module covers are answer booklets (ruled paper, marker margin, the title underlined in marker), replacing the random hue gradients. The drifting codes behind "Every subject, by its code" are gone; the pinned statement is shorter.
 - **2026-12-10.** Fonts: headings and the wordmark in Fraunces at Softness 100 (closest free match to Recoleta), body in IBM Plex Sans, codes still JetBrains Mono. All SIL Open Font Licence. Question content keeps the body font.
 - **2026-12-10.** Uploads are read on the server: Single paper (waits for review) or Bulk folders (saved on their own unless a check needs a look; papers already in the bank skipped unless Replace is ticked), with a queue table. Figures come only from the PDF; the figure-image drop zone is gone. TikZ diagrams are drawn as SVG; one that fails keeps the red box.

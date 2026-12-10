@@ -21,6 +21,11 @@ export function componentCode(p: Pick<Paper, "paper" | "variant">): string {
   return `${p.paper}${p.variant}`;
 }
 
+/** "4037/22/M/J/25", as the paper's cover prints it. */
+export function printedCode(p: Pick<Paper, "subjectCode" | "paper" | "variant" | "session" | "year">): string {
+  return `${p.subjectCode}/${componentCode(p)}/${p.session}/${String(p.year).slice(-2)}`;
+}
+
 /** The viewer for one paper, optionally at one question. */
 export function paperHref(paperKey: string, question?: number): string {
   const params = new URLSearchParams({ key: paperKey });

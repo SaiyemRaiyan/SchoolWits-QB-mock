@@ -17,7 +17,7 @@ Mobile first, then desktop. Edexcel is out of scope for now.
 
 Newest first. Add a line whenever a choice changes what is built.
 
-- **2026-12-10 (trial, branch `try/fraunces-plex`).** Headings and the wordmark in Fraunces at Softness 100 (closest free match to Recoleta), body in IBM Plex Sans, codes still JetBrains Mono. All SIL Open Font Licence. Question content keeps the body font.
+- **2026-12-10.** Fonts: headings and the wordmark in Fraunces at Softness 100 (closest free match to Recoleta), body in IBM Plex Sans, codes still JetBrains Mono. All SIL Open Font Licence. Question content keeps the body font.
 - **2026-12-10.** Uploads are read on the server: Single paper (waits for review) or Bulk folders (saved on their own unless a check needs a look; papers already in the bank skipped unless Replace is ticked), with a queue table. Figures come only from the PDF; the figure-image drop zone is gone. TikZ diagrams are drawn as SVG; one that fails keeps the red box.
 - **2026-12-10.** Admin lives at `/admin`: a side nav (Overview, Uploads, Modules, Locked content) with cards and shadcn tables. Upload moved from `/upload`, the builder from `/modules/builder`. Worked solutions and videos are paid and start hidden: the API leaves a hidden one out for everyone but admins, who see it marked "Hidden from students". Show or hide per paper or per question. The landing page keeps the solution claims, marked "coming soon".
 - **2026-12-10.** Every page is on the design system; the old dark theme (`--sw-*`, Fraunces, IBM Plex Mono) is deleted. shadcn's semantic colours are mapped onto the tokens, so Upload, the module builder and the edit dialog follow without per-page restyling. Upload shows Upload for admins in the app bar; Sign in is a quiet text button (students never need an account).
@@ -65,14 +65,15 @@ Overlays and form primitives (sheet, dialog, menu, select) come from shadcn in `
 | Lines | #E3DEF2 |
 | Chip background | #F3F0FC |
 | Border | #CFC8E8 |
-| UI font | Inter |
+| Headings, wordmark | Fraunces, Softness 100 |
+| UI font | IBM Plex Sans |
 | Mono (codes, marks) | JetBrains Mono |
 | Spacing | 8px grid |
 | Tap targets | 48px minimum |
 
 ### Known open item: client spec differs
 
-The client supplied a separate fonts and colours spec: Recoleta (headings, 600) plus IBM Plex Sans, primary #6648FF, secondary #C5E57E (lime), dark text #16161D. It also has good question-text rules (see below).
+The client supplied a separate fonts and colours spec: Recoleta (headings, 600) plus IBM Plex Sans (the fonts now follow it, with Fraunces as the free stand-in for Recoleta), primary #6648FF, secondary #C5E57E (lime), dark text #16161D. It also has good question-text rules (see below).
 
 **Decision for now: keep the tokens above.** The client spec is a later swap. Keep all colours and fonts behind tokens or CSS variables so the swap is one file. Do not "fix" the mismatch on your own.
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef } from "react";
 
 import { PressLink } from "@/components/ds/press-button";
-import type { Module } from "@/lib/api";
+import { ModuleCover } from "@/components/modules/module-cover";
 
 import { useLandingData } from "./landing-data";
 import { KineticText, Reveal } from "./motion";
@@ -47,7 +47,7 @@ export function ModulesSection() {
         >
           {shown.map((m) => (
             <li key={m.id} className="w-[280px] shrink-0 snap-start md:w-[320px]">
-              <Link href="/modules" className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-marker">
+              <Link href={`/modules?module=${m.id}`} className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-marker">
                 <ModuleCover module={m} />
                 <p className="mt-4 line-clamp-2 text-lg leading-snug font-semibold group-hover:underline">{m.title}</p>
                 <p className="mt-1 text-sm text-white/60">
@@ -67,23 +67,5 @@ export function ModulesSection() {
         </PressLink>
       </div>
     </section>
-  );
-}
-
-/** A cover drawn from data: the subject and title on a tint picked from the id. */
-export function ModuleCover({ module: m }: { module: Module }) {
-  const hue = (m.id * 47) % 360;
-  const price = m.premium && m.price > 0 ? `৳${m.price.toLocaleString()}` : "Free";
-  return (
-    <div
-      className="relative flex aspect-[16/10] flex-col justify-between overflow-hidden rounded-2xl p-5 transition-transform duration-300 group-hover:-translate-y-1"
-      style={{ background: `linear-gradient(140deg, hsl(${hue} 70% 62%), hsl(${(hue + 40) % 360} 75% 45%))` }}
-    >
-      <span className="self-start rounded-full bg-white/90 px-3 py-1 text-[13px] font-bold text-ink">{price}</span>
-      <p className="line-clamp-3 text-2xl leading-tight font-extrabold tracking-tight text-white">{m.title}</p>
-      <span aria-hidden="true" className="absolute -right-4 -bottom-8 font-code text-[120px] leading-none font-semibold text-white/15">
-        {m.subject.slice(0, 2)}
-      </span>
-    </div>
   );
 }

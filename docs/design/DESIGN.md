@@ -17,6 +17,7 @@ Mobile first, then desktop. Edexcel is out of scope for now.
 
 Newest first. Add a line whenever a choice changes what is built.
 
+- **2026-12-10.** Modules: the storefront is `/modules` (search, All / Free / Owned and subject chips, generated covers); one module is `/modules?module=ID`, a link you can share, with each question on its own Question / Mark scheme / Solution tabs. A module not owned shows question 1 as a free preview and lists the rest. The builder moved to `/modules/builder` (admin) and keeps the old look until the admin pages are restyled.
 - **2026-12-10.** Browse and the viewer are separate pages: Browse lists papers, the viewer (`/browse/paper`) steps through one paper. Full-text question search and the topic filter are kept from the old site (the boards have neither): the search box offers "Search questions for …", and a subject page has a Topic select that lists that topic's questions. "Whole paper" (every question in one scroll) is kept too. Moving to the next question goes back to the Question tab.
 - **2026-12-10.** Pinned subjects and Recent live in the browser (localStorage), no account. Question content in the viewer uses the `.ds-reading` styles: part labels in the margin, mono [marks], no boxes or shadows.
 - **2026-12-10.** Build with the tokens below (Inter, purple, yellow); the client spec stays a later swap.
@@ -39,6 +40,7 @@ Newest first. Add a line whenever a choice changes what is built.
 | Browse | `apps/web/app/browse/browse-client.tsx`, pieces in `apps/web/components/browse/` |
 | Viewer | `apps/web/app/browse/paper/paper-client.tsx`, pieces in `apps/web/components/viewer/` |
 | Question content styles | `.ds-reading` block at the end of `apps/web/styles/question-content.css` |
+| Modules | `apps/web/app/modules/modules-client.tsx`, `apps/web/components/modules/` (`module-cover.tsx`, `module-detail.tsx`, `checkout-dialog.tsx`) |
 | Pinned / Recent / Continue | `apps/web/lib/reading-history.ts` |
 
 Overlays and form primitives (sheet, dialog, menu, select) come from shadcn in `apps/web/components/ui/`; a `components/ds/` wrapper gives them the tokens, so pages never restyle a primitive inline. Never write a hex value in a component: add a token. Pages not yet redesigned still use the old dark theme (`--sw-*` in `app/globals.css`); it is deleted once the last of them moves over.
@@ -144,7 +146,7 @@ The Cambridge risk is accepted with safeguards:
 - Full page / focus mode (mobile and desktop)
 - Aa sheet (text size, dark mode, figure handling) and figure tap-to-zoom
 - The By topic / By subject toggle (a Topic select on the subject page stands in for now)
-- Module detail page on desktop, module builder, admin and creator panel
+- Module builder, admin and creator panel (the module page was built without a board)
 - Progress tracking (plain CRUD, later), annotation and markup (later)
 - Empty states, Teach mode
 

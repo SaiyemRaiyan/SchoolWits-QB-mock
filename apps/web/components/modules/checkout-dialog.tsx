@@ -1,15 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { PressButton } from "@/components/ds/press-button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Module } from "@/lib/api";
+
+import { priceLabel } from "./module-cover";
 
 type CheckoutDialogProps = {
   module: Module | null;
@@ -17,32 +12,30 @@ type CheckoutDialogProps = {
   onConfirm: () => void;
 };
 
-/** A mock checkout: the purchase flag lives in this browser only. */
+/** A mock checkout: the purchase flag lives in this browser only. shadcn's
+    Dialog in the design system's tokens. */
 export function CheckoutDialog({ module, onClose, onConfirm }: CheckoutDialogProps) {
   return (
     <Dialog open={Boolean(module)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent className="rounded-[20px] border-line bg-page font-ui text-ink shadow-none sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Unlock &ldquo;{module?.title}&rdquo;</DialogTitle>
-          <DialogDescription>
-            One-time purchase. Unlocks all {module?.questionUids.length} questions with full mark
-            schemes and worked solutions, on this device.
+          <DialogTitle className="font-ui text-xl font-bold text-ink">Unlock “{module?.title}”</DialogTitle>
+          <DialogDescription className="text-[15px] text-ink-muted">
+            One-time purchase. Unlocks all {module?.questionUids.length} questions with mark schemes and worked
+            solutions, on this device.
           </DialogDescription>
         </DialogHeader>
 
-        <p className="font-serif text-3xl font-bold text-primary">
-          {module?.currency}
-          {module?.price}
-        </p>
-        <p className="rounded-lg border bg-muted p-3 text-xs text-muted-foreground">
-          Demo checkout, no real payment is taken. Connect a payment provider before selling.
+        <p className="text-[32px] font-bold text-ink">{module && priceLabel(module)}</p>
+        <p className="rounded-[12px] bg-brand-tint p-3 text-sm text-ink-muted">
+          Demo checkout: no real payment is taken. Connect a payment provider before selling.
         </p>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+        <DialogFooter className="gap-3 border-0 bg-transparent">
+          <PressButton variant="secondary" onClick={onClose}>
             Cancel
-          </Button>
-          <Button onClick={onConfirm}>Confirm demo purchase</Button>
+          </PressButton>
+          <PressButton onClick={onConfirm}>Confirm demo purchase</PressButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -11,7 +11,7 @@ export function AdminGate() {
       <CardContent className="grid gap-3 p-6 text-center">
         <h2 className="font-serif text-xl font-semibold">Admin sign-in required</h2>
         <p className="text-sm text-muted-foreground">
-          Building modules is an admin action, so sign in to continue. The Storefront stays open to
+          Building modules is an admin action, so sign in to continue. The modules page stays open to
           everyone.
         </p>
         <Button onClick={() => void signInWithGoogle()} className="mt-2">

@@ -1,82 +1,129 @@
 "use client";
 
-import { Lock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { QueryLink } from "@/components/browse/query-link";
+import { Code } from "@/components/ds/chip";
+import { PressButton } from "@/components/ds/press-button";
+import { DocTabs } from "@/components/viewer/doc-tabs";
+import { docsFor, QuestionDocument, type Doc } from "@/components/viewer/question-document";
 import { getModuleQuestions, type Module, type ModuleQuestion } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { paperName, sessionLabel } from "@/lib/paper-format";
 
-import { QuestionPreview } from "./question-preview";
+import { ModuleCover, priceLabel } from "./module-cover";
 
 type ModuleDetailProps = { module: Module; owned: boolean; onUnlock: () => void };
 
-/** The opened pack. Unowned premium packs show question one and blur the rest. */
-export function ModuleDetail({ module, owned, onUnlock }: ModuleDetailProps) {
-  const [questions, setQuestions] = useState<ModuleQuestion[] | null>(null);
+/**
+ * One module. Owned (or free): every question with its own Question / Mark
+ * scheme / Solution tabs. Not owned: the first question open as a preview,
+ * the rest listed but not shown. (The API still sends them: the lock is
+ * presentation until real payments exist, like the purchase flag itself.)
+ */
+export function ModuleDetail({ module: m, owned, onUnlock }: ModuleDetailProps) {
+  const [questions, setQuestions] = useState<{ id: number; list: ModuleQuestion[] | null } | null>(null);
 
   useEffect(() => {
     let alive = true;
-    getModuleQuestions(module.id).then(
-      (qs) => alive && setQuestions(qs),
+    getModuleQuestions(m.id).then(
+      (list) => alive && setQuestions({ id: m.id, list }),
       (err) => {
-        console.error("Modules: could not load the pack:", err);
-        if (alive) setQuestions([]);
+        console.error("Modules: could not load the module:", err);
+        if (alive) setQuestions({ id: m.id, list: null });
       },
     );
     return () => {
       alive = false;
     };
-  }, [module.id]);
+  }, [m.id]);
+
+  const fresh = questions?.id === m.id ? questions : null;
+  const count = m.questionUids.length;
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="gap-1 p-6 pb-4">
-        <h2 className="font-serif text-2xl font-bold">{module.title}</h2>
-        <p className="text-sm text-muted-foreground">
-          {module.description || module.topicLabel} &middot; {module.questionUids.length} question
-          {module.questionUids.length === 1 ? "" : "s"}
-        </p>
-      </CardHeader>
-      <Separator />
+    <article>
+      <QueryLink href="/modules" className="flex h-12 items-center text-[15px] font-semibold text-brand">
+        ← All modules
+      </QueryLink>
 
-      <CardContent className="relative p-6">
-        {questions === null ? (
-          <p className="text-sm text-muted-foreground">Loading questions…</p>
+      <header className="mt-2 grid gap-6 md:grid-cols-[320px_minmax(0,1fr)] md:items-center">
+        <ModuleCover module={m} />
+        <div>
+          <h1 className="text-[28px] leading-tight font-bold text-ink md:text-[32px]">{m.title}</h1>
+          <p className="mt-1 text-[17px] text-ink-muted">
+            {m.subject || "All subjects"} · {count} question{count === 1 ? "" : "s"}
+          </p>
+          {m.description && <p className="mt-3 max-w-[60ch] text-[17px] text-ink">{m.description}</p>}
+          {m.topics.length > 0 && <p className="mt-2 text-[15px] text-ink-muted">{m.topics.join(" · ")}</p>}
+          {!owned && (
+            <PressButton onClick={onUnlock} className="mt-5">
+              Unlock all {count} for {priceLabel(m)}
+            </PressButton>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto mt-12 max-w-[720px]">
+        {!fresh ? (
+          <p className="py-10 text-center text-[15px] text-ink-muted" aria-live="polite">
+            Loading questions…
+          </p>
+        ) : !fresh.list ? (
+          <p className="py-10 text-center text-[15px] text-bad">Could not load the questions. Please refresh the page.</p>
         ) : (
-          <div className={cn("grid gap-8", !owned && "pointer-events-none")}>
-            {questions.map((q, i) => (
-              <div
-                key={q.uid}
-                className={cn(
-                  "border-l-4 border-border pl-4",
-                  !owned && i > 0 && "pointer-events-none blur-sm select-none",
-                )}
-              >
-                <QuestionPreview question={q} />
-              </div>
-            ))}
+          <div className="grid gap-14">
+            {fresh.list.map((q, i) =>
+              owned || i === 0 ? (
+                <ModuleQuestionView key={q.uid} question={q} number={i + 1} preview={!owned} />
+              ) : null,
+            )}
+            {!owned && fresh.list.length > 1 && (
+              <section aria-labelledby="locked-h" className="rounded-[16px] bg-brand-tint p-5 md:p-6">
+                <h2 id="locked-h" className="text-xl font-bold text-ink">
+                  {fresh.list.length - 1} more question{fresh.list.length === 2 ? "" : "s"} in this module
+                </h2>
+                <ul className="mt-3 divide-y divide-line border-y border-line">
+                  {fresh.list.slice(1).map((q, i) => (
+                    <li key={q.uid} className="flex items-center gap-3 px-1 py-3 text-[15px]">
+                      <span className="w-8 font-bold text-ink">{i + 2}</span>
+                      <span className="min-w-0 flex-1 truncate text-ink-muted">{q.topic || paperName(q)}</span>
+                      {q.marks != null && <Code className="text-ink-muted">[{q.marks}]</Code>}
+                    </li>
+                  ))}
+                </ul>
+                <PressButton onClick={onUnlock} className="mt-5">
+                  Unlock for {priceLabel(m)}
+                </PressButton>
+              </section>
+            )}
           </div>
         )}
+      </div>
+    </article>
+  );
+}
 
-        {!owned && (
-          <div className="absolute inset-x-6 bottom-6 rounded-xl border bg-card p-6 text-center shadow-lg">
-            <Lock className="mx-auto size-5 text-primary" />
-            <h3 className="mt-2 font-serif text-xl font-semibold">Unlock the full module</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              The first question is open above as a preview. Unlock all{" "}
-              {module.questionUids.length} for {module.currency}
-              {module.price}.
-            </p>
-            <Button onClick={onUnlock} className="mt-4">
-              Unlock {module.currency}
-              {module.price}
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+function ModuleQuestionView({ question: q, number, preview }: { question: ModuleQuestion; number: number; preview: boolean }) {
+  const [doc, setDoc] = useState<Doc>("question");
+  const panelId = useId();
+
+  return (
+    <section aria-label={`Question ${number}`}>
+      {preview && <p className="mb-2 text-[15px] font-semibold text-ok">Free preview</p>}
+      <div className="flex items-center gap-3">
+        <h2 className="text-[26px] leading-tight font-bold text-ink">Question {number}</h2>
+        {q.marks != null && <Code className="text-[16px] text-ink-muted">[{q.marks}]</Code>}
+      </div>
+      <p className="mt-1 text-[15px] text-ink-muted">
+        From <Code>{q.subjectCode}</Code> {paperName(q)} · {sessionLabel(q)}, question {q.id}
+        {q.topic && ` · ${q.topic}`}
+      </p>
+      <div className="mt-4">
+        <DocTabs docs={docsFor(q)} value={doc} onChange={setDoc} label={`Question ${number}`} panelId={panelId} />
+      </div>
+      <div id={panelId} role="tabpanel" className="mt-5">
+        <QuestionDocument question={q} doc={doc} />
+      </div>
+    </section>
   );
 }

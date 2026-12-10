@@ -40,7 +40,9 @@
   --color-ok: var(--ok);
   --color-bad: var(--bad);
 
-  /* One UI font; mono only for paper codes and [marks]. */
-  --font-ui: var(--font-inter), system-ui, sans-serif;
+  /* Fraunces for headings and the wordmark; one UI font for the rest;
+     mono only for paper codes and [marks]. */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-ui: var(--font-plex), system-ui, sans-serif;
   --font-code: var(--font-jetbrains), ui-monospace, monospace;
 }

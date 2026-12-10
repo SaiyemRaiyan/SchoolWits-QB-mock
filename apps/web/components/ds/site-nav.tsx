@@ -41,7 +41,7 @@ export function SiteNav({ cta = { href: "/browse", label: "Start practising" } }
       <nav className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 md:h-16 md:px-6" aria-label="Main">
         <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-brand">
           <Image src="/img/logo.jpg" alt="" width={32} height={32} className="size-8 rounded-lg object-cover" priority />
-          <span className="text-[17px] font-bold tracking-tight text-ink">School Wits</span>
+          <span className="text-[17px] font-display font-bold tracking-tight text-ink">School Wits</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">

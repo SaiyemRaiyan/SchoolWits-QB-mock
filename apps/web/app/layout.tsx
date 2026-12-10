@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Fraunces, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 
 import "./globals.css";
 
-/* The design system's two families (docs/design/DESIGN.md): Inter for
-   everything, JetBrains Mono for paper codes and [marks]. Loaded through
-   next/font so they are self-hosted at build time: no third-party request
-   on page load. styles/tokens.css reads the CSS variables. */
-const inter = Inter({
+/* The design system's families (docs/design/DESIGN.md): Fraunces for
+   headings and the wordmark (Softness 100, for its rounded 1970s look), IBM
+   Plex Sans for everything else, JetBrains Mono for paper codes and [marks].
+   All free (SIL Open Font Licence). Loaded through next/font so they are
+   self-hosted at build time: no third-party request on page load.
+   styles/tokens.css reads the CSS variables. */
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-inter",
+  axes: ["SOFT", "opsz"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
   display: "swap",
 });
 
@@ -31,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${plexSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {children}

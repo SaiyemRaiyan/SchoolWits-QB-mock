@@ -34,7 +34,7 @@ export function SiteFooter() {
           <div>
             <Link href="/" className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-marker">
               <Image src="/img/logo.jpg" alt="" width={40} height={40} className="size-10 rounded-xl object-cover" />
-              <span className="text-xl font-bold tracking-tight">School Wits</span>
+              <span className="text-xl font-display font-bold tracking-tight">School Wits</span>
             </Link>
             <p className="mt-4 max-w-xs leading-relaxed text-white/65">
               Cambridge past papers and mark schemes, as text you can search and read on any screen. Worked

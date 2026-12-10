@@ -9,10 +9,10 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   /* One UI font (DESIGN.md); mono only for codes and marks. */
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-plex);
   --font-mono: var(--font-jetbrains);
-  --font-heading: var(--font-inter);
-  --font-serif: var(--font-inter);
+  --font-heading: var(--font-fraunces);
+  --font-serif: var(--font-fraunces);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -100,6 +100,14 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Headings in Fraunces at Softness 100. :where keeps it overridable, and
+     question content keeps the exam paper's own look. */
+  :where(h1, h2, h3):not(:where(.question-body *, .worked-solution *, .markscheme *)),
+  .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100;
+    letter-spacing: -0.01em;
   }
   :focus-visible {
     outline: 2px solid var(--brand);

@@ -31,7 +31,7 @@ export function AppBar({ search }: { search?: ReactNode }) {
       <div className="flex h-16 items-center gap-4 px-4 md:h-[72px] md:px-6">
         <Link href="/" aria-label="School Wits home" className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-brand">
           <Image src="/img/logo.jpg" alt="" width={32} height={32} className="size-8 rounded-lg object-cover" priority />
-          <span className="hidden text-[17px] font-bold tracking-tight text-ink sm:inline">School Wits</span>
+          <span className="hidden text-[17px] font-display font-bold tracking-tight text-ink sm:inline">School Wits</span>
         </Link>
         <div className="hidden min-w-0 flex-1 md:block md:max-w-md">{search}</div>
         <nav aria-label="Main" className="ml-auto flex items-center gap-1">

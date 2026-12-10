@@ -73,16 +73,16 @@ export function ExistingPapers({ papers, onDelete }: ExistingPapersProps) {
   };
 
   return (
-    <div className="sw-sheet-in overflow-hidden rounded-3xl bg-card text-foreground shadow-[var(--sw-shadow-sheet)] ring-1 ring-white/10">
-      <header className="bg-[image:var(--sw-grad-q)] px-5 py-4 text-white sm:px-6">
-        <h2 className="font-serif text-xl font-semibold">Papers already in the bank</h2>
-        <p className="text-sm text-white/75">
+    <div className="overflow-hidden rounded-[16px] border border-line bg-page text-ink">
+      <header className="px-5 py-4 sm:px-6">
+        <h2 className="text-xl font-bold">Papers already in the bank</h2>
+        <p className="text-[15px] text-ink-muted">
           Find a paper with the filters, then delete it. Deleting removes every question it
           contributed.
         </p>
       </header>
 
-      <div className="grid gap-3 border-b bg-muted/50 p-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto]">
+      <div className="grid gap-3 border-y border-line bg-brand-tint p-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto]">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -90,19 +90,19 @@ export function ExistingPapers({ papers, onDelete }: ExistingPapersProps) {
             onChange={(e) => setText(e.target.value)}
             placeholder="Search a paper, e.g. 5054 or 2016"
             aria-label="Search papers"
-            className="h-9 bg-card pl-9"
+            className="h-10 bg-page pl-9"
           />
         </div>
         <ListFilter label="Subject" value={subject} options={subjects} onChange={setSubject} />
         <ListFilter label="Session" value={session} options={sessions} onChange={setSession} />
         <ListFilter label="Year" value={year} options={years} onChange={setYear} />
-        <Button variant="outline" size="sm" onClick={clear} disabled={!filtered} className="h-9">
+        <Button variant="outline" onClick={clear} disabled={!filtered} className="h-10">
           <X className="size-3.5" />
           Clear
         </Button>
       </div>
 
-      <p className="px-5 pt-3 text-xs text-muted-foreground sm:px-6" role="status">
+      <p className="px-5 pt-3 text-sm text-ink-muted sm:px-6" role="status">
         {papers.length === 0
           ? "Nothing uploaded yet."
           : `Showing ${shown.length} of ${papers.length} paper${papers.length === 1 ? "" : "s"}`}
@@ -117,14 +117,14 @@ export function ExistingPapers({ papers, onDelete }: ExistingPapersProps) {
           {shown.map((p) => (
             <li
               key={p.paperKey}
-              className="flex items-center gap-3 rounded-2xl border bg-background p-3 shadow-[var(--sw-shadow-box)] transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 rounded-[12px] border border-line p-3"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[image:var(--sw-grad-q)] font-mono text-xs font-bold text-white shadow-[0_6px_12px_-4px_rgba(10,23,48,0.6)]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-chip font-code text-xs font-semibold text-brand">
                 {p.subjectCode || p.paper + p.variant}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-mono text-sm font-semibold">{p.label}</p>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="truncate font-code text-sm font-semibold">{p.label}</p>
+                <p className="truncate text-sm text-ink-muted">
                   {p.subject} · Paper {p.paper} · Variant {p.variant} · {p.session} {p.year}
                 </p>
               </div>
@@ -192,7 +192,7 @@ function ListFilter({
   const items = { [ANY]: `Any ${label.toLowerCase()}`, ...Object.fromEntries(options.map((o) => [o, o])) };
   return (
     <Select items={items} value={value || ANY} onValueChange={(next) => onChange(next === ANY ? "" : String(next))}>
-      <SelectTrigger size="sm" aria-label={label} className="h-9 w-full bg-card">
+      <SelectTrigger aria-label={label} className="h-10 w-full bg-page">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

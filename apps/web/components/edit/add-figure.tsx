@@ -31,7 +31,7 @@ export function AddFigure({ containers, busy, onAdd }: AddFigureProps) {
   return (
     <section className="grid gap-3 rounded-lg border border-dashed p-4">
       <div>
-        <h3 className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+        <h3 className="text-[15px] font-bold text-ink">
           Add a figure
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">

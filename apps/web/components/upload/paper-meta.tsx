@@ -45,7 +45,7 @@ export function PaperMeta({ paper, subject, onSubject }: PaperMetaProps) {
 function Field({ label, id, children }: { label: string; id: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={id} className="font-mono text-[10px] tracking-[0.1em] text-muted-foreground uppercase">
+      <Label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
       </Label>
       {children}

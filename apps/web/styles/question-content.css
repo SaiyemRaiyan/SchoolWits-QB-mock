@@ -1,12 +1,22 @@
-/* Styles for the HTML @schoolwits/render (packages/render) emits. It produces class names, not Tailwind,
-   so these rules are the only way to reach inside that markup.
+/* =====================================================================
+   Styles for the HTML @schoolwits/render (packages/render) emits. It
+   produces class names, not Tailwind, so these rules are the only way to
+   reach inside that markup.
 
-   Three documents, three colour families, so a student can tell at a glance
-   which one they are reading, and each part of each is its own box:
-     question   ink blue   .question-body  parts are boxes with a blue gutter
-     mark scheme green     .ms-*           one box per part, marks as chips
-     solution   bronze     .worked-solution one box per part, brass gutter
-   Gradients and shadows come from the --sw-* tokens in app/globals.css. */
+   One look everywhere (the viewer, modules, the upload preview, the edit
+   dialog), from docs/design/DESIGN.md: a printed exam paper. Part labels
+   in the margin, marks as mono [n], rules between parts, no boxes and no
+   shadows. Question text 17px at about 1.6 line height. Colours and fonts
+   are the design tokens in styles/tokens.css; never a hex value here.
+   ===================================================================== */
+
+.question-body,
+.worked-solution,
+.ms-sheet,
+.ms-legend {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--ink);
+}
 
 /* ------------------------------------------------------------------ */
 /* Question                                                            */
@@ -14,16 +24,9 @@
 
 .question-body {
   position: relative;
-  font-size: 15.5px;
-  line-height: 1.8;
-  color: var(--foreground);
+  font-size: 17px;
+  line-height: 1.6;
   overflow-wrap: break-word;
-}
-
-.question-body > p:first-child {
-  margin-top: 0;
-  font-weight: 600;
-  color: var(--sw-ink);
 }
 
 .question-body p {
@@ -31,8 +34,9 @@
 }
 
 .question-body b,
-.question-body strong {
-  color: var(--sw-ink);
+.question-body strong,
+.worked-solution b,
+.worked-solution strong {
   font-weight: 600;
 }
 
@@ -60,124 +64,77 @@
   max-width: 100%;
 }
 
-/* A part is a box: a coloured gutter carrying its label, the text beside it,
-   and the mark as a seal at the top right. */
-.question-body .qpart {
-  display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
-  margin: 16px 0;
-  overflow: hidden;
-  background: var(--sw-paper);
-  border: 1px solid var(--sw-paper-edge);
-  border-radius: 14px;
-  box-shadow: var(--sw-shadow-box);
+.question-body .mathblock {
+  margin: 10px 0 16px;
+  overflow-x: auto;
 }
 
-.question-body .pmark {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 17px 4px;
-  font-family: var(--font-sans);
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #fff;
-  background: var(--sw-grad-q);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+/* A part: its label in the margin, the text beside it, a rule above. */
+.question-body .qpart {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
 }
 
 .question-body .qpart > div {
   position: relative;
   min-width: 0;
-  padding: 16px 70px 16px 20px;
+  padding-right: 56px;
 }
 
-/* A sub-part nests inside its parent's box, one shade lighter. */
+/* A sub-part nests inside its parent, without a rule of its own. */
 .question-body .qpart--sub {
-  grid-template-columns: 3.6rem minmax(0, 1fr);
-  margin: 14px 0 4px;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(15, 30, 53, 0.1), 0 6px 12px -6px rgba(15, 30, 53, 0.2);
+  padding: 12px 0 0;
+  border-top: 0;
 }
 
-.question-body .qpart--sub > .pmark {
-  background: var(--sw-grad-q-soft);
-  font-size: 13.5px;
-}
-
-/* A part that only groups sub-parts has no mark of its own, so it keeps no
-   gutter for one; otherwise its sub-parts' marks sit left of the others'. */
+/* A part that only groups sub-parts has no mark of its own. */
 .question-body .qpart:has(> div > .qpart--sub) > div {
-  padding-right: 20px;
+  padding-right: 0;
 }
 
-/* The mark: a red-and-white seal, ringed in white with a scalloped rim. */
+.question-body .pmark {
+  font-weight: 700;
+}
+
+/* The mark: mono, in brackets, at the right edge like the printed paper. */
 .question-body .marktag {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  font-family: var(--font-sans);
+  top: 0;
+  right: 0;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
   font-size: 15px;
-  font-weight: 800;
-  line-height: 1;
-  color: #fff;
-  background: var(--sw-grad-seal);
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 2px #fff,
-    inset 0 0 0 4px #b3261a,
-    0 0 0 3px rgba(192, 57, 43, 0.22),
-    0 4px 8px rgba(124, 21, 12, 0.45);
-  text-shadow: 0 1px 1px rgba(80, 8, 4, 0.6);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-muted);
 }
 
-.question-body .qpart--sub .marktag {
-  top: 12px;
-  right: 12px;
-  width: 34px;
-  height: 34px;
-  font-size: 14px;
+.question-body .marktag::before {
+  content: "[";
 }
 
-/* Multiple choice: each option is a card with its letter, two columns on
-   anything wider than a phone. Its own look, so the part rules above do not
-   apply. */
+.question-body .marktag::after {
+  content: "]";
+}
+
+/* Multiple choice when it is rendered as HTML (the viewer draws its own
+   answerable rows): one full-width row per option, the letter in a badge. */
 .question-body .mcq-options {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px 16px;
-  margin: 18px 0 6px;
-}
-
-@media (min-width: 640px) {
-  .question-body .mcq-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  gap: 12px;
+  margin: 16px 0 6px;
 }
 
 .question-body .qpart--choice {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-  margin: 0;
-  padding: 12px 16px;
-  background: var(--sw-paper);
-  border: 1px solid var(--sw-paper-edge);
-  border-radius: 14px;
-  box-shadow: var(--sw-shadow-box);
-  transition:
-    transform 0.2s var(--sw-ease),
-    box-shadow 0.2s var(--sw-ease),
-    border-color 0.2s;
-}
-
-.question-body .qpart--choice:hover {
-  transform: translateY(-2px);
-  border-color: #2c63ae;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 2px solid var(--edge);
+  border-top: 2px solid var(--edge);
+  border-radius: 12px;
 }
 
 .question-body .qpart--choice > div {
@@ -189,14 +146,12 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
-  padding: 0;
-  font-size: 13px;
-  background: var(--sw-grad-q);
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  color: var(--brand);
+  background: var(--chip);
   border-radius: 50%;
-  box-shadow: 0 3px 6px rgba(10, 23, 48, 0.35);
 }
 
 .question-body .qpart--choice > div p {
@@ -204,45 +159,37 @@
 }
 
 .question-body .mcq-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 8px 0 0;
   padding: 10px 14px;
-  font-size: 13px;
-  color: var(--muted-foreground);
-  background: var(--sw-wash-q);
-  border-radius: 10px;
+  font-size: 15px;
+  color: var(--ink-muted);
+  background: var(--brand-tint);
+  border-radius: 12px;
 }
 
 .question-body .mcq-note i {
   font-style: normal;
 }
 
-/* Figures: the picture centred, its label centred directly beneath it. */
-.question-body .qfig {
+/* Figures: the picture centred, its label directly beneath it. */
+.question-body .qfig,
+.worked-solution .qfig {
   display: block;
   margin: 16px auto 20px;
-  padding: 16px 16px 12px;
   text-align: center;
-  background: var(--sw-paper);
-  border: 1px solid var(--sw-paper-edge);
-  border-radius: 14px;
-  box-shadow: var(--sw-shadow-box);
 }
 
-.question-body .qfig img {
+.question-body .qfig img,
+.worked-solution .qfig img {
   display: block;
   max-width: 100%;
   max-height: 30rem;
   width: auto;
   height: auto;
   margin: 0 auto;
-  border-radius: 4px;
 }
 
-/* A figure with no uploaded image still renders an <img>; the note says so,
-   and a broken-image icon on top of that is only noise. */
+/* A figure with no uploaded image still renders an <img>; the note says so. */
 .question-body .qfig img[src=""] {
   display: none;
 }
@@ -251,138 +198,95 @@
 .question-body .fig-label {
   margin: 10px 0 0;
   text-align: center;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--sw-ink);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .question-body .fig-label {
   margin: -4px 0 18px;
 }
 
-.question-body .qfig figcaption strong {
-  font-weight: 700;
-}
-
 .question-body .qfig[data-missing="1"] {
-  border-style: dashed;
-  background: var(--muted);
-  box-shadow: none;
+  padding: 20px 16px;
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+  background: var(--brand-tint);
 }
 
 .question-body .imgmissing {
-  font-size: 12.5px;
-  color: var(--muted-foreground);
+  font-size: 14px;
+  color: var(--ink-muted);
 }
 
 .question-body table.datatable {
   width: 100%;
   max-width: 480px;
   margin: 14px 0;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 13.5px;
-  border: 1px solid var(--sw-paper-edge);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: var(--sw-shadow-box);
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.question-body table.datatable th,
+.question-body table.datatable td {
+  padding: 8px 12px;
+  text-align: left;
+  border: 1px solid var(--line);
 }
 
 .question-body table.datatable th {
-  padding: 10px 13px;
-  text-align: left;
-  background: var(--sw-grad-q);
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.question-body table.datatable td {
-  padding: 9px 13px;
-  border-bottom: 1px solid var(--sw-paper-edge);
-}
-
-.question-body table.datatable tr:last-child td {
-  border-bottom: 0;
-}
-
-.question-body .mathblock {
-  margin: 10px 0 16px;
-  overflow-x: auto;
+  font-weight: 600;
+  background: var(--chip);
 }
 
 /* ------------------------------------------------------------------ */
-/* Mark scheme: one green box per part                                  */
+/* Mark scheme: one ruled table, parts in the margin                   */
 /* ------------------------------------------------------------------ */
 
 .ms-sheet {
   display: grid;
-  gap: 14px;
+  border-top: 1px solid var(--line);
 }
 
 .ms-cols {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) 7rem;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  grid-template-columns: 6rem minmax(0, 1fr) 7rem;
+  padding: 8px 0;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #fff;
-  background: var(--sw-grad-ms);
-  border-radius: 12px;
-  box-shadow: var(--sw-shadow-box);
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--line);
 }
 
 .ms-cols > span {
-  padding: 12px 14px;
+  padding: 0 12px;
 }
 
 .ms-cols > span:last-child {
   text-align: center;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.14));
 }
 
 .ms-part {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  overflow: hidden;
-  background: var(--sw-paper);
-  border: 1px solid var(--sw-paper-edge);
-  border-radius: 14px;
-  box-shadow: var(--sw-shadow-box);
+  grid-template-columns: 6rem minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
 }
 
 .ms-gutter {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 8px;
-  color: #fff;
-  background: var(--sw-grad-ms);
-  text-align: center;
+  gap: 4px;
+  padding: 12px;
 }
 
 .ms-ref {
-  font-family: var(--font-mono);
-  font-size: 13px;
   font-weight: 700;
   word-break: break-word;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .ms-total {
-  padding: 2px 8px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--ink-muted);
 }
 
 .ms-rows {
@@ -393,49 +297,37 @@
 .ms-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 7rem;
-  background: var(--sw-wash-ms);
-  background-size: 7rem 100%;
-  background-repeat: no-repeat;
-  background-position: right;
-  transition: background-color 0.15s;
 }
 
 .ms-row + .ms-row {
-  border-top: 1px solid var(--sw-paper-edge);
+  border-top: 1px solid var(--line);
 }
 
 .ms-answer {
   min-width: 0;
-  padding: 13px 16px;
-  font-size: 14px;
-  line-height: 1.7;
-  background: var(--sw-paper);
-}
-
-.ms-row:hover .ms-answer {
-  background: var(--sw-ms-tint);
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .ms-marks {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 13px 8px;
-  background: linear-gradient(160deg, rgba(23, 148, 106, 0.2), rgba(23, 148, 106, 0.05));
+  padding: 12px 8px;
+  border-left: 1px solid var(--line);
 }
 
 .ms-banner {
-  padding: 9px 16px;
-  font-size: 12px;
+  margin: 10px 0;
+  padding: 8px 12px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #fff;
-  background: var(--sw-grad-ms-soft);
+  background: var(--marker);
   border-radius: 10px;
-  box-shadow: 0 6px 12px -8px rgba(5, 46, 32, 0.5);
 }
 
-/* One chip per mark awarded: M method, A accuracy, B independent. */
+/* One chip per mark: M method, A accuracy, B independent. */
 .ms-codes {
   display: inline-flex;
   flex-wrap: wrap;
@@ -445,36 +337,25 @@
 
 .ms-code {
   display: inline-block;
-  min-width: 30px;
+  min-width: 32px;
   padding: 2px 8px;
   text-align: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(160deg, #2a3f66, #1a2c4d);
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--chip);
+  border: 1px solid var(--chip-edge);
   border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(10, 23, 48, 0.3);
 }
 
-.ms-code[data-kind="M"] {
-  background: linear-gradient(160deg, #4a8ad0, #1f5aa0);
-}
-
-.ms-code[data-kind="A"] {
-  background: linear-gradient(160deg, #2fb487, #0f7a56);
-}
-
-.ms-code[data-kind="B"] {
-  background: linear-gradient(160deg, #e0a34a, #a8651c);
-}
-
-.ms-guidance {
+.ms-guidance,
+.ms-alternatives {
   margin-top: 6px;
   padding-left: 10px;
-  font-size: 12.5px;
-  color: var(--muted-foreground);
-  border-left: 2px solid var(--sw-paper-edge);
+  font-size: 14px;
+  color: var(--ink-muted);
+  border-left: 2px solid var(--line);
 }
 
 .ms-legend {
@@ -482,8 +363,8 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   margin: 14px 0 0;
-  font-size: 12px;
-  color: var(--muted-foreground);
+  font-size: 14px;
+  color: var(--ink-muted);
 }
 
 .ms-legend span {
@@ -493,73 +374,41 @@
 }
 
 .ms-legend .ms-code {
-  min-width: 22px;
+  min-width: 24px;
   padding: 0 6px;
-  font-size: 11px;
-}
-
-@media (max-width: 640px) {
-  .ms-cols {
-    display: none;
-  }
-  .ms-part {
-    grid-template-columns: 1fr;
-  }
-  .ms-gutter {
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 9px 14px;
-  }
-  .ms-row {
-    grid-template-columns: minmax(0, 1fr) 4.75rem;
-  }
-  .ms-answer {
-    padding: 11px 12px;
-  }
+  font-size: 12px;
 }
 
 /* ------------------------------------------------------------------ */
-/* Worked solution: one bronze box per part                             */
+/* Worked solution: the same margin labels as the question             */
 /* ------------------------------------------------------------------ */
 
 .worked-solution {
   display: grid;
-  gap: 14px;
-  font-size: 15px;
-  line-height: 1.8;
+  gap: 0;
+  font-size: 17px;
+  line-height: 1.6;
 }
 
 .worked-solution .worked-solution-correct {
-  display: inline-flex;
-  align-items: center;
   justify-self: start;
-  margin: 0;
-  padding: 9px 18px;
-  font-size: 14px;
-  color: #fff;
-  background: var(--sw-grad-sol);
+  margin: 0 0 12px;
+  padding: 8px 16px;
+  font-size: 15px;
+  color: var(--page);
+  background: var(--ok);
   border-radius: 999px;
-  box-shadow: 0 8px 16px -8px rgba(58, 39, 7, 0.7);
 }
 
-.worked-solution .worked-solution-correct strong {
-  color: #fff;
-}
-
-/* The header's two spans are placed straight into the box's grid, so the
-   label becomes a full-height gutter and the title sits above the text. */
 .worked-solution .worked-solution-part {
   display: grid;
-  grid-template-columns: 4.25rem minmax(0, 1fr);
+  grid-template-columns: 2.75rem minmax(0, 1fr);
   grid-template-areas:
     "ref title"
     "ref body";
   margin: 0;
-  overflow: hidden;
-  background: var(--sw-paper);
-  border: 1px solid var(--sw-paper-edge);
-  border-radius: 14px;
-  box-shadow: var(--sw-shadow-box);
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
 }
 
 .worked-solution .worked-solution-part:not(:has(.ws-ref)) {
@@ -576,35 +425,19 @@
 
 .worked-solution .ws-ref {
   grid-area: ref;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 16px 4px;
-  font-family: var(--font-mono);
-  font-size: 13px;
   font-weight: 700;
-  color: #fff;
-  background: var(--sw-grad-sol);
-  text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   word-break: break-word;
 }
 
 .worked-solution .ws-title {
   grid-area: title;
-  padding: 14px 20px 0;
-  font-family: var(--font-serif);
-  font-size: 16px;
+  margin-bottom: 4px;
   font-weight: 600;
-  color: var(--sw-ink);
 }
 
 .worked-solution .ws-body {
   grid-area: body;
   min-width: 0;
-  padding: 14px 20px 16px;
-  background: var(--sw-wash-sol);
-  background-size: 100% 100%;
 }
 
 .worked-solution .ws-body > :last-child {
@@ -615,238 +448,31 @@
   margin: 0 0 12px;
 }
 
-.worked-solution .qfig img {
-  max-width: 100%;
-  height: auto;
-}
-
 .worked-solution .ws-cap > :first-child::first-letter {
   text-transform: uppercase;
 }
 
-/* On a phone the gutters give back their width to the text. */
+/* On a phone the margins give back their width to the text. */
 @media (max-width: 640px) {
-  .question-body .qpart {
-    grid-template-columns: 2.6rem minmax(0, 1fr);
-  }
-  .question-body .qpart--sub {
-    grid-template-columns: 2.9rem minmax(0, 1fr);
+  .question-body .qpart,
+  .worked-solution .worked-solution-part {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
   }
   .question-body .qpart > div {
-    padding: 14px 54px 14px 14px;
+    padding-right: 44px;
   }
-  .question-body .qpart:has(> div > .qpart--sub) > div {
-    padding-right: 10px;
+  .ms-cols {
+    display: none;
   }
-  .question-body .marktag {
-    top: 12px;
-    right: 10px;
-    width: 34px;
-    height: 34px;
-    font-size: 14px;
+  .ms-part {
+    grid-template-columns: 1fr;
   }
-  .worked-solution .worked-solution-part {
-    grid-template-columns: 2.9rem minmax(0, 1fr);
+  .ms-gutter {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 12px 0;
   }
-  .worked-solution .ws-body {
-    padding: 12px 14px 14px;
+  .ms-row {
+    grid-template-columns: minmax(0, 1fr) 4.75rem;
   }
-  .worked-solution .ws-title {
-    padding: 12px 14px 0;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Design system reading view (docs/design/DESIGN.md)                  */
-/* ------------------------------------------------------------------ */
-/* The redesigned Browse viewer wraps content in .ds-reading. Same markup,
-   restyled to the design rules: no shadows, colour only for meaning, part
-   labels in the margin like a printed paper, marks as mono [n]. Pages not
-   yet redesigned (the upload preview) keep the look above. */
-
-.ds-reading {
-  --sw-ink: var(--ink);
-  --sw-paper: var(--page);
-  --sw-paper-edge: var(--line);
-  --sw-shadow-box: none;
-  --sw-ms-tint: var(--brand-tint);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  color: var(--ink);
-}
-
-.ds-reading .question-body,
-.ds-reading .worked-solution {
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--ink);
-}
-
-.ds-reading .question-body > p:first-child {
-  font-weight: 400;
-}
-
-/* Parts: label in the margin, text beside it, a rule between parts. */
-.ds-reading .question-body .qpart {
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  margin: 0;
-  padding: 16px 0;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.ds-reading .question-body .qpart--sub {
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  margin: 0;
-  padding: 12px 0 0;
-  border-top: 0;
-  box-shadow: none;
-}
-
-.ds-reading .question-body .pmark,
-.ds-reading .question-body .qpart--sub > .pmark {
-  justify-content: flex-start;
-  padding: 0;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--ink);
-  background: none;
-  text-shadow: none;
-}
-
-.ds-reading .question-body .qpart > div {
-  padding: 0 64px 0 0;
-}
-
-.ds-reading .question-body .qpart:has(> div > .qpart--sub) > div {
-  padding-right: 0;
-}
-
-.ds-reading .question-body .marktag,
-.ds-reading .question-body .qpart--sub .marktag {
-  /* Inline, not the seal's grid: the brackets are pseudo-elements and a
-     grid stacked them into three rows. */
-  display: inline-block;
-  white-space: nowrap;
-  top: 0;
-  right: 0;
-  width: auto;
-  height: auto;
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink-muted);
-  background: none;
-  border-radius: 0;
-  box-shadow: none;
-  text-shadow: none;
-}
-
-.ds-reading .question-body .marktag::before {
-  content: "[";
-}
-
-.ds-reading .question-body .marktag::after {
-  content: "]";
-}
-
-.ds-reading .question-body .qfig,
-.ds-reading .question-body table.datatable,
-.ds-reading .worked-solution .qfig {
-  box-shadow: none;
-}
-
-.ds-reading .question-body table.datatable th {
-  color: var(--ink);
-  background: var(--chip);
-}
-
-.ds-reading .question-body .mcq-note {
-  background: var(--brand-tint);
-}
-
-/* Mark scheme: one ruled table, parts in the margin. */
-.ds-reading .ms-cols {
-  color: var(--ink-muted);
-  background: none;
-  border-bottom: 1px solid var(--line);
-  box-shadow: none;
-}
-
-.ds-reading .ms-part {
-  border-color: var(--line);
-  box-shadow: none;
-}
-
-.ds-reading .ms-gutter {
-  color: var(--ink);
-  background: var(--chip);
-}
-
-.ds-reading .ms-ref {
-  text-shadow: none;
-}
-
-.ds-reading .ms-total {
-  color: var(--ink-muted);
-  background: none;
-}
-
-.ds-reading .ms-row {
-  background: none;
-}
-
-.ds-reading .ms-answer {
-  font-size: 16px;
-}
-
-.ds-reading .ms-marks {
-  background: none;
-  border-left: 1px solid var(--line);
-}
-
-.ds-reading .ms-banner {
-  color: var(--ink);
-  background: var(--marker);
-  box-shadow: none;
-}
-
-.ds-reading .ms-code,
-.ds-reading .ms-code[data-kind="M"],
-.ds-reading .ms-code[data-kind="A"],
-.ds-reading .ms-code[data-kind="B"] {
-  color: var(--ink);
-  background: var(--chip);
-  border: 1px solid var(--chip-edge);
-  box-shadow: none;
-}
-
-/* Worked solution: the same margin labels as the question. */
-.ds-reading .worked-solution .worked-solution-correct {
-  color: var(--page);
-  background: var(--ok);
-  box-shadow: none;
-}
-
-.ds-reading .worked-solution .worked-solution-part {
-  border-color: var(--line);
-  box-shadow: none;
-}
-
-.ds-reading .worked-solution .ws-ref {
-  color: var(--ink);
-  background: var(--chip);
-  text-shadow: none;
-}
-
-.ds-reading .worked-solution .ws-title {
-  font-family: var(--font-inter), system-ui, sans-serif;
-  color: var(--ink);
-}
-
-.ds-reading .worked-solution .ws-body {
-  background: none;
 }

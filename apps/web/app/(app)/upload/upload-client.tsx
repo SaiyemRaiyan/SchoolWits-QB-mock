@@ -11,8 +11,7 @@ import { ExistingPapers } from "@/components/upload/existing-papers";
 import { PaperMeta } from "@/components/upload/paper-meta";
 import { PreviewPanel } from "@/components/upload/preview-panel";
 import { WarningsList } from "@/components/upload/warnings-list";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { PressButton } from "@/components/ds/press-button";
 import { subjectForCode } from "@/config/subjects";
 import { useAuth } from "@/hooks/use-auth";
 import { closePdf, cropToFile, openPdf } from "@/lib/pdf/clip";
@@ -218,24 +217,15 @@ function UploadWorkspace() {
 
   return (
     <Shell>
-      <header className="relative mb-6 overflow-hidden rounded-3xl bg-[var(--sw-ink)] p-6 text-white shadow-[var(--sw-shadow-3)] sm:p-8">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-10 -right-6 font-serif text-[11rem] leading-none font-bold text-white/[0.04] select-none"
-        >
-          .tex
-        </span>
-        <p className="font-mono text-[11px] tracking-[0.18em] text-[var(--sw-brass-light)] uppercase">
-          Admin &middot; Paper upload
-        </p>
-        <h1 className="mt-1 font-serif text-3xl font-bold">Upload a paper from .tex</h1>
-        <p className="mt-2 max-w-2xl text-sm text-white/70">
+      <header className="relative mb-8">
+        <h1 className="text-[32px] leading-tight font-bold text-ink">Upload a paper</h1>
+        <p className="mt-2 max-w-2xl text-[17px] text-ink-muted">
           Two files build one paper: a Questions file and an Answers file, matched by question
           number. Add the source paper PDF, or any figure images, too. Nothing is saved until you
           confirm the preview.
         </p>
 
-        <ol className="relative mt-6 grid gap-3 sm:grid-cols-3" aria-label="Progress">
+        <ol className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="Progress">
           {[
             ["Add the files", Boolean(qp)],
             ["Check the preview", Boolean(result?.paper)],
@@ -243,30 +233,30 @@ function UploadWorkspace() {
           ].map(([label, done], i) => (
             <li
               key={String(label)}
-              className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-4 py-3 text-sm"
+              className="flex h-14 items-center gap-3 rounded-[12px] bg-brand-tint px-4 text-[15px] font-semibold"
             >
               <span
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors duration-500 ${
-                  done ? "bg-[var(--sw-ms)] text-white" : "bg-white/15 text-white/70"
+                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                  done ? "bg-ok text-page" : "bg-page text-brand"
                 }`}
               >
-                {done ? <Check className="sw-rise size-4" /> : i + 1}
+                {done ? <Check className="size-4" /> : i + 1}
               </span>
-              <span className={done ? "text-white" : "text-white/70"}>{label}</span>
+              <span className={done ? "text-ink" : "text-ink-muted"}>{label}</span>
             </li>
           ))}
         </ol>
 
         {/* An indeterminate bar while a parse, crop or upload is running. */}
         <div
-          className={`absolute inset-x-0 bottom-0 h-1 overflow-hidden transition-opacity duration-300 ${
+          className={`mt-3 h-1 overflow-hidden rounded-full bg-brand-tint transition-opacity duration-300 ${
             status ? "opacity-100" : "opacity-0"
           }`}
           role="progressbar"
           aria-label="Working"
           aria-hidden={!status}
         >
-          <div className="sw-skeleton h-full w-full !rounded-none !bg-[linear-gradient(100deg,transparent_30%,var(--sw-brass-light)_50%,transparent_70%)] bg-[length:200%_100%]" />
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-brand" />
         </div>
       </header>
 
@@ -317,7 +307,7 @@ function UploadWorkspace() {
                 onFiles={addPdf}
               />
               {needsPdf && (
-                <p role="alert" className="rounded-lg bg-[#FBEBE8] px-3 py-2 text-sm text-[var(--sw-marker)]">
+                <p role="alert" className="rounded-[12px] bg-bad/10 px-3 py-2 text-[15px] text-bad">
                   This paper cuts {uncut.length} figure{uncut.length === 1 ? "" : "s"} out of{" "}
                   {pdfName ? <span className="font-mono">{pdfName}</span> : "the original question paper"}
                   . Drop that PDF to continue.
@@ -351,13 +341,13 @@ function UploadWorkspace() {
             )}
 
             {status && (
-              <p role="status" className="sw-rise flex items-center gap-2 text-sm text-muted-foreground">
+              <p role="status" className="flex items-center gap-2 text-[15px] text-ink-muted">
                 <Loader2 className="size-4 animate-spin" />
                 {status}
               </p>
             )}
             {error && (
-              <p role="alert" className="sw-rise rounded-lg bg-[#FBEBE8] px-3 py-2 text-sm text-[var(--sw-marker)]">
+              <p role="alert" className="rounded-[12px] bg-bad/10 px-3 py-2 text-[15px] text-bad">
                 {error}
               </p>
             )}
@@ -397,13 +387,13 @@ function UploadWorkspace() {
                 {qa ? "" : " · no answers file yet"}
               </p>
               <div className="flex flex-wrap items-center gap-3">
-                <Button onClick={() => void save()} disabled={Boolean(status) || needsPdf}>
+                <PressButton onClick={() => void save()} disabled={Boolean(status) || needsPdf}>
                   {status === "Saving…" ? "Saving…" : "Save to bank"}
-                </Button>
+                </PressButton>
                 {saved && (
                   <p className="text-sm">
                     Saved {saved.count} questions.{" "}
-                    <Link href="/browse" className="underline underline-offset-4">
+                    <Link href="/browse" className="font-semibold text-brand underline underline-offset-4">
                       Browse them
                     </Link>
                   </p>
@@ -413,7 +403,7 @@ function UploadWorkspace() {
           )}
         </div>
 
-        <div className="min-w-0 xl:sticky xl:top-20 xl:self-start">
+        <div className="min-w-0 xl:sticky xl:top-24 xl:self-start">
           <PreviewPanel
             questions={result?.questions ?? []}
             label={result?.paper ? `${result.paper.paperId}` : null}
@@ -437,7 +427,7 @@ function UploadWorkspace() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-[1800px] flex-1 px-3 py-6 text-white sm:px-5 md:py-8 xl:px-8 [&_section]:text-foreground">
+    <main className="mx-auto w-full max-w-[1800px] flex-1 px-4 py-6 text-ink md:px-8 md:py-10">
       {children}
     </main>
   );
@@ -445,9 +435,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function FilePill({ name, note }: { name: string; note?: string }) {
   return (
-    <Badge variant="secondary" className="font-mono font-normal">
+    <span className="inline-flex h-8 items-center gap-1 rounded-full bg-chip px-3 font-code text-[13px] text-ink">
       {name}
-      {note && <span className="ml-1 opacity-70">{note}</span>}
-    </Badge>
+      {note && <span className="text-ink-muted">{note}</span>}
+    </span>
   );
 }

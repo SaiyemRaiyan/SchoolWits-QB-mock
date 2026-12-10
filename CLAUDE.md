@@ -72,9 +72,11 @@ The site never imports the parser, and the API never imports the site.
   `apps/web/styles/tokens.css` (`bg-brand`, `text-ink`, `border-line`...);
   never put a hex value in a component. Shared pieces are in
   `apps/web/components/ds/`; `/design-system` shows them all.
-- Pages not yet redesigned still use the old dark theme: `--sw-*` in
-  `apps/web/app/globals.css`, with the shadcn semantic tokens defined in terms
-  of them. It goes when the last page moves to the design system.
+- shadcn's semantic colours (`--primary`, `--border`...) are defined in
+  `apps/web/app/globals.css` in terms of those tokens, so every
+  `components/ui` primitive is on the design system too. Use the primitives
+  for overlays and form controls; give them a `components/ds/` wrapper rather
+  than restyling one inline.
 - `apps/web/styles/question-content.css` styles the HTML `packages/render/` emits. Tailwind
   cannot reach inside `dangerouslySetInnerHTML`, so that file is the only way
   to style a question body.

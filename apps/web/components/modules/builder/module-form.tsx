@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/ds/press-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -124,9 +125,9 @@ export function ModuleForm({
         </div>
       </div>
 
-      <Button onClick={onSave} disabled={saving} className="w-full">
+      <PressButton onClick={onSave} disabled={saving} className="w-full">
         {saving ? "Saving…" : "Save module"}
-      </Button>
+      </PressButton>
 
       {status && (
         <p

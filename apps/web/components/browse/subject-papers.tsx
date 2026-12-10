@@ -102,7 +102,7 @@ export function PaperGroups({ papers }: { papers: Paper[] }) {
   }
 
   return (
-    <div className="grid gap-8">
+    <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-2 min-[1800px]:grid-cols-3">
       {sittings.map((s) => (
         <section key={s.label} aria-label={s.label}>
           <h3 className="text-[17px] font-bold text-ink">{s.label}</h3>

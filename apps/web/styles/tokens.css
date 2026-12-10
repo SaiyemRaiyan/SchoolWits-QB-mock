@@ -4,10 +4,8 @@
    The one file to change for a new colour or font. Components use the
    Tailwind names on the right (bg-brand, text-ink, border-line,
    font-code...), never a hex value, so a swap here reaches every page
-   built on the design system.
-
-   The older dark theme (--sw-* in app/globals.css) still styles the pages
-   not yet redesigned. It goes when the last of them moves over.
+   built on the design system. app/globals.css maps shadcn's semantic
+   colours (--primary, --border...) onto these, so components/ui follows.
    ===================================================================== */
 
 :root {

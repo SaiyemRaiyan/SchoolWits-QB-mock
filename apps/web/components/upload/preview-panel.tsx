@@ -1,22 +1,16 @@
 "use client";
 
-import { BookOpenCheck, ClipboardCheck, FileText } from "lucide-react";
 import { useId, useState } from "react";
 
 import { MarkSchemeTable } from "@/components/browse/mark-scheme-table";
-import { ModeTabs, TONE_GRAD, type Mode } from "@/components/browse/mode-tabs";
 import { QuestionHtml } from "@/components/browse/question-html";
-import { MarksSeal } from "@/components/common/marks-seal";
+import { DocTabs } from "@/components/viewer/doc-tabs";
+import { MarksPill } from "@/components/viewer/marks-pill";
+import type { Doc } from "@/components/viewer/question-document";
 import { renderQuestionHtml, renderWorkedSolution, toMarkSchemeRows } from "@schoolwits/render";
 import type { ParsedQuestion } from "@/lib/api";
 
-type Kind = "paper" | "markscheme" | "worked-solution";
-
-const MODES: (Mode & { value: Kind })[] = [
-  { value: "paper", label: "Question paper", tone: "q", icon: <FileText className="size-4" /> },
-  { value: "markscheme", label: "Mark scheme", tone: "ms", icon: <ClipboardCheck className="size-4" /> },
-  { value: "worked-solution", label: "Worked solutions", tone: "sol", icon: <BookOpenCheck className="size-4" /> },
-];
+const DOCS: Doc[] = ["question", "markscheme", "solution"];
 
 type PreviewPanelProps = {
   questions: ParsedQuestion[];
@@ -25,109 +19,61 @@ type PreviewPanelProps = {
 };
 
 /**
- * What the paper will look like, in a frame: a bezel with a title bar, and the
- * page inside it. It is the same renderer Browse uses, so this is a faithful
- * check of what students will see rather than an approximation. The frame is
- * deliberately wide and tall, because checking a paper means reading it.
+ * What the paper will look like. The same renderer and stylesheet the viewer
+ * uses, so this is what students will read, not an approximation. Tall and
+ * wide, because checking a paper means reading it.
  */
 export function PreviewPanel({ questions, label }: PreviewPanelProps) {
-  const [kind, setKind] = useState<Kind>("paper");
+  const [doc, setDoc] = useState<Doc>("question");
   const panelId = useId();
-  const mode = MODES.find((m) => m.value === kind) ?? MODES[0];
   const totalMarks = questions.reduce((sum, q) => sum + (q.marks || 0), 0);
 
   return (
-    <section
-      aria-label="Live preview"
-      className="sw-sheet-in overflow-hidden rounded-[1.75rem] p-2.5 text-foreground shadow-[var(--sw-shadow-sheet)] ring-1 ring-white/15 sm:p-3.5"
-      style={{ backgroundImage: TONE_GRAD[mode.tone] }}
-    >
-      {/* The title bar: three lights, what is being previewed, and the totals. */}
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-2 pt-1 pb-3 text-white">
-        <span className="flex gap-1.5" aria-hidden>
-          <i className="size-2.5 rounded-full bg-[#ff6b5e] shadow-[inset_0_-1px_1px_rgba(0,0,0,0.3)]" />
-          <i className="size-2.5 rounded-full bg-[#ffc24a] shadow-[inset_0_-1px_1px_rgba(0,0,0,0.3)]" />
-          <i className="size-2.5 rounded-full bg-[#3fd07f] shadow-[inset_0_-1px_1px_rgba(0,0,0,0.3)]" />
-        </span>
-        <h2 className="font-serif text-lg font-semibold">Live preview</h2>
-        {label && <span className="font-mono text-xs text-white/75">{label}</span>}
+    <section aria-label="Preview" className="rounded-[16px] border border-line bg-page text-ink">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-5 py-4">
+        <h2 className="text-lg font-bold">Preview</h2>
+        {label && <span className="font-code text-sm text-ink-muted">{label}</span>}
         {questions.length > 0 && (
-          <span className="ml-auto flex items-center gap-2 text-xs text-white/80">
+          <span className="ml-auto text-[15px] text-ink-muted">
             {questions.length} questions · {totalMarks} marks
           </span>
         )}
+        <div className="w-full">
+          <DocTabs docs={DOCS} value={doc} onChange={setDoc} label="Preview a document" panelId={panelId} />
+        </div>
       </header>
 
-      <div className="rounded-2xl bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_2px_10px_rgba(0,0,0,0.35)]">
-        <div className="border-b p-3">
-          <ModeTabs
-            modes={MODES}
-            value={kind}
-            onChange={(v) => setKind(v as Kind)}
-            panelId={panelId}
-            label="Preview a document"
-          />
+      {!questions.length ? (
+        <p className="flex min-h-[28rem] items-center justify-center p-10 text-center text-[15px] text-ink-muted">
+          Parsed questions appear here as soon as the questions file is loaded, exactly as students will read them.
+        </p>
+      ) : (
+        <div
+          id={panelId}
+          role="tabpanel"
+          tabIndex={0}
+          className="grid gap-12 px-5 py-6 outline-none xl:max-h-[calc(100vh-14rem)] xl:min-h-[28rem] xl:overflow-y-auto"
+        >
+          {questions.map((q) => (
+            <article key={q.number} className="mx-auto w-full max-w-[720px]">
+              <div className="flex items-center gap-3">
+                <h3 className="text-[22px] leading-tight font-bold">Question {q.number}</h3>
+                <MarksPill marks={q.marks ?? null} />
+              </div>
+              {q.topics.length > 0 && <p className="mt-1 text-[15px] text-ink-muted">{q.topics.join(" · ")}</p>}
+              <div className="mt-4">
+                <PreviewBody doc={doc} question={q} />
+              </div>
+            </article>
+          ))}
         </div>
-
-        {!questions.length ? (
-          <div className="flex min-h-[28rem] flex-col items-center justify-center gap-3 p-10 text-center">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-[image:var(--sw-grad-q)] text-white shadow-[0_8px_16px_-6px_rgba(10,23,48,0.7)]">
-              <FileText className="size-6" />
-            </span>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Parsed questions appear here as soon as the questions file is loaded. Each question is
-              shown as its own box, exactly as students will read it.
-            </p>
-          </div>
-        ) : (
-          <div
-            key={kind}
-            id={panelId}
-            role="tabpanel"
-            aria-label={mode.label}
-            tabIndex={0}
-            className="sw-rise rounded-b-2xl bg-muted/60 p-3 outline-none sm:p-4 xl:max-h-[calc(100vh-15rem)] xl:min-h-[28rem] xl:overflow-y-auto"
-          >
-            <div className="grid gap-5">
-              {questions.map((q) => (
-                <article
-                  key={q.number}
-                  className="overflow-hidden rounded-2xl bg-card shadow-[var(--sw-shadow-box)] ring-1 ring-foreground/10"
-                >
-                  <header
-                    className="flex items-center gap-3 px-4 py-2.5 text-white"
-                    style={{ backgroundImage: TONE_GRAD[mode.tone] }}
-                  >
-                    <span className="flex size-8 items-center justify-center rounded-lg bg-white/15 font-mono text-sm font-bold">
-                      {q.number}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-serif text-base leading-tight font-semibold">Question {q.number}</h3>
-                      {q.topics.length > 0 && (
-                        <p className="truncate text-[11px] text-white/75">{q.topics.join(" · ")}</p>
-                      )}
-                    </div>
-                    <MarksSeal marks={q.marks} size={42} label={false} />
-                  </header>
-                  <div className="p-3 sm:p-5">
-                    <PreviewBody kind={kind} question={q} />
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </section>
   );
 }
 
-function PreviewBody({ kind, question }: { kind: Kind; question: ParsedQuestion }) {
-  if (kind === "markscheme") {
-    return <MarkSchemeTable rows={toMarkSchemeRows(question, { showGuidance: true })} />;
-  }
-  if (kind === "worked-solution") {
-    return <QuestionHtml html={renderWorkedSolution(question)} className="worked-solution" />;
-  }
+function PreviewBody({ doc, question }: { doc: Doc; question: ParsedQuestion }) {
+  if (doc === "markscheme") return <MarkSchemeTable rows={toMarkSchemeRows(question, { showGuidance: true })} />;
+  if (doc === "solution") return <QuestionHtml html={renderWorkedSolution(question)} className="worked-solution" />;
   return <QuestionHtml html={renderQuestionHtml(question)} className="question-body" />;
 }

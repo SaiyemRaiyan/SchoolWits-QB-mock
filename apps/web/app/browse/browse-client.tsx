@@ -124,7 +124,7 @@ export function BrowseClient() {
       <div className="flex min-h-[calc(100svh-4rem)] w-full flex-1">
         {sideColumn}
 
-        <main className="w-full max-w-[880px] min-w-0 flex-1 px-4 pt-6 pb-16 md:px-8 md:pt-8">
+        <main className="w-full min-w-0 flex-1 px-4 pt-6 pb-16 md:px-8 md:pt-8">
           {failed ? (
             <p className="py-16 text-center text-[17px] text-ink-muted">
               Could not load the question bank. Please refresh the page.

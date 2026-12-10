@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 
+import { AccountMenu } from "@/components/ds/account-menu";
 import { BottomSheet } from "@/components/ds/bottom-sheet";
 import { Code } from "@/components/ds/chip";
 import { PressButton, PressLink } from "@/components/ds/press-button";
@@ -33,7 +34,7 @@ export function PaperClient() {
   const [params, setParams] = useUrlState();
   const key = params.get("key") ?? "";
   const { papers, groups } = useCatalogue();
-  const { admin } = useAuth();
+  const { user, admin } = useAuth();
   const full = useFullPaper(key || null);
 
   const [edited, setEdited] = useState<Record<string, Question>>({});
@@ -167,6 +168,7 @@ export function PaperClient() {
               Split view
             </ToggleButton>
           )}
+          <AccountMenu user={user} admin={admin} />
         </div>
 
         {!whole && questions.length > 0 && (

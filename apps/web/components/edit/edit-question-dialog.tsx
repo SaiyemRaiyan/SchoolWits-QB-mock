@@ -51,7 +51,7 @@ export function EditQuestionDialog(props: EditQuestionDialogProps) {
   // carrying the previous question's draft.
   return (
     <Dialog open={Boolean(props.question)} onOpenChange={(open) => !open && props.onClose()}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-3xl p-0 shadow-[var(--sw-shadow-3)] sm:max-w-4xl">
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-[20px] p-0 font-ui text-ink shadow-none sm:max-w-4xl">
         {props.question && <EditForm key={props.question.pk} {...props} question={props.question} />}
       </DialogContent>
     </Dialog>
@@ -148,14 +148,12 @@ function EditForm({
 
   return (
     <>
-      <DialogHeader className="gap-1 bg-[var(--sw-ink)] px-6 py-5 text-white">
-        <p className="font-mono text-[11px] tracking-[0.18em] text-[var(--sw-brass-light)] uppercase">
-          Edit panel{moduleId != null ? " · module copy" : ""}
-        </p>
-        <DialogTitle className="font-serif text-2xl font-bold text-white">
-          Question {question.id}
+      <DialogHeader className="gap-1 border-b border-line px-6 py-5">
+        <DialogTitle className="text-2xl font-bold text-ink">
+          Edit question {question.id}
+          {moduleId != null && <span className="ml-2 text-base font-semibold text-ink-muted">module copy</span>}
         </DialogTitle>
-        <DialogDescription className="text-white/70">
+        <DialogDescription className="text-[15px] text-ink-muted">
           {loaded
             ? `${loaded.ref ?? `#${question.pk}`} · ${leaves.length} editable field${leaves.length === 1 ? "" : "s"}`
             : "Loading the editable fields…"}
@@ -163,10 +161,10 @@ function EditForm({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="grid min-h-0 flex-1 gap-5 overflow-x-hidden overflow-y-auto bg-muted/40 px-6 py-5">
+      <div className="grid min-h-0 flex-1 gap-5 overflow-x-hidden overflow-y-auto bg-page px-6 py-5">
         {moduleId != null && (
-          <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-            <strong className="text-foreground">Editing this module&rsquo;s own copy.</strong> The
+          <p className="rounded-[12px] bg-brand-tint p-3 text-sm text-ink-muted">
+            <strong className="text-ink">Editing this module&rsquo;s own copy.</strong> The
             question in the bank, and every other module using it, stays as the paper has it.
             Change a value and the mark scheme and worked solution will need changing too, since
             nothing can recompute them.
@@ -179,21 +177,17 @@ function EditForm({
 
         {!loaded && !error && (
           <div className="grid gap-3" aria-busy="true">
-            <div className="sw-skeleton h-24" />
-            <div className="sw-skeleton h-24" />
+            <div className="h-24 animate-pulse rounded-[12px] bg-chip" />
+            <div className="h-24 animate-pulse rounded-[12px] bg-chip" />
           </div>
         )}
 
         {groupLeaves(leaves).map((group) => (
           <section
             key={group.name}
-            className="sw-rise grid min-w-0 gap-4 rounded-2xl border-l-[5px] bg-card p-4 shadow-[var(--sw-shadow-1)] ring-1 ring-foreground/10"
-            style={{ borderLeftColor: groupColour(group.name) }}
+            className="grid min-w-0 gap-4 rounded-[16px] border border-line p-4"
           >
-            <h3
-              className="font-mono text-xs font-semibold tracking-wider uppercase"
-              style={{ color: groupColour(group.name) }}
-            >
+            <h3 className="text-[15px] font-bold text-ink">
               {group.name}
             </h3>
             {group.items.map((leaf) => (
@@ -273,14 +267,6 @@ function EditForm({
 /** The path identifies a field; the label only groups it on screen. */
 function key(leaf: Leaf) {
   return leaf.path.join("\u0000");
-}
-
-/** The same colour the reader sees for that document, so an editor knows
-    which side of the question they are changing. */
-function groupColour(name: string) {
-  if (/mark/i.test(name)) return "var(--sw-ms)";
-  if (/solution|worked/i.test(name)) return "var(--sw-sol)";
-  return "var(--sw-q)";
 }
 
 function groupLeaves(leaves: Leaf[]) {

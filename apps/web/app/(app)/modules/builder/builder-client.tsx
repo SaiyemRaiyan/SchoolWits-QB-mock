@@ -32,8 +32,8 @@ export function BuilderClient() {
   useEffect(refresh, [refresh]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8">
-      <h1 className="mb-6 font-serif text-4xl font-bold text-white">Module builder</h1>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 text-ink md:px-8 md:py-10">
+      <h1 className="mb-6 text-[32px] leading-tight font-bold text-ink">Module builder</h1>
       {admin ? (
         <ModuleBuilder modules={modules ?? []} onSaved={refresh} onDelete={setPendingDelete} />
       ) : (

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { QueryLink } from "@/components/browse/query-link";
 import { Chip } from "@/components/ds/chip";
 import { SiteFooter } from "@/components/ds/site-footer";
-import { SiteNav } from "@/components/ds/site-nav";
+import { AppBar } from "@/components/ds/app-bar";
 import { CheckoutDialog } from "@/components/modules/checkout-dialog";
 import { ModuleCover, priceLabel } from "@/components/modules/module-cover";
 import { ModuleDetail } from "@/components/modules/module-detail";
@@ -61,7 +61,7 @@ export function ModulesClient() {
 
   return (
     <>
-      <SiteNav />
+      <AppBar />
       <main className="mx-auto min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-1 px-4 pt-6 pb-16 md:px-6 md:pt-10">
         {failed ? (
           <p className="py-16 text-center text-[17px] text-ink-muted">Could not load modules. Please refresh the page.</p>

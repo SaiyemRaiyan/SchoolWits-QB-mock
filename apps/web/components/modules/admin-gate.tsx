@@ -9,7 +9,7 @@ export function AdminGate() {
   return (
     <Card className="mx-auto mt-16 max-w-md">
       <CardContent className="grid gap-3 p-6 text-center">
-        <h2 className="font-serif text-xl font-semibold">Admin sign-in required</h2>
+        <h2 className="text-xl font-bold text-ink">Admin sign-in required</h2>
         <p className="text-sm text-muted-foreground">
           Building modules is an admin action, so sign in to continue. The modules page stays open to
           everyone.

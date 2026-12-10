@@ -5,16 +5,9 @@ import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** Each kind of file has its own colour, so four near-identical boxes stay
-    distinguishable at a glance and the filled ones read as done. */
+/** Kept for callers; every zone now looks the same (DESIGN.md: colour is
+    for meaning only). A filled zone turns the "done" green. */
 export type DropTone = "q" | "ms" | "pdf" | "fig";
-
-const TONES: Record<DropTone, { ring: string; soft: string; solid: string }> = {
-  q: { ring: "var(--sw-q)", soft: "var(--sw-q-tint)", solid: "var(--sw-q)" },
-  ms: { ring: "var(--sw-ms)", soft: "var(--sw-ms-tint)", solid: "var(--sw-ms)" },
-  pdf: { ring: "var(--sw-marker)", soft: "#FBEBE8", solid: "var(--sw-marker)" },
-  fig: { ring: "var(--sw-brass)", soft: "var(--sw-sol-tint)", solid: "var(--sw-brass)" },
-};
 
 type DropzoneProps = {
   id: string;
@@ -38,14 +31,12 @@ export function Dropzone({
   accept,
   multiple,
   icon,
-  tone = "q",
   filled,
   disabled,
   onFiles,
 }: DropzoneProps) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const t = TONES[tone];
 
   return (
     <div
@@ -66,26 +57,23 @@ export function Dropzone({
         setOver(false);
         if (!disabled) onFiles(e.dataTransfer.files);
       }}
-      style={{
-        borderColor: over || filled ? t.ring : undefined,
-        background: over || filled ? t.soft : undefined,
-      }}
       className={cn(
-        "group relative flex cursor-pointer flex-col items-center gap-1.5 overflow-hidden rounded-2xl border-2 border-dashed p-5 text-center transition-all duration-300 ease-[var(--sw-ease)]",
-        "[transform-style:preserve-3d] hover:[transform:perspective(800px)_rotateX(5deg)_translateY(-4px)] hover:shadow-[var(--sw-shadow-3)]",
-        over && "[transform:perspective(800px)_rotateX(8deg)_scale(1.03)] border-solid shadow-[var(--sw-shadow-3)]",
-        filled && "border-solid",
+        "flex cursor-pointer flex-col items-center gap-1.5 rounded-[12px] border-2 border-dashed p-5 text-center text-ink transition-colors",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        over ? "border-solid border-brand bg-brand-tint" : filled ? "border-solid border-ok bg-ok/5" : "border-edge hover:bg-chip",
         disabled && "pointer-events-none opacity-50",
       )}
     >
       <span
-        className="flex size-11 items-center justify-center rounded-xl text-white shadow-[var(--sw-shadow-1)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
-        style={{ background: t.solid }}
+        className={cn(
+          "flex size-11 items-center justify-center rounded-full",
+          filled ? "bg-ok text-page" : "bg-brand-tint text-brand",
+        )}
       >
-        {filled ? <Check className="sw-rise size-5" /> : icon}
+        {filled ? <Check className="size-5" /> : icon}
       </span>
-      <p className="text-sm font-semibold">{filled ? "Replace file" : title}</p>
-      <p className="max-w-full truncate font-mono text-[11px] text-muted-foreground">
+      <p className="text-[15px] font-semibold">{filled ? "Replace file" : title}</p>
+      <p className="max-w-full truncate font-code text-[13px] text-ink-muted">
         {filled || hint}
       </p>
       <input

@@ -25,10 +25,10 @@ export function docsFor(q: Question | undefined): Doc[] {
   return docs;
 }
 
-/** One of a question's documents, in the reading styles (.ds-reading). */
+/** One of a question's documents (styles/question-content.css). */
 export function QuestionDocument({ question, doc }: { question: Question; doc: Doc }) {
   return (
-    <div className="ds-reading">
+    <div>
       {doc === "question" && <QuestionText question={question} />}
       {doc === "markscheme" && <MarkScheme question={question} />}
       {doc === "solution" && <Solution question={question} />}

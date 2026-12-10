@@ -76,7 +76,7 @@ export function ExistingPapers({ papers, onDelete }: ExistingPapersProps) {
   return (
     <div className="overflow-hidden rounded-[16px] border border-line bg-page text-ink">
       <header className="px-5 py-4 sm:px-6">
-        <h2 className="text-xl font-bold">Papers already in the bank</h2>
+        <h2 className="text-xl font-semibold">Papers already in the bank</h2>
         <p className="text-[15px] text-ink-muted">
           Find a paper with the filters, then delete it. Deleting removes every question it
           contributed.

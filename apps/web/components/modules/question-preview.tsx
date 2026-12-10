@@ -21,7 +21,7 @@ export function QuestionPreview({ question }: { question: PreviewQuestion }) {
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="text-lg font-bold text-ink">Q{question.id}</h4>
+        <h4 className="text-lg font-semibold text-ink">Q{question.id}</h4>
         {question.topic && <Badge variant="outline">{question.topic}</Badge>}
         <Badge variant="outline">{question.marks ?? "?"} marks</Badge>
         {question.hasOverride && <Badge variant="secondary">Edited for this module</Badge>}

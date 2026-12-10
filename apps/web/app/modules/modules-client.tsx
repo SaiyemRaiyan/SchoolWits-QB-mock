@@ -86,10 +86,10 @@ export function ModulesClient() {
           <>
             <div className="flex flex-wrap items-end gap-4">
               <div className="min-w-0 flex-1">
-                <h1 className="text-[32px] leading-tight font-bold text-ink">Modules</h1>
+                <h1 className="text-[32px] leading-tight font-semibold text-ink">Modules</h1>
                 <p className="mt-1 max-w-2xl text-[17px] text-ink-muted">
-                  Questions on one topic, gathered from many papers into a single set to practise, with mark schemes and
-                  worked solutions.
+                  Questions on one topic, gathered from many papers into a single set to practise, with mark schemes.
+                  Worked solutions are coming soon.
                 </p>
               </div>
               {admin && (
@@ -180,7 +180,7 @@ function ModuleTile({ module: m, owned }: { module: Module; owned: boolean }) {
       <ModuleCover module={m} size="thumb" className="sm:hidden" />
       <ModuleCover module={m} className="hidden sm:flex" />
       <span className="block min-w-0 flex-1 sm:mt-3">
-        <span className="block text-[17px] leading-snug font-bold text-ink group-hover:text-brand">{m.title}</span>
+        <span className="block text-[17px] leading-snug font-semibold text-ink group-hover:text-brand">{m.title}</span>
         <span className="mt-0.5 block text-[15px] text-ink-muted">
           {m.subject || "All subjects"} · {count} question{count === 1 ? "" : "s"}
         </span>

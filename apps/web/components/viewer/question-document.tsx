@@ -100,7 +100,7 @@ function QuestionText({ question }: { question: Question }) {
 
 const OPTION_ROW =
   "flex min-h-14 w-full items-center gap-3 rounded-[12px] border-2 px-3 py-2 text-left text-[17px] text-ink";
-const OPTION_KEY = "flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-bold";
+const OPTION_KEY = "flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold";
 
 /**
  * Multiple choice as the boards draw it: one full-width row per option,

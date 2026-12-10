@@ -20,7 +20,7 @@ export function Step({ number, title, hint, done, children }: StepProps) {
         {number && (
           <span
             className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors",
+              "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors",
               done ? "bg-ok text-page" : "bg-brand-tint text-brand",
             )}
           >
@@ -28,7 +28,7 @@ export function Step({ number, title, hint, done, children }: StepProps) {
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-lg leading-8 font-bold">{title}</h2>
+          <h2 className="text-lg leading-8 font-semibold">{title}</h2>
           {hint && <p className="text-[15px] text-ink-muted">{hint}</p>}
         </div>
       </div>

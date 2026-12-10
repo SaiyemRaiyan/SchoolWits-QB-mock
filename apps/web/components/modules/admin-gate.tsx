@@ -9,7 +9,7 @@ export function AdminGate() {
   return (
     <Card className="mx-auto mt-16 max-w-md">
       <CardContent className="grid gap-3 p-6 text-center">
-        <h2 className="text-xl font-bold text-ink">Admin sign-in required</h2>
+        <h2 className="text-xl font-semibold text-ink">Admin sign-in required</h2>
         <p className="text-sm text-muted-foreground">
           This part of the site is for admins. Sign in with an admin account to continue; papers and
           modules stay open to everyone.

@@ -35,7 +35,7 @@ export function BottomSheet({
         )}
       >
         <SheetHeader className="border-b border-line px-5 py-4">
-          <SheetTitle className="font-ui text-lg font-bold text-ink">{title}</SheetTitle>
+          <SheetTitle className="font-ui text-lg font-semibold text-ink">{title}</SheetTitle>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && <SheetFooter className="border-t border-line px-5 pt-3 pb-4">{footer}</SheetFooter>}

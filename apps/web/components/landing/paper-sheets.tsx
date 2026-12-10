@@ -30,7 +30,7 @@ export function QuestionSheet({ className }: { className?: string }) {
     <div className={cn("rounded-2xl border border-line bg-page p-5 text-ink", className)}>
       <SheetHead label="Physics · Question" />
       <div className="mt-4 grid grid-cols-[28px_1fr] gap-x-2">
-        <span className="text-xl font-bold leading-7 text-brand">3</span>
+        <span className="text-xl font-semibold leading-7 text-brand">3</span>
         <div className="text-[16px] leading-[1.55]">
           <p>
             A car starts from rest and accelerates uniformly to 24{NNBSP}m/s in 8.0{NNBSP}s.

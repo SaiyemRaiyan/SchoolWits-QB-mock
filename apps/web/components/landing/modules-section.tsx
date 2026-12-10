@@ -27,8 +27,8 @@ export function ModulesSection() {
     <section ref={ref} className="overflow-hidden bg-ink py-24 text-white md:py-32">
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <KineticText
-          text="Topic packs, built from the bank."
-          className="max-w-3xl text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] md:text-6xl"
+          text="Topic packs, built from the bank"
+          className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-[-0.03em] md:text-6xl"
         />
         <Reveal>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">

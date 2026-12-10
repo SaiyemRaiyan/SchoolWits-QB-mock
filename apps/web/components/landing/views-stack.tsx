@@ -23,7 +23,7 @@ const VIEWS: View[] = [
   {
     n: "01",
     label: "Question",
-    title: "Read the question, not a scan.",
+    title: "Read the question, not a scan",
     body: "Clean text with the figures where the paper puts them. Every part shows its marks, so you know how much to write.",
     cta: { href: "/browse", label: "Open a paper" },
     sheet: <QuestionSheet />,
@@ -32,7 +32,7 @@ const VIEWS: View[] = [
   {
     n: "02",
     label: "Mark scheme",
-    title: "Check every mark point.",
+    title: "Check every mark point",
     body: "The examiner's mark points, under the question they belong to. See exactly where the marks come from.",
     cta: { href: "/browse", label: "See a mark scheme" },
     sheet: <MarkSchemeSheet />,
@@ -41,7 +41,7 @@ const VIEWS: View[] = [
   {
     n: "03",
     label: "Worked solution · Coming soon",
-    title: "Then see how it is done.",
+    title: "Then see how it is done",
     body: "Step by step, from the data to the answer, and a video on the questions that need one. Coming soon, with paid modules.",
     cta: { href: "/modules", label: "See modules" },
     sheet: <SolutionSheet />,
@@ -63,8 +63,8 @@ export function ViewsStack() {
     <section className="bg-page py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <KineticText
-          text="Question, mark scheme, worked solution. One tap apart."
-          className="max-w-3xl text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-ink md:text-6xl"
+          text="Question, mark scheme, worked solution, one tap apart"
+          className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-ink md:text-6xl"
         />
 
         <div ref={ref} className="mt-14 space-y-6 pb-[8vh]">
@@ -105,7 +105,7 @@ function Card({
         )}
       >
         <div>
-          <h3 className={cn("text-3xl leading-tight font-extrabold tracking-[-0.025em] md:text-[44px]", dark ? "text-white" : "text-ink")}>
+          <h3 className={cn("text-3xl leading-tight font-semibold tracking-[-0.025em] md:text-[44px]", dark ? "text-white" : "text-ink")}>
             {view.title}
           </h3>
           <p className={cn("mt-4 max-w-md text-lg leading-relaxed", dark ? "text-white/80" : "text-ink-muted")}>{view.body}</p>

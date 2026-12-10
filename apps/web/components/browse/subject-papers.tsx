@@ -105,7 +105,7 @@ export function PaperGroups({ papers }: { papers: Paper[] }) {
     <div className="grid gap-8">
       {sittings.map((s) => (
         <section key={s.label} aria-label={s.label}>
-          <h3 className="text-[17px] font-bold text-ink">{s.label}</h3>
+          <h3 className="text-[17px] font-semibold text-ink">{s.label}</h3>
           <ul className="mt-2 divide-y divide-line border-t border-line">
             {s.rows.map((r) => (
               <li key={r.paper} className="flex items-center gap-4 py-2.5">

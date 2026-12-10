@@ -22,7 +22,7 @@ export function WarningsList({ warnings }: { warnings: ParseWarning[] }) {
         serious ? "bg-bad/10" : "bg-marker/15",
       )}
     >
-      <h2 className="flex items-center gap-2 text-lg font-bold">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
         <Icon className={cn("size-5", serious ? "text-bad" : "text-ink")} />
         {serious
           ? "Check before saving: some of this will be wrong"

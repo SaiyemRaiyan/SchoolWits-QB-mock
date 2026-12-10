@@ -16,7 +16,7 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 md:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pt-20 lg:pb-24">
         <div>
-          <h1 className="text-[44px] leading-[1.02] font-extrabold tracking-[-0.035em] text-ink sm:text-6xl lg:text-[72px]">
+          <h1 className="text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] text-ink sm:text-6xl lg:text-[72px]">
             <KineticText as="span" inView={false} delay={0.1} text="Every past paper." className="block" />
             <KineticText as="span" inView={false} delay={0.3} text="Every mark scheme." className="block" />
             <span className="relative inline-block">
@@ -95,7 +95,7 @@ function SubjectPicker() {
 
   return (
     <div className="mt-8 rounded-2xl border border-line bg-page p-4 sm:p-5">
-      <p className="text-[13px] font-semibold tracking-wide text-ink-muted uppercase">Start with your subject</p>
+      <p className="text-[15px] font-semibold text-ink-muted">Start with your subject</p>
 
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Qualification">
         {ready
@@ -143,7 +143,7 @@ function Stats() {
       {items.map((s) => (
         <div key={s.label}>
           <dt className="sr-only">{s.label}</dt>
-          <dd className="text-3xl font-extrabold tracking-tight text-ink tabular-nums">
+          <dd className="text-3xl font-semibold tracking-tight text-ink tabular-nums">
             {ready ? <CountUp to={s.n} /> : "—"}
           </dd>
           <dd className="text-sm text-ink-muted">{s.label}</dd>

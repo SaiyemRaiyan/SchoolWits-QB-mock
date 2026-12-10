@@ -118,7 +118,7 @@ export function SubjectPicker({ groups }: { groups: QualificationGroup[] }) {
 
   return (
     <section aria-labelledby="all-subjects-h">
-      <h2 id="all-subjects-h" className="text-lg font-bold text-ink">
+      <h2 id="all-subjects-h" className="text-lg font-semibold text-ink">
         All subjects
       </h2>
       {list.length > 1 && (

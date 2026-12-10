@@ -19,14 +19,14 @@ export function CheckoutDialog({ module, onClose, onConfirm }: CheckoutDialogPro
     <Dialog open={Boolean(module)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="rounded-[20px] border-line bg-page font-ui text-ink shadow-none sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-ui text-xl font-bold text-ink">Unlock “{module?.title}”</DialogTitle>
+          <DialogTitle className="font-ui text-xl font-semibold text-ink">Unlock “{module?.title}”</DialogTitle>
           <DialogDescription className="text-[15px] text-ink-muted">
             One-time purchase. Unlocks all {module?.questionUids.length} questions with mark schemes and worked
             solutions, on this device.
           </DialogDescription>
         </DialogHeader>
 
-        <p className="text-[32px] font-bold text-ink">{module && priceLabel(module)}</p>
+        <p className="text-[32px] font-semibold text-ink">{module && priceLabel(module)}</p>
         <p className="rounded-[12px] bg-brand-tint p-3 text-sm text-ink-muted">
           Demo checkout: no real payment is taken. Connect a payment provider before selling.
         </p>

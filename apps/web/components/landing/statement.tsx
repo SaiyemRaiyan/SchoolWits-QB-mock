@@ -21,10 +21,10 @@ export function Statement() {
   const ctaY = useTransform(scrollYProgress, [0.82, 0.95], [16, 0]);
 
   return (
-    <section ref={ref} className="relative h-[260vh] bg-brand-tint" aria-label="Why School Wits">
+    <section ref={ref} className="relative h-[180vh] bg-brand-tint" aria-label="Why School Wits">
       <div className="sticky top-0 flex h-svh items-center">
         <div className="mx-auto max-w-5xl px-4 md:px-6">
-          <p className="text-[30px] leading-[1.18] font-bold tracking-[-0.02em] text-ink sm:text-5xl lg:text-[56px]">
+          <p className="text-[30px] leading-[1.18] font-semibold tracking-[-0.02em] text-ink sm:text-5xl lg:text-[56px]">
             <span className="sr-only">{TEXT}</span>
             <span aria-hidden="true">
               {words.map((w, i) => (

@@ -150,7 +150,7 @@ export function BrowseClient() {
               <div>
                 {text ? (
                   <section aria-labelledby="results-h">
-                    <h2 id="results-h" className="text-2xl font-bold text-ink">
+                    <h2 id="results-h" className="text-2xl font-semibold text-ink">
                       “{text}”
                     </h2>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -181,7 +181,7 @@ export function BrowseClient() {
                     </div>
                     <div className="flex items-start gap-4">
                       <div className="min-w-0 flex-1">
-                        <h2 id="subject-h" className="text-[28px] leading-tight font-bold text-ink md:text-[32px]">
+                        <h2 id="subject-h" className="text-[28px] leading-tight font-semibold text-ink md:text-[32px]">
                           {subject.title} {subject.code}
                         </h2>
                         <p className="mt-1 text-[15px] text-ink-muted">

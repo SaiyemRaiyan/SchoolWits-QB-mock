@@ -97,7 +97,7 @@
 }
 
 .question-body .pmark {
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -282,7 +282,7 @@
 }
 
 .ms-ref {
-  font-weight: 700;
+  font-weight: 600;
   word-break: break-word;
 }
 
@@ -325,7 +325,7 @@
   margin: 10px 0;
   padding: 8px 12px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--marker);
   border-radius: 10px;
 }
@@ -429,7 +429,7 @@
 
 .worked-solution .ws-ref {
   grid-area: ref;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 

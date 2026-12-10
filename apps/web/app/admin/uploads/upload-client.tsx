@@ -199,7 +199,7 @@ export function UploadClient() {
 
       <Card className="mt-8 ring-line">
         <CardHeader>
-          <CardTitle className="text-lg font-bold text-ink">Upload queue</CardTitle>
+          <CardTitle className="text-lg font-semibold text-ink">Upload queue</CardTitle>
           <CardDescription className="text-ink-muted">
             Read one at a time on the server. Bulk folders save on their own; a paper already in the bank is skipped unless you
             chose to replace it, and one with a serious warning waits for review.
@@ -283,7 +283,7 @@ function SingleUpload({ busy, onSend }: { busy: boolean; onSend: (folder: PaperF
   return (
     <Card className="ring-line">
       <CardHeader>
-        <CardTitle className="text-lg font-bold text-ink">One paper</CardTitle>
+        <CardTitle className="text-lg font-semibold text-ink">One paper</CardTitle>
         <CardDescription className="text-ink-muted">
           It is read on the server and opens below for review. Nothing is saved until you press Save.
         </CardDescription>
@@ -353,7 +353,7 @@ function BulkUpload({
   return (
     <Card className="ring-line">
       <CardHeader>
-        <CardTitle className="text-lg font-bold text-ink">Many papers</CardTitle>
+        <CardTitle className="text-lg font-semibold text-ink">Many papers</CardTitle>
         <CardDescription className="text-ink-muted">
           Choose a folder of paper folders, or drop several. Each folder holds one paper: the questions .tex, the answers .tex
           and the question paper PDF.
@@ -492,7 +492,7 @@ function ReviewPanel({
     <Card className="ring-2 ring-brand">
       <CardHeader className="grid gap-3">
         <div>
-          <CardTitle className="text-lg font-bold text-ink">Review {job?.label || job?.folder || "upload"}</CardTitle>
+          <CardTitle className="text-lg font-semibold text-ink">Review {job?.label || job?.folder || "upload"}</CardTitle>
           <CardDescription className="text-ink-muted">
             {job?.paperKey && !saved ? "This paper is already in the bank: saving replaces its questions." : "Check it against the paper, then save or discard."}
           </CardDescription>

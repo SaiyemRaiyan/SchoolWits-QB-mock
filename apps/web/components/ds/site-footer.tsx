@@ -34,7 +34,7 @@ export function SiteFooter() {
           <div>
             <Link href="/" className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-marker">
               <Image src="/img/logo.jpg" alt="" width={40} height={40} className="size-10 rounded-xl object-cover" />
-              <span className="text-xl font-display font-bold tracking-tight">School Wits</span>
+              <span className="text-xl font-display font-semibold tracking-tight">School Wits</span>
             </Link>
             <p className="mt-4 max-w-xs leading-relaxed text-white/65">
               Cambridge past papers and mark schemes, as text you can search and read on any screen. Worked
@@ -64,7 +64,7 @@ export function SiteFooter() {
         {/* The wordmark, set large and cut by the bottom edge. */}
         <p
           aria-hidden="true"
-          className="mt-16 -mb-[0.22em] text-[19vw] leading-[0.85] font-extrabold tracking-[-0.06em] whitespace-nowrap text-white/[0.07] select-none md:text-[180px]"
+          className="mt-16 -mb-[0.22em] text-[19vw] leading-[0.85] font-semibold tracking-[-0.06em] whitespace-nowrap text-white/[0.07] select-none md:text-[180px]"
         >
           School Wits
         </p>

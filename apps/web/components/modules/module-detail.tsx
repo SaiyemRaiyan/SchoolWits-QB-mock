@@ -50,7 +50,7 @@ export function ModuleDetail({ module: m, owned, onUnlock }: ModuleDetailProps) 
       <header className="mt-2 grid gap-6 md:grid-cols-[320px_minmax(0,1fr)] md:items-center">
         <ModuleCover module={m} />
         <div>
-          <h1 className="text-[28px] leading-tight font-bold text-ink md:text-[32px]">{m.title}</h1>
+          <h1 className="text-[28px] leading-tight font-semibold text-ink md:text-[32px]">{m.title}</h1>
           <p className="mt-1 text-[17px] text-ink-muted">
             {m.subject || "All subjects"} · {count} question{count === 1 ? "" : "s"}
           </p>
@@ -80,13 +80,13 @@ export function ModuleDetail({ module: m, owned, onUnlock }: ModuleDetailProps) 
             )}
             {!owned && fresh.list.length > 1 && (
               <section aria-labelledby="locked-h" className="rounded-[16px] bg-brand-tint p-5 md:p-6">
-                <h2 id="locked-h" className="text-xl font-bold text-ink">
+                <h2 id="locked-h" className="text-xl font-semibold text-ink">
                   {fresh.list.length - 1} more question{fresh.list.length === 2 ? "" : "s"} in this module
                 </h2>
                 <ul className="mt-3 divide-y divide-line border-y border-line">
                   {fresh.list.slice(1).map((q, i) => (
                     <li key={q.uid} className="flex items-center gap-3 px-1 py-3 text-[15px]">
-                      <span className="w-8 font-bold text-ink">{i + 2}</span>
+                      <span className="w-8 font-semibold text-ink">{i + 2}</span>
                       <span className="min-w-0 flex-1 truncate text-ink-muted">{q.topic || paperName(q)}</span>
                       {q.marks != null && <Code className="text-ink-muted">[{q.marks}]</Code>}
                     </li>
@@ -112,7 +112,7 @@ function ModuleQuestionView({ question: q, number, preview }: { question: Module
     <section aria-label={`Question ${number}`}>
       {preview && <p className="mb-2 text-[15px] font-semibold text-ok">Free preview</p>}
       <div className="flex items-center gap-3">
-        <h2 className="text-[26px] leading-tight font-bold text-ink">Question {number}</h2>
+        <h2 className="text-[26px] leading-tight font-semibold text-ink">Question {number}</h2>
         <MarksPill marks={q.marks} />
       </div>
       <p className="mt-1 text-[15px] text-ink-muted">

@@ -6,38 +6,52 @@ export function priceLabel(m: Pick<Module, "premium" | "price">): string {
   return m.premium && m.price > 0 ? `৳${m.price.toLocaleString()}` : "Free";
 }
 
+/** Ruled answer-booklet lines: neutral hairlines every 24px, never a colour. */
+const RULED = {
+  backgroundImage: "repeating-linear-gradient(to bottom, transparent 0 23px, var(--line) 23px 24px)",
+  backgroundPosition: "0 12px",
+};
+
 /**
- * A module's cover, generated from its own data (title, subject, a tint
- * from its id), never an image (DESIGN.md). The tint is data, not a brand
- * colour, so it is computed here rather than taken from a token.
+ * A module's cover, drawn as an answer booklet from its own data: subject,
+ * price, and the title with a marker stroke under it, never an image
+ * (DESIGN.md). Every cover is the same paper, so the title is what tells
+ * them apart.
  */
 export function ModuleCover({ module: m, size = "card", className }: { module: Module; size?: "card" | "thumb"; className?: string }) {
-  const hue = (m.id * 47) % 360;
   const thumb = size === "thumb";
+  if (thumb) {
+    return (
+      <div
+        aria-hidden="true"
+        className={cn("relative flex size-20 shrink-0 items-end overflow-hidden rounded-[12px] border border-line bg-page p-2", className)}
+        style={RULED}
+      >
+        <span className="absolute inset-y-0 left-4 w-px bg-marker" />
+        <span className="relative font-code text-[13px] font-semibold text-brand">{m.subject.slice(0, 4) || "Mix"}</span>
+      </div>
+    );
+  }
   return (
     <div
       className={cn(
-        "relative flex flex-col justify-between overflow-hidden",
-        thumb ? "size-20 shrink-0 rounded-[12px] p-2" : "aspect-[16/10] rounded-2xl p-5 transition-transform duration-300 group-hover:-translate-y-1",
+        "relative flex aspect-[16/10] flex-col justify-between overflow-hidden rounded-2xl border border-line bg-page p-5 pl-10",
+        "shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--ink)_35%,transparent)] transition-transform duration-200 ease-out group-hover:-translate-y-1",
         className,
       )}
-      style={{ background: `linear-gradient(140deg, hsl(${hue} 70% 62%), hsl(${(hue + 40) % 360} 75% 45%))` }}
+      style={RULED}
     >
-      {!thumb && (
-        <>
-          <span className="self-start rounded-full bg-white/90 px-3 py-1 text-[13px] font-bold text-ink">{priceLabel(m)}</span>
-          <p className="line-clamp-3 text-2xl leading-tight font-extrabold tracking-tight text-white">{m.title}</p>
-        </>
-      )}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute font-code leading-none font-semibold text-white/25",
-          thumb ? "right-1 bottom-0 text-[40px]" : "-right-4 -bottom-8 text-[120px] text-white/15",
-        )}
-      >
-        {m.subject.slice(0, 2)}
-      </span>
+      {/* The booklet's margin rule, in marker yellow. */}
+      <span aria-hidden="true" className="absolute inset-y-0 left-6 w-px bg-marker" />
+      <div className="relative flex items-center justify-between gap-3 text-[13px]">
+        <span className="truncate font-semibold text-ink-muted">{m.subject || "Mixed subjects"}</span>
+        <span className="shrink-0 font-code font-semibold text-ink">{priceLabel(m)}</span>
+      </div>
+      <p className="relative line-clamp-3 font-display text-2xl leading-snug font-semibold text-ink">
+        <span className="box-decoration-clone bg-[linear-gradient(transparent_62%,color-mix(in_srgb,var(--marker)_70%,transparent)_62%)] px-0.5">
+          {m.title}
+        </span>
+      </p>
     </div>
   );
 }

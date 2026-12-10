@@ -77,7 +77,7 @@ export function OverviewClient() {
       <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card className="ring-line">
           <CardHeader>
-            <CardTitle className="text-lg font-bold text-ink">By subject</CardTitle>
+            <CardTitle className="text-lg font-semibold text-ink">By subject</CardTitle>
             <CardDescription className="text-ink-muted">Papers and questions per subject, and their worked solutions.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -115,7 +115,7 @@ export function OverviewClient() {
 
         <Card className="ring-line">
           <CardHeader>
-            <CardTitle className="text-lg font-bold text-ink">Modules</CardTitle>
+            <CardTitle className="text-lg font-semibold text-ink">Modules</CardTitle>
             <CardDescription className="text-ink-muted">
               {modules === null ? "…" : `${modules.length} module${modules.length === 1 ? "" : "s"}`}
             </CardDescription>
@@ -154,7 +154,7 @@ function Stat({
     <Card className="ring-line">
       <CardContent className="grid gap-2">
         <p className="text-[15px] font-semibold text-ink-muted">{label}</p>
-        <p className="text-[36px] leading-none font-bold text-ink">{value}</p>
+        <p className="text-[36px] leading-none font-semibold text-ink">{value}</p>
         <div className="min-h-7">{status}</div>
         <Link href={href} className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand">
           {action} <ArrowRight className="size-4" />

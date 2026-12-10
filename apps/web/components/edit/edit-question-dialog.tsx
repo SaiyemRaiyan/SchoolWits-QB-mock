@@ -149,7 +149,7 @@ function EditForm({
   return (
     <>
       <DialogHeader className="gap-1 border-b border-line px-6 py-5">
-        <DialogTitle className="text-2xl font-bold text-ink">
+        <DialogTitle className="text-2xl font-semibold text-ink">
           Edit question {question.id}
           {moduleId != null && <span className="ml-2 text-base font-semibold text-ink-muted">module copy</span>}
         </DialogTitle>
@@ -187,7 +187,7 @@ function EditForm({
             key={group.name}
             className="grid min-w-0 gap-4 rounded-[16px] border border-line p-4"
           >
-            <h3 className="text-[15px] font-bold text-ink">
+            <h3 className="text-[15px] font-semibold text-ink">
               {group.name}
             </h3>
             {group.items.map((leaf) => (

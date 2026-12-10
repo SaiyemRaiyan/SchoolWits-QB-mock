@@ -31,7 +31,7 @@ export function PreviewPanel({ questions, label }: PreviewPanelProps) {
   return (
     <section aria-label="Preview" className="rounded-[16px] border border-line bg-page text-ink">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-5 py-4">
-        <h2 className="text-lg font-bold">Preview</h2>
+        <h2 className="text-lg font-semibold">Preview</h2>
         {label && <span className="font-code text-sm text-ink-muted">{label}</span>}
         {questions.length > 0 && (
           <span className="ml-auto text-[15px] text-ink-muted">
@@ -57,7 +57,7 @@ export function PreviewPanel({ questions, label }: PreviewPanelProps) {
           {questions.map((q) => (
             <article key={q.number} className="mx-auto w-full max-w-[720px]">
               <div className="flex items-center gap-3">
-                <h3 className="text-[22px] leading-tight font-bold">Question {q.number}</h3>
+                <h3 className="text-[22px] leading-tight font-semibold">Question {q.number}</h3>
                 <MarksPill marks={q.marks ?? null} />
               </div>
               {q.topics.length > 0 && <p className="mt-1 text-[15px] text-ink-muted">{q.topics.join(" · ")}</p>}

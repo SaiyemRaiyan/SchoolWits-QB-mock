@@ -35,7 +35,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           aria-label="Admin"
           className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-4 py-2 lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:w-[240px] lg:flex-col lg:border-r lg:border-b-0 lg:px-3 lg:py-6"
         >
-          <p className="hidden px-3 pb-2 text-[13px] font-semibold tracking-wide text-ink-muted uppercase lg:block">Admin</p>
+          <p className="hidden px-3 pb-2 text-[13px] font-semibold text-ink-muted lg:block">Admin</p>
           {ADMIN_SECTIONS.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
@@ -70,7 +70,7 @@ export function AdminHeader({ title, description, action }: { title: string; des
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[32px] leading-tight font-bold text-ink">{title}</h1>
+        <h1 className="text-[32px] leading-tight font-semibold text-ink">{title}</h1>
         {description && <p className="mt-2 max-w-3xl text-[17px] text-ink-muted">{description}</p>}
       </div>
       {action}

@@ -136,7 +136,7 @@ export function PaperClient() {
             </svg>
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[16px] leading-tight font-bold text-ink md:text-[17px]">
+            <h1 className="truncate text-[16px] leading-tight font-semibold text-ink md:text-[17px]">
               {subjectTitle}
               {meta && ` · ${sessionLabel(meta)}`}
             </h1>
@@ -331,7 +331,7 @@ function QuestionHeading({ question, action }: { question: Question; action?: Re
   return (
     <div>
       <div className="flex items-center gap-3">
-        <h2 className="text-[26px] leading-tight font-bold text-ink">Question {question.id}</h2>
+        <h2 className="text-[26px] leading-tight font-semibold text-ink">Question {question.id}</h2>
         <MarksPill marks={question.marks} />
         {action}
       </div>
@@ -368,7 +368,7 @@ function QuestionRail({
                   on ? "bg-brand text-page" : "text-ink hover:bg-chip",
                 )}
               >
-                <span className="w-7 text-[17px] font-bold">{q.id}</span>
+                <span className="w-7 text-[17px] font-semibold">{q.id}</span>
                 <span className="min-w-0 flex-1">
                   <span className={cn("block truncate text-sm", on ? "text-page" : "text-ink-muted")}>{q.topic || (q.kind === "mcq" ? "Multiple choice" : "Structured")}</span>
                 </span>
@@ -424,7 +424,7 @@ function StepButton({ dir, ...rest }: { dir: "prev" | "next" } & React.Component
 function Message({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold text-ink">{title}</h1>
+      <h1 className="text-2xl font-semibold text-ink">{title}</h1>
       {children}
     </div>
   );

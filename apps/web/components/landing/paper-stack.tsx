@@ -38,7 +38,7 @@ export function PaperStack() {
     py.set(((e.clientY - r.top) / r.height) * 2 - 1);
   }
 
-  const sheet = "absolute inset-x-0 top-0 shadow-[0_40px_60px_-36px_rgba(27,21,48,0.45)]";
+  const sheet = "absolute inset-x-0 top-0 shadow-[0_40px_60px_-36px_color-mix(in_srgb,var(--ink)_45%,transparent)]";
 
   return (
     <motion.div
@@ -52,7 +52,7 @@ export function PaperStack() {
       initial={{ opacity: 0, y: 60, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.35 }}
-      className="relative mx-auto h-[380px] w-full max-w-[440px] [perspective:1400px] sm:h-[420px]"
+      className="relative mx-auto h-[400px] w-full max-w-[440px] [perspective:1400px] sm:h-[480px] lg:max-w-[540px]"
     >
       <motion.div
         className="absolute inset-x-4 top-16 [transform-style:preserve-3d]"

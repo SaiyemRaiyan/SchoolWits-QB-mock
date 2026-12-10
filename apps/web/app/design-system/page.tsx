@@ -35,14 +35,14 @@ export default function DesignSystemPage() {
       <SiteNav />
       <main className="mx-auto max-w-5xl space-y-16 px-4 py-12 md:px-6">
         <header>
-          <h1 className="text-4xl font-extrabold tracking-tight">Design system</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">Design system</h1>
           <p className="mt-2 text-ink-muted">
             Tokens: <Code>apps/web/styles/tokens.css</Code>. Rules: <Code>docs/design/DESIGN.md</Code>.
           </p>
         </header>
 
         <section>
-          <h2 className="text-xl font-bold">Colour</h2>
+          <h2 className="text-xl font-semibold">Colour</h2>
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
             {COLOURS.map(([name, use]) => (
               <div key={name}>
@@ -55,11 +55,11 @@ export default function DesignSystemPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold">Type</h2>
+          <h2 className="text-xl font-semibold">Type</h2>
           <div className="mt-4 space-y-4">
-            <p className="text-6xl font-extrabold tracking-[-0.035em]">Display 60 / 800</p>
-            <p className="text-4xl font-extrabold tracking-tight">Heading 36 / 800</p>
-            <p className="text-xl font-bold">Title 20 / 700</p>
+            <p className="text-6xl font-semibold tracking-[-0.035em]">Display 60 / 600</p>
+            <p className="text-4xl font-semibold tracking-tight">Heading 36 / 600</p>
+            <p className="text-xl font-semibold">Title 20 / 700</p>
             <p className="max-w-[720px] text-[17px] leading-[1.55]">
               Question text 17 / 1.55. A car accelerates to 24{" "}m/s in 8.0{" "}s; its acceleration is
               3.0{" "}m/s<sup>2</sup>. Variables in italic: <i>v</i> = <i>u</i> + <i>at</i>.
@@ -72,7 +72,7 @@ export default function DesignSystemPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold">Buttons</h2>
+          <h2 className="text-xl font-semibold">Buttons</h2>
           <p className="mt-1 text-ink-muted">Press them: the edge compresses.</p>
           <div className="mt-4 flex flex-wrap items-start gap-4">
             <PressButton>Primary</PressButton>
@@ -84,7 +84,7 @@ export default function DesignSystemPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold">Chips</h2>
+          <h2 className="text-xl font-semibold">Chips</h2>
           <div className="mt-4 flex flex-wrap gap-2">
             <Chip selected>2025</Chip>
             <Chip>2024</Chip>

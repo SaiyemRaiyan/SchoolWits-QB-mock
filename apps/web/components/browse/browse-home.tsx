@@ -46,7 +46,7 @@ export function ContinueCard({ papers, titleOf }: { papers: Paper[]; titleOf: Ti
         <h2 id="continue-h" className="text-sm font-semibold text-brand">
           Continue where you left off
         </h2>
-        <p className="mt-0.5 truncate text-[17px] font-bold text-ink">
+        <p className="mt-0.5 truncate text-[17px] font-semibold text-ink">
           {titleOf(last.paper.subjectCode)} {last.paper.subjectCode} · {sessionLabel(last.paper)} · {paperName(last.paper)}
         </p>
         <p className="text-sm text-ink-muted">Question {last.question}</p>
@@ -90,7 +90,7 @@ export function BrowseHome({ papers, groups, titleOf }: { papers: Paper[]; group
 
       {pinned.length > 0 && (
         <section aria-labelledby="pinned-h">
-          <h2 id="pinned-h" className="text-lg font-bold text-ink">
+          <h2 id="pinned-h" className="text-lg font-semibold text-ink">
             Your subjects
           </h2>
           <ul className="mt-3 flex flex-wrap gap-2">
@@ -121,7 +121,7 @@ export function BrowseHome({ papers, groups, titleOf }: { papers: Paper[]; group
       {earlier.length > 0 && (
         <section aria-labelledby="recent-h">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="recent-h" className="text-lg font-bold text-ink">
+            <h2 id="recent-h" className="text-lg font-semibold text-ink">
               Recent
             </h2>
             <button

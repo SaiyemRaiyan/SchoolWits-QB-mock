@@ -19,6 +19,16 @@ const Env = z.object({
   // Uploaded files live here on disk; nginx serves the folder at FILES_BASE_URL.
   FILES_DIR: z.string().default("/var/lib/schoolwits/files"),
   FILES_BASE_URL: z.url().default("https://backend.schoolwits.com/files"),
+  // Upload folders wait here until read and saved, then are deleted. Never
+  // inside FILES_DIR: nginx must not serve them.
+  INBOX_DIR: z.string().default("/var/lib/schoolwits/inbox"),
+  // Draws TikZ diagrams. Installed per user, so pm2's PATH may not have it.
+  TECTONIC_BIN: z.string().default(`${process.env.HOME ?? ""}/.local/bin/tectonic`),
+  // Read queued uploads in this process. Off in tests, which run jobs directly.
+  UPLOAD_WORKER: z
+    .enum(["on", "off"])
+    .default("on")
+    .transform((v) => v === "on"),
   // The API's own public address: sign-in redirects come back to it.
   PUBLIC_URL: z.url().default("https://backend.schoolwits.com"),
   // Where a sign-in returns to when the page did not say.

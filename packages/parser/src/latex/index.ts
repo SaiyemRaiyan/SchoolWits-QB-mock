@@ -69,9 +69,9 @@ function diagramWarning(body: string, file: 'questions' | 'answers'): Warning[] 
   return [
     {
       code: 'diagram-not-drawn',
-      message: `${n} TikZ diagram${n === 1 ? '' : 's'} in the ${file} file cannot be drawn yet. ${
+      message: `${n} TikZ diagram${n === 1 ? ' was' : 's were'} not drawn in the ${file} file. ${
         n === 1 ? 'It shows' : 'Each shows'
-      } as a red "not drawn yet" box where it belongs. Use a figure image or a PDF clip for anything that must appear.`,
+      } as a red "not drawn yet" box where it belongs; the upload's warnings say why the server could not draw it.`,
     },
   ];
 }

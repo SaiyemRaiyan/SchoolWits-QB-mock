@@ -30,7 +30,7 @@ describe.skipIf(!url)("database", () => {
     );
     expect(rows.map((r) => r.tablename)).toEqual([
       "admin_emails", "module_questions", "modules", "paper_images", "papers", "questions",
-      "schema_migrations", "sessions", "syllabuses", "user_identities", "user_roles", "users",
+      "schema_migrations", "sessions", "syllabuses", "upload_jobs", "user_identities", "user_roles", "users",
     ]);
   });
 

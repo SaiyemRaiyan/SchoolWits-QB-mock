@@ -8,6 +8,10 @@ some model) with no memory of the conversation that produced it.
 > `public/` are now under `apps/web/`, `lib/render/` is `packages/render/src/`,
 > and `backend/` is `packages/parser/`.
 
+> **Since 2026-12-10 the figures are cut on the server**, with poppler, by the
+> upload queue (`apps/api/src/modules/uploads/`). The browser code described
+> below (pdf.js, `lib/pdf/clip.ts`) is gone; the parser side is unchanged.
+
 ## Status
 
 §1–§4 are implemented. §5 (storing the source PDF) was skipped as optional.

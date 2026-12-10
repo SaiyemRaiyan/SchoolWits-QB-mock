@@ -41,6 +41,15 @@ only through it (`apps/web/lib/api/` in the site).
 | `PUT /api/admin/modules` | admin: save a module and its question order → `{ id }` |
 | `POST /api/admin/modules/:id/questions` | admin: link one question |
 | `DELETE /api/admin/modules/:id` | admin: a module and its links |
+| `GET /api/admin/locks/papers` | admin: per paper, how many worked solutions and videos it has and how many are shown |
+| `GET /api/admin/locks/questions?paperKey=` | admin: one paper's questions with their solution and video flags |
+| `PUT /api/admin/locks` | admin: `{ paperKey, numbers?, solution?, video? }`; show (true) or hide (false); no `numbers` is the whole paper |
+| `GET /api/admin/uploads` | admin: the upload queue, newest first |
+| `GET /api/admin/uploads/:id` | admin: one upload, with the read paper while it waits for review |
+| `POST /api/admin/uploads` | admin: `{ folder, files, mode: auto\|review, replace, subject }` → a job, status `uploading` |
+| `PUT /api/admin/uploads/:id/files/:n?offset=` | admin: a piece (under 1 MB) of file n, in order |
+| `POST /api/admin/uploads/:id/start` / `commit` / `retry` | admin: queue it / save it from review / queue a failed one again |
+| `DELETE /api/admin/uploads/:id` | admin: remove an upload and its files |
 
 The read and auth routes are public; `/api/admin/*` answers 401 without a
 session and 403 for anyone not an admin. The JSON shapes are built in `src/modules/mappers.ts`
@@ -69,6 +78,21 @@ The login cookie only reaches the API from a page on the same site, so to try
 sign-in or the admin pages on your PC, run the API locally too: give the API another port (`PORT=3001` in
 `apps/api/.env`, since the site uses 3000) and put `NEXT_PUBLIC_API_URL=http://localhost:3001`
 in the site's `.env.local`.
+
+## Uploads
+
+Papers are read on the server, one at a time, by a worker inside the API
+(`src/modules/uploads/`). For each folder it cuts the figures out of the
+question paper PDF (poppler: `pdftocairo`, `pdfinfo`) and draws each TikZ
+diagram to SVG (Tectonic, then `pdftocairo -svg`), into
+`FILES_DIR/question-images/<paper>/`, then parses with those files. A diagram
+that fails is a warning and shows as a red box, never a failed upload. The
+folder's files wait in `INBOX_DIR` and are deleted once the paper is saved,
+skipped or removed.
+
+The server needs `poppler-utils` (apt) and Tectonic in `~/.local/bin`
+(`TECTONIC_BIN`). Tectonic downloads its LaTeX packages on its first run, a
+couple of minutes; later diagrams take about 2 s each.
 
 ## Deploying
 

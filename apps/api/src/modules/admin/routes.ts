@@ -7,6 +7,7 @@
  *   /questions  edit a question, set its video       (questions.ts)
  *   /modules    save, link a question, delete        (modules.ts)
  *   /locks      show or hide solutions and videos    (locks.ts)
+ *   /uploads    the upload queue                     (../uploads/routes.ts)
  */
 import express, { Router } from "express";
 
@@ -15,11 +16,13 @@ import type { Db } from "../../db.js";
 import { requireAdmin } from "../../http/auth.js";
 import { figureRoutes } from "./figures.js";
 import { lockRoutes } from "./locks.js";
+import { type Worker } from "../uploads/jobs.js";
+import { uploadRoutes } from "../uploads/routes.js";
 import { moduleAdminRoutes } from "./modules.js";
 import { paperRoutes } from "./papers.js";
 import { questionAdminRoutes } from "./questions.js";
 
-export function adminRoutes(config: Config, db: Db | null): Router {
+export function adminRoutes(config: Config, db: Db | null, worker: Worker | null = null): Router {
   const router = Router();
   if (!db) {
     router.use((_req, res) => void res.status(503).json({ error: "Database not configured" }));
@@ -34,6 +37,7 @@ export function adminRoutes(config: Config, db: Db | null): Router {
   router.use("/questions", questionAdminRoutes(db));
   router.use("/modules", moduleAdminRoutes(db));
   router.use("/locks", lockRoutes(db));
+  router.use("/uploads", uploadRoutes(config, db, worker));
   router.use((_req, res) => void res.status(404).json({ error: "Not found" }));
   return router;
 }

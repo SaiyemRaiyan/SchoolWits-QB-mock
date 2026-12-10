@@ -15,10 +15,11 @@ import type { Fetch } from "./modules/auth/providers/provider.js";
 import { catalogueRoutes } from "./modules/catalogue/routes.js";
 import { moduleRoutes } from "./modules/modules/routes.js";
 import { questionRoutes } from "./modules/questions/routes.js";
+import type { Worker } from "./modules/uploads/jobs.js";
 import { healthRoutes } from "./routes/health.js";
 
-/** `fetch` is what sign-in providers call; tests pass a stand-in. */
-export function createApp(config: Config, db: Db | null, deps: { fetch?: Fetch } = {}) {
+/** `fetch` is what sign-in providers call; tests pass a stand-in. `worker` reads queued uploads. */
+export function createApp(config: Config, db: Db | null, deps: { fetch?: Fetch; worker?: Worker | null } = {}) {
   const app = express();
 
   // nginx is the one proxy in front: trust it for the client's IP and https.
@@ -30,7 +31,7 @@ export function createApp(config: Config, db: Db | null, deps: { fetch?: Fetch }
 
   app.use("/api/health", healthRoutes(db));
   app.use("/api/auth", authRoutes(config, db, configuredProviders(config, deps.fetch)));
-  app.use("/api/admin", adminRoutes(config, db));
+  app.use("/api/admin", adminRoutes(config, db, deps.worker ?? null));
   app.use("/api/questions", questionRoutes(db));
   app.use("/api/modules", moduleRoutes(db));
   app.use("/api", catalogueRoutes(db));

@@ -8,5 +8,7 @@
 export { extractPaper } from './extract/index.js';
 export type { ExtractedPaper, PaperSource } from './extract/types.js';
 export { flattenQuestion } from './latex/flatten.js';
+export { diagramFile, findDiagrams } from './latex/diagrams.js';
+export { isSerious } from './latex/guard.js';
 export { addFigure, applyEdits, collectLeaves, EditError, listFigureContainers } from './edit/index.js';
 export type { Edit, FigureContainer, Leaf, PathSegment } from './edit/index.js';

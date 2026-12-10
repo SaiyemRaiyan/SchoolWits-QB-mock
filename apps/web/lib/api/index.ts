@@ -54,11 +54,8 @@ export { AUTH_CHANGED, getMe, signInWithGoogle, signOut, type Me } from "./auth"
 export { assertUploadableFigure, FIGURE_ACCEPT, FIGURE_TYPES, MAX_FIGURE_BYTES } from "./figures";
 export {
   deletePaper,
-  parsePaper,
-  uploadFigures,
   type ParsedPaper,
   type ParsedQuestion,
-  type ParseRequest,
   type ParseResult,
   type ParseWarning,
 } from "./parse-paper";
@@ -75,6 +72,16 @@ export {
   type Leaf,
   type LeafKind,
 } from "./edit";
+export {
+  commitUpload,
+  deleteUpload,
+  getUpload,
+  getUploads,
+  retryUpload,
+  uploadFolder,
+  type UploadJob,
+  type UploadStatus,
+} from "./uploads";
 export { getLockPapers, getLockQuestions, setLocks, type LockPaper, type LockQuestion } from "./locks";
 export {
   getSyllabuses,

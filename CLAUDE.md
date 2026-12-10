@@ -47,10 +47,11 @@ The site never imports the parser, and the API never imports the site.
 - **`packages/render/` has no imports outside itself.** That is what lets the
   parser's test suite pull it in without dragging the site along. Keep it
   that way.
-- **The parser never runs in the browser.** Upload POSTs the `.tex` to
-  `POST /api/admin/papers/parse`, and committing re-parses server-side rather
-  than posting back the preview JSON, so the database can only ever hold
-  parser output.
+- **The parser never runs in the browser.** Uploads go to a queue on the
+  server (`apps/api/src/modules/uploads/`): it cuts figures from the PDF,
+  draws TikZ diagrams to SVG, parses, and saves or waits for review. Saving
+  from review re-parses the files rather than taking the preview JSON, so the
+  database can only ever hold parser output.
 - **Question editing posts `{path, value}` edits, never a content tree.** The
   API (`POST /api/admin/questions/:id/edit`) returns the leaf list and validates against it,
   so the client never decides what is editable. See `packages/parser/src/edit/leaves.ts`.

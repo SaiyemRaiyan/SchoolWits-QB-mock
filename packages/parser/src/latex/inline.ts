@@ -7,6 +7,8 @@
  * it does today. Everything here is about the *prose* around the math.
  */
 
+import { drawnToHtml } from './diagrams.js';
+
 const MATH_OPEN = '';
 const MATH_CLOSE = '';
 
@@ -290,6 +292,6 @@ export function inlineToHtml(src: string): string {
   out = out.replace(/[{}]/g, '');
 
   out = out.replace(/[ \t]{2,}/g, ' ').trim();
-  out = out.split(DIAGRAM_MARK).join(DIAGRAM_HTML);
+  out = drawnToHtml(out.split(DIAGRAM_MARK).join(DIAGRAM_HTML));
   return restoreMath(out, slots);
 }

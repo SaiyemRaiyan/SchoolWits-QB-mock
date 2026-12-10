@@ -1,425 +1,506 @@
 "use client";
 
-import { CheckCircle2, FileText, FileType, ImageIcon, Loader2, Check } from "lucide-react";
+import { CheckCircle2, FileText, FileType, FolderOpen, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Step } from "@/components/common/step";
+import { AdminHeader } from "@/components/admin/admin-shell";
+import { PressButton } from "@/components/ds/press-button";
 import { Dropzone } from "@/components/upload/dropzone";
 import { ExistingPapers } from "@/components/upload/existing-papers";
-import { PaperMeta } from "@/components/upload/paper-meta";
 import { PreviewPanel } from "@/components/upload/preview-panel";
+import { UploadQueue } from "@/components/upload/upload-queue";
 import { WarningsList } from "@/components/upload/warnings-list";
-import { PressButton } from "@/components/ds/press-button";
-import { subjectForCode } from "@/config/subjects";
-import { closePdf, cropToFile, openPdf } from "@/lib/pdf/clip";
-import { collectFigureClips } from "@/lib/pdf/collect-clips";
 import {
-  assertUploadableFigure,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  commitUpload,
   deletePaper,
-  FIGURE_ACCEPT,
+  deleteUpload,
   getAllPapers,
+  getUpload,
+  getUploads,
   invalidateReferenceData,
-  parsePaper,
-  uploadFigures,
+  retryUpload,
+  uploadFolder,
   type Paper,
-  type ParseResult,
+  type UploadJob,
 } from "@/lib/api";
+import { fromDrop, fromInput, groupFolders, type PaperFolder } from "@/lib/upload-folders";
+import { cn } from "@/lib/utils";
 
-type TexFile = { name: string; text: string };
+const ACTIVE = new Set(["uploading", "queued", "running"]);
 
-type PreviewInput = {
-  qp: TexFile | null;
-  qa: TexFile | null;
-  figures: Record<string, File>;
-  pdf: File | null;
-  /** Overrides the uploaded-URL map, for when a new PDF makes old crops stale. */
-  urls?: Record<string, string>;
-};
-
+/**
+ * Uploads, all read on the server: figures are cut from the question paper
+ * PDF, TikZ diagrams are drawn, and the reader's checks run. A single paper
+ * waits for you to review it; bulk folders are saved on their own unless a
+ * check needs a look. Uploaded files are deleted once a paper is saved.
+ */
 export function UploadClient() {
-  const [qp, setQp] = useState<TexFile | null>(null);
-  const [qa, setQa] = useState<TexFile | null>(null);
-  const [figures, setFigures] = useState<Record<string, File>>({});
-  const [figureUrls, setFigureUrls] = useState<Record<string, string>>({});
-  const [sourcePdf, setSourcePdf] = useState<File | null>(null);
-  const [subject, setSubject] = useState("");
-  // The syllabus code the subject above was filled in for.
-  const subjectCode = useRef("");
-  const [result, setResult] = useState<ParseResult | null>(null);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-  const [saved, setSaved] = useState<{ count: number } | null>(null);
+  const [mode, setMode] = useState<"single" | "bulk">("single");
+  const [jobs, setJobs] = useState<UploadJob[]>([]);
   const [papers, setPapers] = useState<Paper[]>([]);
+  const [reviewing, setReviewing] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [removing, setRemoving] = useState<UploadJob | null>(null);
+  const reviewRef = useRef<HTMLDivElement>(null);
 
+  const loadJobs = useCallback(() => getUploads().then(setJobs, (e: Error) => setError(e.message)), []);
   const loadPapers = useCallback(() => {
+    invalidateReferenceData();
     getAllPapers().then(setPapers, () => setPapers([]));
   }, []);
-  useEffect(loadPapers, [loadPapers]);
+  useEffect(() => {
+    void loadJobs();
+    loadPapers();
+  }, [loadJobs, loadPapers]);
 
-  /**
-   * Parse, then upload any pending figures and parse again. Figures need the
-   * paper id for their storage prefix, and that only exists once the \examq
-   * header has been read, so the first pass is what produces it. It is also
-   * what reports which rectangles to cut out of the source PDF.
-   */
-  const preview = useCallback(
-    async (next: PreviewInput) => {
-      if (!next.qp) return;
-      setStatus("Parsing…");
-      setError("");
-      setSaved(null);
+  // Watch the queue while anything in it is moving.
+  const moving = sending || jobs.some((j) => ACTIVE.has(j.status));
+  const savedCount = jobs.filter((j) => j.status === "done").length;
+  const lastSaved = useRef(savedCount);
+  useEffect(() => {
+    if (!moving) return;
+    const t = setInterval(() => void loadJobs(), 3000);
+    return () => clearInterval(t);
+  }, [moving, loadJobs]);
+  useEffect(() => {
+    if (savedCount !== lastSaved.current) loadPapers();
+    lastSaved.current = savedCount;
+  }, [savedCount, loadPapers]);
 
+  // A single upload opens for review as soon as the server has read it.
+  const waitingFor = useRef<number | null>(null);
+  useEffect(() => {
+    const id = waitingFor.current;
+    const job = id === null ? undefined : jobs.find((j) => j.id === id);
+    if (job && !ACTIVE.has(job.status)) {
+      waitingFor.current = null;
+      if (job.status === "review") openReview(job.id);
+    }
+  }, [jobs]);
+
+  function openReview(id: number) {
+    setReviewing(id);
+    requestAnimationFrame(() => reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  async function send(folders: PaperFolder[], kind: "auto" | "review", replace: boolean, onEach?: (i: number, sent: number, total: number) => void) {
+    setSending(true);
+    setError("");
+    const failed: string[] = [];
+    for (let i = 0; i < folders.length; i++) {
+      const f = folders[i];
       try {
-        let urls = next.urls ?? figureUrls;
-        let parsed = await parsePaper({ qpTex: next.qp.text, qaTex: next.qa?.text, images: urls });
-
-        // Clipped figures become ordinary PNG files here, named by the
-        // parser, so everything after this point treats them like any other.
-        const clips = collectFigureClips(parsed.questions).filter((c) => !urls[c.file]);
-        const files = { ...next.figures };
-        if (clips.length && next.pdf) {
-          const source = await openPdf(next.pdf);
-          try {
-            for (let i = 0; i < clips.length; i++) {
-              setStatus(`Cutting figures… ${i + 1}/${clips.length}`);
-              files[clips[i].file] = await cropToFile(source, clips[i].clip, clips[i].file);
-            }
-          } finally {
-            closePdf(source);
-          }
-        }
-
-        const pending = Object.keys(files).filter((n) => !urls[n]);
-        if (pending.length && parsed.paper) {
-          setStatus(`Uploading ${pending.length} figure${pending.length === 1 ? "" : "s"}…`);
-          urls = {
-            ...urls,
-            ...(await uploadFigures(parsed.paper.paperId, files, pending, (done, total) =>
-              setStatus(`Uploading figures… ${done}/${total}`),
-            )),
-          };
-          setFigureUrls(urls);
-          setStatus("Parsing…");
-          parsed = await parsePaper({ qpTex: next.qp.text, qaTex: next.qa?.text, images: urls });
-        }
-
-        setResult(parsed);
-        // A paper of another syllabus takes its own subject: one left over from
-        // the last paper would file it under the wrong subject.
-        // Within a syllabus, what the admin typed stays.
-        const code = parsed.paper?.subjectCode ?? "";
-        const changed = code !== subjectCode.current;
-        subjectCode.current = code;
-        setSubject((current) => (changed ? "" : current) || subjectForCode(code));
-      } catch (err) {
-        setResult(null);
-        setError((err as Error).message);
-      } finally {
-        setStatus("");
+        const job = await uploadFolder(
+          { folder: f.folder, files: f.files, mode: kind, replace, subject: f.subject },
+          (sent, total) => onEach?.(i, sent, total),
+        );
+        if (kind === "review") waitingFor.current = job.id;
+      } catch (e) {
+        failed.push(`${f.folder}: ${(e as Error).message}`);
       }
-    },
-    [figureUrls],
-  );
-
-  async function readTex(which: "qp" | "qa", files: FileList) {
-    const file = files[0];
-    if (!file) return;
-    const value = { name: file.name, text: await file.text() };
-    const next = which === "qp" ? { qp: value, qa } : { qp, qa: value };
-    if (which === "qp") setQp(value);
-    else setQa(value);
-    void preview({ ...next, figures, pdf: sourcePdf });
-  }
-
-  function addPdf(files: FileList) {
-    const file = files[0];
-    if (!file) return;
-    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
-      setError(`${file.name}: choose the question paper as a PDF.`);
-      return;
+      void loadJobs();
     }
-    // Crops cut from the previous PDF are stale, so they are cut again.
-    const urls = { ...figureUrls };
-    for (const { file: name } of collectFigureClips(result?.questions ?? [])) delete urls[name];
-    setError("");
-    setSourcePdf(file);
-    setFigureUrls(urls);
-    void preview({ qp, qa, figures, pdf: file, urls });
+    setSending(false);
+    if (failed.length) setError(failed.join("\n"));
+    return failed.length === 0;
   }
-
-  function addFigures(files: FileList) {
-    const next = { ...figures };
-    const urls = { ...figureUrls };
-    try {
-      for (const file of Array.from(files)) {
-        // Rejected here rather than mid-upload, so a bad file never joins
-        // the set and the message names which one it was.
-        assertUploadableFigure(file);
-        next[file.name] = file;
-        // Re-dropping a file must re-upload it, not keep the stale URL.
-        delete urls[file.name];
-      }
-    } catch (err) {
-      setError((err as Error).message);
-      return;
-    }
-    setError("");
-    setFigures(next);
-    setFigureUrls(urls);
-    void preview({ qp, qa, figures: next, pdf: sourcePdf, urls });
-  }
-
-  async function save() {
-    if (!qp || !result) return;
-    setStatus("Saving…");
-    setError("");
-    try {
-      const committed = await parsePaper({
-        qpTex: qp.text,
-        qaTex: qa?.text,
-        images: figureUrls,
-        subject: subject.trim(),
-        commit: true,
-      });
-      setResult(committed);
-      setSaved({ count: committed.questionCount ?? committed.questions.length });
-      invalidateReferenceData();
-      loadPapers();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setStatus("");
-    }
-  }
-
-  const figureNames = Object.keys(figures).sort();
-  // Figures the .tex clips from the source PDF that have not been cut yet.
-  const uncut = collectFigureClips(result?.questions ?? []).filter((c) => !figureUrls[c.file]);
-  const needsPdf = uncut.length > 0 && !sourcePdf;
-  const pdfName = result?.sourcePdf;
-  const totalMarks = result?.questions.reduce((sum, q) => sum + (q.marks || 0), 0) ?? 0;
 
   return (
-    <Shell>
-      <header className="relative mb-8">
-        <h1 className="text-[32px] leading-tight font-bold text-ink">Uploads</h1>
-        <p className="mt-2 max-w-2xl text-[17px] text-ink-muted">
-          Two files build one paper: a Questions file and an Answers file, matched by question
-          number. Add the source paper PDF, or any figure images, too. Nothing is saved until you
-          confirm the preview.
+    <div className="max-w-7xl text-ink">
+      <AdminHeader
+        title="Uploads"
+        description="Papers are read on the server: figures are cut from the question paper PDF, TikZ diagrams are drawn, and the usual checks run. The uploaded files are deleted once a paper is saved."
+        action={
+          <ToggleGroup
+            value={[mode]}
+            onValueChange={(v: string[]) => v[0] && setMode(v[0] as "single" | "bulk")}
+            className="rounded-[12px] bg-brand-tint p-1"
+            aria-label="Upload one paper or many"
+          >
+            <ToggleGroupItem value="single" className="h-10 rounded-[10px] px-4 font-semibold data-[pressed]:bg-page data-[pressed]:text-ink">
+              Single paper
+            </ToggleGroupItem>
+            <ToggleGroupItem value="bulk" className="h-10 rounded-[10px] px-4 font-semibold data-[pressed]:bg-page data-[pressed]:text-ink">
+              Bulk folders
+            </ToggleGroupItem>
+          </ToggleGroup>
+        }
+      />
+
+      {error && (
+        <p role="alert" className="mb-6 rounded-[12px] bg-bad/10 px-4 py-3 text-[15px] font-semibold whitespace-pre-line text-bad">
+          {error}
         </p>
+      )}
 
-        <ol className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="Progress">
-          {[
-            ["Add the files", Boolean(qp)],
-            ["Check the preview", Boolean(result?.paper)],
-            ["Save to the bank", Boolean(saved)],
-          ].map(([label, done], i) => (
-            <li
-              key={String(label)}
-              className="flex h-14 items-center gap-3 rounded-[12px] bg-brand-tint px-4 text-[15px] font-semibold"
-            >
-              <span
-                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                  done ? "bg-ok text-page" : "bg-page text-brand"
-                }`}
-              >
-                {done ? <Check className="size-4" /> : i + 1}
-              </span>
-              <span className={done ? "text-ink" : "text-ink-muted"}>{label}</span>
-            </li>
-          ))}
-        </ol>
+      {mode === "single" ? (
+        <SingleUpload busy={sending} onSend={(folder) => send([folder], "review", true)} />
+      ) : (
+        <BulkUpload busy={sending} onSend={(folders, replace, onEach) => send(folders, "auto", replace, onEach)} />
+      )}
 
-        {/* An indeterminate bar while a parse, crop or upload is running. */}
-        <div
-          className={`mt-3 h-1 overflow-hidden rounded-full bg-brand-tint transition-opacity duration-300 ${
-            status ? "opacity-100" : "opacity-0"
-          }`}
-          role="progressbar"
-          aria-label="Working"
-          aria-hidden={!status}
-        >
-          <div className="h-full w-1/3 animate-pulse rounded-full bg-brand" />
-        </div>
-      </header>
-
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(22rem,27rem)_minmax(0,1fr)]">
-        <div className="grid content-start gap-5">
-          <Step
-            number={1}
-            title="Add the files"
-            hint="Figures are cut from the source PDF, or matched by filename, and uploaded before the final parse."
-            done={Boolean(qp)}
-          >
-            {/* Stacked: the column is too narrow for two boxes side by side. */}
-            <div className="grid gap-3">
-              <div className="grid gap-2">
-                <Dropzone
-                  id="tex-q"
-                  title="Drop the questions file"
-                  hint="\examq · parts · \qfig"
-                  accept=".tex,text/plain"
-                  icon={<FileText className="size-5" />}
-                  tone="q"
-                  filled={qp?.name}
-                  onFiles={(f) => void readTex("qp", f)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Dropzone
-                  id="tex-a"
-                  title="Drop the answers file"
-                  hint="mstab · ansbox"
-                  accept=".tex,text/plain"
-                  icon={<CheckCircle2 className="size-5" />}
-                  tone="ms"
-                  filled={qa?.name}
-                  onFiles={(f) => void readTex("qa", f)}
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-2">
-              <Dropzone
-                id="source-pdf"
-                title="Drop the source paper PDF"
-                hint="figures are cut from this"
-                accept="application/pdf,.pdf"
-                icon={<FileType className="size-5" />}
-                tone="pdf"
-                filled={sourcePdf ? `${sourcePdf.name} · ${Math.round(sourcePdf.size / 1024)} KB` : null}
-                onFiles={addPdf}
-              />
-              {needsPdf && (
-                <p role="alert" className="rounded-[12px] bg-bad/10 px-3 py-2 text-[15px] text-bad">
-                  This paper cuts {uncut.length} figure{uncut.length === 1 ? "" : "s"} out of{" "}
-                  {pdfName ? <span className="font-mono">{pdfName}</span> : "the original question paper"}
-                  . Drop that PDF to continue.
-                </p>
-              )}
-              {sourcePdf && pdfName && sourcePdf.name !== pdfName && (
-                <p className="text-xs text-muted-foreground">
-                  The .tex refers to <span className="font-mono">{pdfName}</span>. If the figures
-                  look wrong, check this is the same paper.
-                </p>
-              )}
-            </div>
-
-            <Dropzone
-              id="figures"
-              title="Drop figure images here"
-              hint="older papers: matched to \qfig{} by filename"
-              accept={FIGURE_ACCEPT}
-              multiple
-              icon={<ImageIcon className="size-5" />}
-              tone="fig"
-              filled={figureNames.length ? `${figureNames.length} image${figureNames.length === 1 ? "" : "s"} added` : null}
-              onFiles={addFigures}
-            />
-            {figureNames.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {figureNames.map((n) => (
-                  <FilePill key={n} name={n} note={`${Math.round(figures[n].size / 1024)} KB`} />
-                ))}
-              </div>
-            )}
-
-            {status && (
-              <p role="status" className="flex items-center gap-2 text-[15px] text-ink-muted">
-                <Loader2 className="size-4 animate-spin" />
-                {status}
-              </p>
-            )}
-            {error && (
-              <p role="alert" className="rounded-[12px] bg-bad/10 px-3 py-2 text-[15px] text-bad">
-                {error}
-              </p>
-            )}
-
-            <p className="text-xs text-muted-foreground">
-              New to the format? Start from{" "}
-              <a href="/templates/question-paper.template.tex" download className="underline underline-offset-4">
-                question-paper.template.tex
-              </a>{" "}
-              and{" "}
-              <a href="/templates/answer-paper.template.tex" download className="underline underline-offset-4">
-                answer-paper.template.tex
-              </a>
-              , and read{" "}
-              <a href="/templates/README.md" className="underline underline-offset-4">
-                the format spec
-              </a>
-              . The parser accepts that documented format, not arbitrary LaTeX.
-            </p>
-          </Step>
-
-          <Step
-            number={2}
-            title="Confirm the paper"
-            hint="Read from the \examq header, so it cannot be edited here. The subject is the one exception."
-            done={Boolean(result?.paper)}
-          >
-            <PaperMeta paper={result?.paper ?? null} subject={subject} onSubject={setSubject} />
-          </Step>
-
-          {result && <WarningsList warnings={result.warnings} />}
-
-          {result && (
-            <Step number={3} title="Save to the bank" done={Boolean(saved)}>
-              <p className="text-sm text-muted-foreground">
-                {result.questions.length} questions &middot; {totalMarks} marks
-                {qa ? "" : " · no answers file yet"}
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <PressButton onClick={() => void save()} disabled={Boolean(status) || needsPdf}>
-                  {status === "Saving…" ? "Saving…" : "Save to bank"}
-                </PressButton>
-                {saved && (
-                  <p className="text-sm">
-                    Saved {saved.count} questions.{" "}
-                    <Link href="/browse" className="font-semibold text-brand underline underline-offset-4">
-                      Browse them
-                    </Link>
-                  </p>
-                )}
-              </div>
-            </Step>
-          )}
-        </div>
-
-        <div className="min-w-0 xl:sticky xl:top-24 xl:self-start">
-          <PreviewPanel
-            questions={result?.questions ?? []}
-            label={result?.paper ? `${result.paper.paperId}` : null}
+      {reviewing !== null && (
+        <div ref={reviewRef} className="mt-8 scroll-mt-24">
+          <ReviewPanel
+            key={reviewing}
+            id={reviewing}
+            onClose={() => setReviewing(null)}
+            onChanged={() => {
+              void loadJobs();
+              loadPapers();
+            }}
           />
         </div>
-      </div>
+      )}
+
+      <Card className="mt-8 ring-line">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold text-ink">Upload queue</CardTitle>
+          <CardDescription className="text-ink-muted">
+            Read one at a time on the server. Bulk folders save on their own; a paper already in the bank is skipped unless you
+            chose to replace it, and one with a serious warning waits for review.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <UploadQueue
+            jobs={jobs}
+            reviewing={reviewing}
+            onReview={openReview}
+            onRetry={(id) => void retryUpload(id).then(loadJobs, (e: Error) => setError(e.message))}
+            onRemove={setRemoving}
+          />
+        </CardContent>
+      </Card>
 
       <section className="mt-8">
         <ExistingPapers
           papers={papers}
           onDelete={async (key) => {
             await deletePaper(key);
-            invalidateReferenceData();
             loadPapers();
           }}
         />
       </section>
-    </Shell>
+
+      <AlertDialog open={removing !== null} onOpenChange={(o) => !o && setRemoving(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {removing?.folder || "this upload"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {removing?.status === "review" || removing?.status === "failed" || removing?.status === "queued"
+                ? "Its files are deleted from the server and it is not saved. Papers already in the bank are not touched."
+                : "It goes from this list. Papers already in the bank are not touched."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                if (!removing) return;
+                try {
+                  await deleteUpload(removing.id);
+                  if (reviewing === removing.id) setReviewing(null);
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+                setRemoving(null);
+                void loadJobs();
+              }}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="text-ink">{children}</div>;
+/** One paper: its questions .tex, answers .tex and question paper PDF. */
+function SingleUpload({ busy, onSend }: { busy: boolean; onSend: (folder: PaperFolder) => Promise<boolean> }) {
+  const [qp, setQp] = useState<File | null>(null);
+  const [qa, setQa] = useState<File | null>(null);
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [progress, setProgress] = useState("");
+
+  async function start() {
+    if (!qp) return;
+    const files = [qp, qa, pdf].filter((f): f is File => Boolean(f));
+    const [folder] = groupFolders(files.map((file) => ({ file, path: `${qp.name.replace(/\.tex$/i, "")}/${file.name}` })));
+    if (!folder) return;
+    const ok = await onSend({ ...folder, folder: qp.name.replace(/\.tex$/i, "") }).finally(() => setProgress(""));
+    if (ok) {
+      setQp(null);
+      setQa(null);
+      setPdf(null);
+    }
+  }
+
+  return (
+    <Card className="ring-line">
+      <CardHeader>
+        <CardTitle className="text-lg font-bold text-ink">One paper</CardTitle>
+        <CardDescription className="text-ink-muted">
+          It is read on the server and opens below for review. Nothing is saved until you press Save.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <div className="grid gap-3 lg:grid-cols-3">
+          <Dropzone
+            id="tex-q"
+            title="Questions .tex"
+            hint="\examq · parts · \qfig"
+            accept=".tex,text/plain"
+            icon={<FileText className="size-5" />}
+            filled={qp?.name}
+            onFiles={(f) => f[0] && setQp(f[0])}
+          />
+          <Dropzone
+            id="tex-a"
+            title="Answers .tex"
+            hint="mstab · ansbox"
+            accept=".tex,text/plain"
+            icon={<CheckCircle2 className="size-5" />}
+            filled={qa?.name}
+            onFiles={(f) => f[0] && setQa(f[0])}
+          />
+          <Dropzone
+            id="source-pdf"
+            title="Question paper PDF"
+            hint="figures are cut from this"
+            accept="application/pdf,.pdf"
+            icon={<FileType className="size-5" />}
+            filled={pdf ? `${pdf.name} · ${Math.round(pdf.size / 1024)} KB` : null}
+            onFiles={(f) => f[0] && setPdf(f[0])}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <PressButton onClick={() => void start()} disabled={!qp || busy}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+            {busy ? progress || "Uploading…" : "Upload and read"}
+          </PressButton>
+          {!pdf && qp && <p className="text-[15px] text-ink-muted">No PDF: figures cut from the paper will be missing.</p>}
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
-function FilePill({ name, note }: { name: string; note?: string }) {
+/** Many papers: a parent folder, or several paper folders, picked or dropped. */
+function BulkUpload({
+  busy,
+  onSend,
+}: {
+  busy: boolean;
+  onSend: (folders: PaperFolder[], replace: boolean, onEach: (i: number, sent: number, total: number) => void) => Promise<boolean>;
+}) {
+  const [folders, setFolders] = useState<PaperFolder[]>([]);
+  const [replace, setReplace] = useState(false);
+  const [over, setOver] = useState(false);
+  const [progress, setProgress] = useState<{ i: number; pct: number } | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  async function start() {
+    const ok = await onSend(folders, replace, (i, sent, total) => setProgress({ i, pct: Math.round((sent / Math.max(total, 1)) * 100) }));
+    setProgress(null);
+    if (ok) setFolders([]);
+  }
+
   return (
-    <span className="inline-flex h-8 items-center gap-1 rounded-full bg-chip px-3 font-code text-[13px] text-ink">
-      {name}
-      {note && <span className="text-ink-muted">{note}</span>}
-    </span>
+    <Card className="ring-line">
+      <CardHeader>
+        <CardTitle className="text-lg font-bold text-ink">Many papers</CardTitle>
+        <CardDescription className="text-ink-muted">
+          Choose a folder of paper folders, or drop several. Each folder holds one paper: the questions .tex, the answers .tex
+          and the question paper PDF.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Choose or drop paper folders"
+          onClick={() => input.current?.click()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), input.current?.click())}
+          onDragEnter={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragOver={(e) => e.preventDefault()}
+          onDragLeave={() => setOver(false)}
+          onDrop={async (e) => {
+            e.preventDefault();
+            setOver(false);
+            setFolders(groupFolders(await fromDrop(e.dataTransfer)));
+          }}
+          className={cn(
+            "flex cursor-pointer flex-col items-center gap-2 rounded-[12px] border-2 border-dashed p-8 text-center transition-colors",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+            over ? "border-solid border-brand bg-brand-tint" : folders.length ? "border-solid border-ok bg-ok/5" : "border-edge hover:bg-chip",
+          )}
+        >
+          <span className="flex size-11 items-center justify-center rounded-full bg-brand-tint text-brand">
+            <FolderOpen className="size-5" />
+          </span>
+          <p className="text-[15px] font-semibold">
+            {folders.length ? `${folders.length} paper folder${folders.length === 1 ? "" : "s"} found · choose again` : "Choose or drop folders"}
+          </p>
+          <p className="text-[13px] text-ink-muted">Only .tex and .pdf files are sent; anything else in the folders is ignored.</p>
+          <input
+            ref={input}
+            type="file"
+            multiple
+            className="hidden"
+            {...{ webkitdirectory: "", directory: "" }}
+            onChange={(e) => {
+              if (e.target.files) setFolders(groupFolders(fromInput(e.target.files)));
+              e.target.value = "";
+            }}
+          />
+        </div>
+
+        {folders.length > 0 && (
+          <>
+            <div className="max-h-80 overflow-y-auto rounded-[12px] border border-line [scrollbar-width:thin]">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Folder</TableHead>
+                    <TableHead>Subject</TableHead>
+                    <TableHead>Files</TableHead>
+                    <TableHead className="w-28">Sent</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {folders.map((f, i) => {
+                    const hasPdf = f.files.some((x) => /\.pdf$/i.test(x.name));
+                    const texCount = f.files.filter((x) => /\.tex$/i.test(x.name)).length;
+                    return (
+                      <TableRow key={f.folder}>
+                        <TableCell className="font-semibold text-ink">{f.folder}</TableCell>
+                        <TableCell className="text-ink-muted">{f.subject || f.code || "—"}</TableCell>
+                        <TableCell className="text-ink-muted">
+                          {texCount} .tex{hasPdf ? " · PDF" : <span className="text-bad"> · no PDF</span>}
+                        </TableCell>
+                        <TableCell className="font-code text-[13px] text-ink-muted">
+                          {progress ? (i < progress.i ? "✓" : i === progress.i ? `${progress.pct}%` : "") : ""}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+            <div className="flex flex-wrap items-center gap-5">
+              <PressButton onClick={() => void start()} disabled={busy}>
+                {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+                {busy && progress ? `Sending ${progress.i + 1} of ${folders.length}…` : `Upload ${folders.length} paper${folders.length === 1 ? "" : "s"}`}
+              </PressButton>
+              <label className="flex items-center gap-2 text-[15px] text-ink">
+                <Checkbox checked={replace} onCheckedChange={(v) => setReplace(Boolean(v))} />
+                Replace papers already in the bank
+              </label>
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** A paper the server has read, as students will see it, to save or discard. */
+function ReviewPanel({ id, onClose, onChanged }: { id: number; onClose: () => void; onChanged: () => void }) {
+  const [job, setJob] = useState<UploadJob | null>(null);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    // Keyed by id in the parent, so a new review starts from fresh state.
+    let alive = true;
+    getUpload(id).then(
+      (j) => alive && setJob(j),
+      (e: Error) => alive && setError(e.message),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  const act = async (what: "save" | "discard") => {
+    setStatus(what === "save" ? "Saving…" : "Discarding…");
+    setError("");
+    try {
+      if (what === "save") {
+        await commitUpload(id);
+        setSaved(true);
+      } else {
+        await deleteUpload(id);
+        onClose();
+      }
+      onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setStatus("");
+    }
+  };
+
+  const result = job?.result;
+  return (
+    <Card className="ring-2 ring-brand">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <CardTitle className="text-lg font-bold text-ink">Review {job?.label || job?.folder || "upload"}</CardTitle>
+          <CardDescription className="text-ink-muted">
+            {job?.paperKey && !saved ? "This paper is already in the bank: saving replaces its questions." : "Check it against the paper, then save or discard."}
+          </CardDescription>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {saved ? (
+            <>
+              <p className="text-[15px] font-semibold text-ok">Saved {job?.questionCount} questions.</p>
+              <Link href="/browse" className="text-[15px] font-semibold text-brand underline underline-offset-4">
+                Browse them
+              </Link>
+              <PressButton variant="quiet" onClick={onClose}>
+                Close
+              </PressButton>
+            </>
+          ) : (
+            <>
+              <PressButton variant="secondary" onClick={() => void act("discard")} disabled={Boolean(status) || !job}>
+                Discard
+              </PressButton>
+              <PressButton onClick={() => void act("save")} disabled={Boolean(status) || !result}>
+                {status === "Saving…" ? "Saving…" : "Save to bank"}
+              </PressButton>
+            </>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="grid gap-5">
+        {error && <p className="rounded-[12px] bg-bad/10 px-4 py-3 text-[15px] font-semibold text-bad">{error}</p>}
+        {!job && !error && <p className="text-ink-muted">Loading…</p>}
+        {job && job.warnings.length > 0 && <WarningsList warnings={job.warnings} />}
+        {result && <PreviewPanel questions={result.questions} label={result.paper?.paperId ?? null} />}
+      </CardContent>
+    </Card>
   );
 }

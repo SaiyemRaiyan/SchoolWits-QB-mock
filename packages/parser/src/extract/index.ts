@@ -5,6 +5,7 @@
  *   extractPaper(source)     createExtractor(source).extract()
  */
 
+import { drawDiagrams } from '../latex/diagrams.js';
 import { ChemistryExtractor } from './chemistry.js';
 import { GenericExtractor } from './generic.js';
 import { MathsExtractor } from './maths.js';
@@ -37,7 +38,14 @@ const SUBJECTS: Record<string, ExtractorClass> = {
 };
 
 /** Factory: picks the class from the paper code in the first \examq of the body. */
-export function createExtractor(source: PaperSource): PaperExtractor {
+export function createExtractor(input: PaperSource): PaperExtractor {
+  // Diagrams the server drew become images before anything reads the text.
+  const images = input.images ?? {};
+  const source: PaperSource = {
+    ...input,
+    questions: drawDiagrams(input.questions, images),
+    answers: input.answers == null ? input.answers : drawDiagrams(input.answers, images),
+  };
   const code = paperOf(source)?.subjectCode ?? '';
   const Class = Object.hasOwn(SUBJECTS, code) ? SUBJECTS[code] : GenericExtractor;
   return new Class(source);

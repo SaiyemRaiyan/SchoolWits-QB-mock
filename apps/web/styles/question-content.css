@@ -496,3 +496,11 @@
   border: 2px dashed var(--bad);
   border-radius: 12px;
 }
+
+/* A TikZ diagram the server drew (SVG), where the .tex had it. */
+img[data-diagram] {
+  display: block;
+  max-width: min(100%, 560px);
+  height: auto;
+  margin: 12px auto;
+}

@@ -56,3 +56,14 @@ export async function sendFile<T>(path: string, file: Blob): Promise<T> {
   });
   return answer<T>(res, path);
 }
+
+/** A raw body (a piece of an upload file). */
+export async function sendBytes<T>(path: string, body: Blob): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { Accept: "application/json", "Content-Type": "application/octet-stream" },
+    body,
+  });
+  return answer<T>(res, path);
+}

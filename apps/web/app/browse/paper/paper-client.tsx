@@ -182,8 +182,7 @@ export function PaperClient() {
                   className="-mx-2 flex max-w-full items-center gap-1 rounded-lg px-2 py-1 text-left hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-brand md:hidden"
                 >
                   {/* A phone has room for the subject on line one, so the session moves down. */}
-                  <TitleLines title={subjectTitle} sub={meta ? `${sessionLabel(meta)} · ${sub}` : sub} />
-                  <SwitchChevron />
+                  <TitleLines title={subjectTitle} sub={meta ? `${sessionLabel(meta)} · ${sub}` : sub} chevron />
                 </button>
                 <Popover open={switchOpen && desktopSwitch} onOpenChange={(o) => { setDesktopSwitch(true); setSwitchOpen(o); }}>
                   <PopoverTrigger
@@ -195,8 +194,7 @@ export function PaperClient() {
                       />
                     }
                   >
-                    <TitleLines title={title} sub={sub} code={meta ? printedCode(meta) : undefined} />
-                    <SwitchChevron />
+                    <TitleLines title={title} sub={sub} code={meta ? printedCode(meta) : undefined} chevron />
                   </PopoverTrigger>
                   <PopoverContent align="start" sideOffset={8} className="w-[420px] gap-0 rounded-[16px] bg-page p-5 text-ink shadow-lg ring-line">
                     <p className="mb-4 text-lg font-semibold">Switch paper</p>
@@ -222,6 +220,32 @@ export function PaperClient() {
           <AccountMenu user={user} admin={admin} />
         </div>
 
+        {whole && questions.length > 0 && (
+          // Whole paper on a phone: jump to a question, or go back to one at a time.
+          <div className="flex h-14 items-center gap-2 bg-brand-tint px-2 md:hidden">
+            <button
+              type="button"
+              onClick={() => setGridOpen(true)}
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg text-[16px] font-semibold text-ink hover:bg-chip"
+              aria-haspopup="dialog"
+            >
+              All {questions.length} questions
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setParams({ view: null, doc: null });
+                window.scrollTo(0, 0);
+              }}
+              className="flex h-12 shrink-0 items-center rounded-lg px-3 text-[15px] font-semibold text-brand hover:bg-chip"
+            >
+              One at a time
+            </button>
+          </div>
+        )}
         {!whole && questions.length > 0 && (
           <div className="flex h-14 items-center gap-2 bg-brand-tint px-2 lg:hidden">
             <StepButton dir="prev" disabled={index === 0} onClick={() => go(index - 1)} />
@@ -262,12 +286,12 @@ export function PaperClient() {
           <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-8 lg:pb-16">
             {whole ? (
               <div className="mx-auto max-w-[720px]">
-                <div className="sticky top-16 z-30 -mx-4 bg-page px-4 md:-mx-8 md:px-8">
+                <div className="sticky top-30 z-30 -mx-4 bg-page px-4 md:top-16 md:-mx-8 md:px-8">
                   <DocTabs docs={wholeDocs} value={doc === "video" ? "question" : doc} onChange={(d) => setParams({ doc: d === "question" ? null : d })} label="Document" panelId={panelId} />
                 </div>
                 <div id={panelId} role="tabpanel" className="grid gap-12 pt-6">
                   {questions.map((q) => (
-                    <article key={q.uid} id={`q-${q.id}`} className="scroll-mt-32">
+                    <article key={q.uid} id={`q-${q.id}`} className="scroll-mt-48 md:scroll-mt-32">
                       <QuestionHeading question={q} action={editButton(q)} />
                       <div className="mt-4">
                         <QuestionDocument question={q} doc={doc === "video" ? "question" : doc} />
@@ -362,11 +386,12 @@ export function PaperClient() {
           type="button"
           onClick={() => {
             setGridOpen(false);
-            setParams({ view: "all" });
+            setParams({ view: whole ? null : "all" });
+            window.scrollTo(0, 0);
           }}
           className="mt-4 h-12 w-full rounded-[12px] border border-edge text-[15px] font-semibold text-brand hover:bg-brand-tint"
         >
-          Whole paper
+          {whole ? "One question at a time" : "Whole paper"}
         </button>
       </BottomSheet>
 
@@ -380,10 +405,14 @@ export function PaperClient() {
   );
 }
 
-function TitleLines({ title, sub, code }: { title: string; sub: string; code?: string }) {
+/** The title, with the switch chevron right after it on the first line. */
+function TitleLines({ title, sub, code, chevron }: { title: string; sub: string; code?: string; chevron?: boolean }) {
   return (
     <span className="block min-w-0">
-      <span className="block truncate text-[16px] leading-tight font-semibold text-ink md:text-[17px]">{title}</span>
+      <span className="flex min-w-0 items-center gap-1">
+        <span className="truncate text-[16px] leading-tight font-semibold text-ink md:text-[17px]">{title}</span>
+        {chevron && <SwitchChevron />}
+      </span>
       <span className="block truncate text-sm text-ink-muted">
         {sub}
         {code && <Code className="ml-2 hidden md:inline">{code}</Code>}

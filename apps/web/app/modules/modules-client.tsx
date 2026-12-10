@@ -18,7 +18,7 @@ type Filter = "all" | "free" | "owned";
 
 /**
  * The modules storefront, and one module at /modules?module=ID (a link you
- * can share). The builder is admin-only at /modules/builder.
+ * can share). The builder is admin-only at /admin/modules.
  */
 export function ModulesClient() {
   const [params, setParams] = useUrlState();
@@ -93,7 +93,7 @@ export function ModulesClient() {
                 </p>
               </div>
               {admin && (
-                <Link href="/modules/builder" className="flex h-12 items-center rounded-lg px-3 text-[15px] font-semibold text-brand hover:bg-brand-tint">
+                <Link href="/admin/modules" className="flex h-12 items-center rounded-lg px-3 text-[15px] font-semibold text-brand hover:bg-brand-tint">
                   Build modules
                 </Link>
               )}

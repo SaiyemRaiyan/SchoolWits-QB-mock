@@ -19,9 +19,19 @@ export const DOC_LABEL: Record<Doc, string> = {
   video: "Video",
 };
 
+export function hasSolution(q: Question | undefined): boolean {
+  return Boolean(q?.content?.answer?.workedSolution?.length);
+}
+
+export function hasVideo(q: Question | undefined): boolean {
+  return Boolean(q && (q.videoUrl || q.videoId));
+}
+
+/** The tabs a question has: Solution and Video only when the API sent them. */
 export function docsFor(q: Question | undefined): Doc[] {
-  const docs: Doc[] = ["question", "markscheme", "solution"];
-  if (q && (q.videoUrl || q.videoId)) docs.push("video");
+  const docs: Doc[] = ["question", "markscheme"];
+  if (hasSolution(q)) docs.push("solution");
+  if (hasVideo(q)) docs.push("video");
   return docs;
 }
 
@@ -31,9 +41,28 @@ export function QuestionDocument({ question, doc }: { question: Question; doc: D
     <div>
       {doc === "question" && <QuestionText question={question} />}
       {doc === "markscheme" && <MarkScheme question={question} />}
-      {doc === "solution" && <Solution question={question} />}
-      {doc === "video" && <VideoPanel question={question} />}
+      {doc === "solution" && (
+        <>
+          {!question.solutionVisible && hasSolution(question) && <HiddenNote what="worked solution" />}
+          <Solution question={question} />
+        </>
+      )}
+      {doc === "video" && (
+        <>
+          {!question.videoVisible && <HiddenNote what="video" />}
+          <VideoPanel question={question} />
+        </>
+      )}
     </div>
+  );
+}
+
+/** Only admins are ever sent a hidden one; this tells them students cannot see it. */
+function HiddenNote({ what }: { what: string }) {
+  return (
+    <p className="mb-4 rounded-[12px] bg-marker/15 px-4 py-3 text-[14px] font-semibold text-ink">
+      Hidden from students. Only admins see this {what}; show it from Admin → Locked content.
+    </p>
   );
 }
 
@@ -44,6 +73,7 @@ function MarkScheme({ question }: { question: Question }) {
 
 function Solution({ question }: { question: Question }) {
   const html = useMemo(() => renderWorkedSolution(question.content), [question.content]);
+  if (!hasSolution(question)) return <p className="text-[15px] text-ink-muted">No worked solution for this question.</p>;
   return <QuestionHtml html={html} className="worked-solution" />;
 }
 

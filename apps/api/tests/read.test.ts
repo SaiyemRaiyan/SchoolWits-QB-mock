@@ -27,11 +27,14 @@ describe.skipIf(!url)("read routes", () => {
         (1, 'Physics', '5054', '2', '1', 'M/J', '2024', '5054/21/M/J/24'),
         (2, 'Physics', '5054', '2', '2', 'O/N', '2023', '5054/22/O/N/23'),
         (3, 'Add Maths', '4037', '1', '2', 'M/J', '2016', '4037/12/M/J/16');
-      insert into questions (id, paper_id, question_number, marks, topics, q_text, content, video_url) values
-        (10, 1, 2, 6, '{Forces,Motion}', 'A skydiver falls', '{"number": 2}', ''),
-        (11, 1, 1, 4, '{Waves}', 'A wave on a rope', '{"number": 1}', 'https://youtu.be/x'),
-        (12, 2, 1, 5, '{Forces}', 'A crane lifts a load', '{"number": 1}', ''),
-        (13, 3, 1, 3, '{Vectors}', 'Find the vector', '{"number": 1}', '');
+      insert into questions (id, paper_id, question_number, marks, topics, q_text, content, video_url,
+                             solution_visible, video_visible) values
+        (10, 1, 2, 6, '{Forces,Motion}', 'A skydiver falls', '{"number": 2}', '', false, false),
+        (11, 1, 1, 4, '{Waves}', 'A wave on a rope',
+         '{"number": 1, "answer": {"markScheme": [{"answer": "4 m"}], "workedSolution": [{"html": "paid"}]}}',
+         'https://youtu.be/x', false, false),
+        (12, 2, 1, 5, '{Forces}', 'A crane lifts a load', '{"number": 1}', 'https://youtu.be/y', true, true),
+        (13, 3, 1, 3, '{Vectors}', 'Find the vector', '{"number": 1}', '', false, false);
       insert into modules (id, title, premium, price, subject, topics) values
         (5, 'Forces pack', true, 150.50, 'Physics', '{Forces}'),
         (6, 'Empty pack', false, 0, '', '{}');
@@ -117,7 +120,20 @@ describe.skipIf(!url)("read routes", () => {
   it("returns a paper's questions in question order", async () => {
     const res = await get(`/api/questions?paperKey=${encodeURIComponent("physics|5054|2|1|m-j|2024")}`);
     expect(res.body.map((q: { id: number }) => q.id)).toEqual([1, 2]);
-    expect(res.body[0].videoUrl).toBe("https://youtu.be/x");
+  });
+
+  it("leaves out worked solutions and videos that are not shown", async () => {
+    const res = await get(`/api/questions?paperKey=${encodeURIComponent("physics|5054|2|1|m-j|2024")}`);
+    expect(res.body[0]).toMatchObject({
+      videoUrl: "",
+      solutionVisible: false,
+      videoVisible: false,
+      content: { number: 1, answer: { markScheme: [{ answer: "4 m" }] } },
+    });
+    expect(JSON.stringify(res.body)).not.toContain("paid");
+    expect(JSON.stringify(res.body)).not.toContain("youtu.be/x");
+    const shown = await get(`/api/questions?paperKey=${encodeURIComponent("physics|5054|2|2|o-n|2023")}`);
+    expect(shown.body[0].videoUrl).toBe("https://youtu.be/y");
   });
 
   it("returns every question when nothing is filtered", async () => {

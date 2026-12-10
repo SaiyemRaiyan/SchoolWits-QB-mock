@@ -16,7 +16,7 @@ const COLUMNS = [
     links: [
       { href: "/browse", label: "Questions" },
       { href: "/browse", label: "Mark schemes" },
-      { href: "/browse", label: "Worked solutions" },
+      { href: "/modules", label: "Worked solutions (coming soon)" },
     ],
   },
 ];
@@ -37,8 +37,8 @@ export function SiteFooter() {
               <span className="text-xl font-bold tracking-tight">School Wits</span>
             </Link>
             <p className="mt-4 max-w-xs leading-relaxed text-white/65">
-              Cambridge past papers, mark schemes and worked solutions, as text you can search and read on any
-              screen.
+              Cambridge past papers and mark schemes, as text you can search and read on any screen. Worked
+              solutions coming soon.
             </p>
           </div>
 

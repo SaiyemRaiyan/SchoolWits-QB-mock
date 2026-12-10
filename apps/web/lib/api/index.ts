@@ -75,6 +75,7 @@ export {
   type Leaf,
   type LeafKind,
 } from "./edit";
+export { getLockPapers, getLockQuestions, setLocks, type LockPaper, type LockQuestion } from "./locks";
 export {
   getSyllabuses,
   invalidateSyllabusCache,

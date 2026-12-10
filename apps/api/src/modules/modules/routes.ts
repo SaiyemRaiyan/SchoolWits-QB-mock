@@ -9,6 +9,7 @@ import { Router, type Request } from "express";
 import { z } from "zod";
 
 import type { Db } from "../../db.js";
+import { isAdmin } from "../../http/auth.js";
 import { HttpError, needDb } from "../../http/validate.js";
 import * as repo from "./repo.js";
 
@@ -35,7 +36,8 @@ export function moduleRoutes(db: Db | null): Router {
   });
 
   router.get("/:id/questions", async (req, res) => {
-    res.json(await repo.moduleQuestions(db!, moduleId(req)));
+    const id = moduleId(req);
+    res.json(await repo.moduleQuestions(db!, id, await isAdmin(req, res, db!)));
   });
 
   return router;

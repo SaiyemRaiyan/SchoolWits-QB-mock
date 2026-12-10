@@ -54,6 +54,10 @@ The site never imports the parser, and the API never imports the site.
 - **Question editing posts `{path, value}` edits, never a content tree.** The
   API (`POST /api/admin/questions/:id/edit`) returns the leaf list and validates against it,
   so the client never decides what is editable. See `packages/parser/src/edit/leaves.ts`.
+- **Worked solutions and videos are paid and start hidden.** `toQuestion` in
+  `apps/api/src/modules/mappers.ts` removes a hidden one unless the caller is an
+  admin, so every route that sends a question must go through it. Flags are
+  per question (`solution_visible`, `video_visible`); `/api/admin/locks` sets them.
 - **The API is the security boundary.** Every UI gate (`useAuth().admin`,
   `AdminGate`) is presentation; every `/api/admin` route runs `requireAdmin`.
   The login is an httpOnly session cookie the page never sees.

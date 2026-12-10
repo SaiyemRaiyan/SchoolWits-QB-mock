@@ -42,6 +42,12 @@ export type Question = {
   content: QuestionContent | null;
   videoId: string | null;
   videoUrl: string;
+  /**
+   * Worked solutions and videos are paid and start hidden. The API leaves a
+   * hidden one out for everyone but admins, who get it with this flag false.
+   */
+  solutionVisible: boolean;
+  videoVisible: boolean;
   createdAt: number;
 };
 

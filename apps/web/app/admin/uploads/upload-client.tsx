@@ -4,7 +4,6 @@ import { CheckCircle2, FileText, FileType, ImageIcon, Loader2, Check } from "luc
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { AdminGate } from "@/components/modules/admin-gate";
 import { Step } from "@/components/common/step";
 import { Dropzone } from "@/components/upload/dropzone";
 import { ExistingPapers } from "@/components/upload/existing-papers";
@@ -13,7 +12,6 @@ import { PreviewPanel } from "@/components/upload/preview-panel";
 import { WarningsList } from "@/components/upload/warnings-list";
 import { PressButton } from "@/components/ds/press-button";
 import { subjectForCode } from "@/config/subjects";
-import { useAuth } from "@/hooks/use-auth";
 import { closePdf, cropToFile, openPdf } from "@/lib/pdf/clip";
 import { collectFigureClips } from "@/lib/pdf/collect-clips";
 import {
@@ -40,19 +38,6 @@ type PreviewInput = {
 };
 
 export function UploadClient() {
-  const { admin, loading } = useAuth();
-  if (loading) return <Shell>Checking your account…</Shell>;
-  if (!admin) {
-    return (
-      <Shell>
-        <AdminGate />
-      </Shell>
-    );
-  }
-  return <UploadWorkspace />;
-}
-
-function UploadWorkspace() {
   const [qp, setQp] = useState<TexFile | null>(null);
   const [qa, setQa] = useState<TexFile | null>(null);
   const [figures, setFigures] = useState<Record<string, File>>({});
@@ -218,7 +203,7 @@ function UploadWorkspace() {
   return (
     <Shell>
       <header className="relative mb-8">
-        <h1 className="text-[32px] leading-tight font-bold text-ink">Upload a paper</h1>
+        <h1 className="text-[32px] leading-tight font-bold text-ink">Uploads</h1>
         <p className="mt-2 max-w-2xl text-[17px] text-ink-muted">
           Two files build one paper: a Questions file and an Answers file, matched by question
           number. Add the source paper PDF, or any figure images, too. Nothing is saved until you
@@ -427,11 +412,7 @@ function UploadWorkspace() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto w-full max-w-[1800px] flex-1 px-4 py-6 text-ink md:px-8 md:py-10">
-      {children}
-    </main>
-  );
+  return <div className="text-ink">{children}</div>;
 }
 
 function FilePill({ name, note }: { name: string; note?: string }) {

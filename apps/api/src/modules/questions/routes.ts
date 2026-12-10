@@ -10,6 +10,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 import type { Db } from "../../db.js";
+import { isAdmin } from "../../http/auth.js";
 import { HttpError, needDb, optionalText, parseQuery } from "../../http/validate.js";
 import * as repo from "./repo.js";
 
@@ -29,7 +30,8 @@ export function questionRoutes(db: Db | null): Router {
   router.use(needDb(db));
 
   router.get("/", async (req, res) => {
-    res.json(await repo.searchQuestions(db!, parseQuery(Filters, req)));
+    const filters = parseQuery(Filters, req);
+    res.json(await repo.searchQuestions(db!, filters, await isAdmin(req, res, db!)));
   });
 
   router.get("/paper-keys", async (req, res) => {

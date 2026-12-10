@@ -11,7 +11,7 @@ import { PressButton, PressLink } from "@/components/ds/press-button";
 import { EditQuestionDialog } from "@/components/edit/edit-question-dialog";
 import { DocTabs } from "@/components/viewer/doc-tabs";
 import { MarksPill } from "@/components/viewer/marks-pill";
-import { docsFor, QuestionDocument, type Doc } from "@/components/viewer/question-document";
+import { docsFor, hasSolution, QuestionDocument, type Doc } from "@/components/viewer/question-document";
 import { useAuth } from "@/hooks/use-auth";
 import { useCatalogue } from "@/hooks/use-catalogue";
 import { useFullPaper } from "@/hooks/use-full-paper";
@@ -47,14 +47,16 @@ export function PaperClient() {
   const index = Math.max(questions.findIndex((q) => q.id === n), 0);
   const question = questions[index];
 
+  const whole = params.get("view") === "all";
   const docs = docsFor(question);
+  // Whole paper: the Solution tab when at least one question has one.
+  const wholeDocs: Doc[] = questions.some(hasSolution) ? ["question", "markscheme", "solution"] : ["question", "markscheme"];
   const docParam = params.get("doc") as Doc | null;
-  const doc: Doc = docParam && docs.includes(docParam) ? docParam : "question";
+  const doc: Doc = docParam && (whole ? wholeDocs : docs).includes(docParam) ? docParam : "question";
   const paneDocs: Doc[] = docs.filter((d) => d !== "question");
   const paneParam = params.get("pane") as Doc | null;
   const pane: Doc = paneParam && paneDocs.includes(paneParam) ? paneParam : "markscheme";
   const split = params.get("split") === "1";
-  const whole = params.get("view") === "all";
 
   const meta = papers?.find((p) => p.paperKey === key) ?? question;
   const subjectTitle =
@@ -212,7 +214,7 @@ export function PaperClient() {
             {whole ? (
               <div className="mx-auto max-w-[720px]">
                 <div className="sticky top-16 z-30 -mx-4 bg-page px-4 md:-mx-8 md:px-8">
-                  <DocTabs docs={["question", "markscheme", "solution"]} value={doc === "video" ? "question" : doc} onChange={(d) => setParams({ doc: d === "question" ? null : d })} label="Document" panelId={panelId} />
+                  <DocTabs docs={wholeDocs} value={doc === "video" ? "question" : doc} onChange={(d) => setParams({ doc: d === "question" ? null : d })} label="Document" panelId={panelId} />
                 </div>
                 <div id={panelId} role="tabpanel" className="grid gap-12 pt-6">
                   {questions.map((q) => (

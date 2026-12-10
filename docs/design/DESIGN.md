@@ -17,6 +17,7 @@ Mobile first, then desktop. Edexcel is out of scope for now.
 
 Newest first. Add a line whenever a choice changes what is built.
 
+- **2026-12-10.** Admin lives at `/admin`: a side nav (Overview, Uploads, Modules, Locked content) with cards and shadcn tables. Upload moved from `/upload`, the builder from `/modules/builder`. Worked solutions and videos are paid and start hidden: the API leaves a hidden one out for everyone but admins, who see it marked "Hidden from students". Show or hide per paper or per question. The landing page keeps the solution claims, marked "coming soon".
 - **2026-12-10.** Every page is on the design system; the old dark theme (`--sw-*`, Fraunces, IBM Plex Mono) is deleted. shadcn's semantic colours are mapped onto the tokens, so Upload, the module builder and the edit dialog follow without per-page restyling. Upload shows Upload for admins in the app bar; Sign in is a quiet text button (students never need an account).
 - **2026-12-10.** Browse follows the DesktopBrowse board: search in the top bar, a fixed left column (qualification switch, subject list with pins, then filters), Continue card above the subject. Multiple-choice options are always clickable; without a stored answer the pick is shown and the hint points to the mark scheme.
 - **2026-12-10.** Modules: the storefront is `/modules` (search, All / Free / Owned and subject chips, generated covers); one module is `/modules?module=ID`, a link you can share, with each question on its own Question / Mark scheme / Solution tabs. A module not owned shows question 1 as a free preview and lists the rest. The builder moved to `/modules/builder` (admin) and keeps the old look until the admin pages are restyled.
@@ -38,6 +39,7 @@ Newest first. Add a line whenever a choice changes what is built.
 | Footer | `apps/web/components/ds/site-footer.tsx` |
 | Everything on one page | `/design-system` on the site (not linked, not indexed) |
 | Landing page | `apps/web/app/page.tsx`, sections in `apps/web/components/landing/` |
+| Admin | `apps/web/app/admin/`; shell and section nav in `apps/web/components/admin/admin-shell.tsx`, Hidden / Shown pill in `lock-status.tsx`, tables from `components/ui/table.tsx` |
 | Bottom sheet | `apps/web/components/ds/bottom-sheet.tsx`: shadcn `Sheet` in our tokens |
 | Browse | `apps/web/app/browse/browse-client.tsx`, pieces in `apps/web/components/browse/` |
 | Viewer | `apps/web/app/browse/paper/paper-client.tsx`, pieces in `apps/web/components/viewer/` |
@@ -150,7 +152,7 @@ The Cambridge risk is accepted with safeguards:
 - Full page / focus mode (mobile and desktop)
 - Aa sheet (text size, dark mode, figure handling) and figure tap-to-zoom
 - The By topic / By subject toggle (a Topic select on the subject page stands in for now)
-- Creator panel. The module builder, Upload and the edit dialog were restyled without a board, on the shadcn primitives in the tokens.
+- Creator panel. The admin pages (Overview, Uploads, Modules, Locked content) and the edit dialog were built without a board, on the shadcn primitives in the tokens.
 - Progress tracking (plain CRUD, later), annotation and markup (later)
 - Empty states, Teach mode
 

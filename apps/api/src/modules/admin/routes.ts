@@ -6,6 +6,7 @@
  *   /papers     parse and save a paper, delete one   (papers.ts)
  *   /questions  edit a question, set its video       (questions.ts)
  *   /modules    save, link a question, delete        (modules.ts)
+ *   /locks      show or hide solutions and videos    (locks.ts)
  */
 import express, { Router } from "express";
 
@@ -13,6 +14,7 @@ import type { Config } from "../../config.js";
 import type { Db } from "../../db.js";
 import { requireAdmin } from "../../http/auth.js";
 import { figureRoutes } from "./figures.js";
+import { lockRoutes } from "./locks.js";
 import { moduleAdminRoutes } from "./modules.js";
 import { paperRoutes } from "./papers.js";
 import { questionAdminRoutes } from "./questions.js";
@@ -31,6 +33,7 @@ export function adminRoutes(config: Config, db: Db | null): Router {
   router.use("/papers", paperRoutes(config, db));
   router.use("/questions", questionAdminRoutes(db));
   router.use("/modules", moduleAdminRoutes(db));
+  router.use("/locks", lockRoutes(db));
   router.use((_req, res) => void res.status(404).json({ error: "Not found" }));
   return router;
 }

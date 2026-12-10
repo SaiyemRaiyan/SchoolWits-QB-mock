@@ -220,7 +220,7 @@ export function questionAdminRoutes(db: Db): Router {
       [paperKey, number, videoId, videoUrl],
     );
     if (!rows[0]) throw new HttpError(404, "No such question");
-    res.json(toQuestion(rows[0]));
+    res.json(toQuestion(rows[0], { admin: true }));
   });
 
   return router;

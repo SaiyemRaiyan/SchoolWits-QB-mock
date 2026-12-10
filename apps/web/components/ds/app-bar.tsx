@@ -13,14 +13,14 @@ import { AccountMenu } from "./account-menu";
 const LINKS = [
   { href: "/browse", label: "Papers", adminOnly: false },
   { href: "/modules", label: "Modules", adminOnly: false },
-  { href: "/upload", label: "Upload", adminOnly: true },
+  { href: "/admin", label: "Admin", adminOnly: true },
 ];
 
 /**
  * The top bar of the app pages (DesktopBrowse board): logo, the page's
  * search in the middle, Papers and Modules. 72px on desktop. The landing
  * page keeps SiteNav with its call to action; inside the app there is
- * nothing to sell, so no button. Upload shows for admins; Sign in is
+ * nothing to sell, so no button. Admin shows for admins; Sign in is
  * quiet, since students never need an account.
  */
 export function AppBar({ search }: { search?: ReactNode }) {

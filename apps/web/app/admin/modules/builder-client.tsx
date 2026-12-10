@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { AdminGate } from "@/components/modules/admin-gate";
+import { AdminHeader } from "@/components/admin/admin-shell";
 import { ModuleBuilder } from "@/components/modules/module-builder";
 import {
   AlertDialog,
@@ -14,12 +14,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useAuth } from "@/hooks/use-auth";
 import { deleteModule, getAllModules, type Module } from "@/lib/api";
 
-/** Admin only, and still on the old theme until the admin pages are restyled. */
+/** Admin only; AdminShell gates it. */
 export function BuilderClient() {
-  const { admin } = useAuth();
   const [modules, setModules] = useState<Module[] | null>(null);
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
 
@@ -32,13 +30,12 @@ export function BuilderClient() {
   useEffect(refresh, [refresh]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 text-ink md:px-8 md:py-10">
-      <h1 className="mb-6 text-[32px] leading-tight font-bold text-ink">Module builder</h1>
-      {admin ? (
-        <ModuleBuilder modules={modules ?? []} onSaved={refresh} onDelete={setPendingDelete} />
-      ) : (
-        <AdminGate />
-      )}
+    <div className="max-w-6xl text-ink">
+      <AdminHeader
+        title="Modules"
+        description="Build a question pack from the bank, set its price, and edit a question's copy for that pack only."
+      />
+      <ModuleBuilder modules={modules ?? []} onSaved={refresh} onDelete={setPendingDelete} />
 
       <AlertDialog open={pendingDelete !== null} onOpenChange={(o) => !o && setPendingDelete(null)}>
         <AlertDialogContent>
@@ -62,6 +59,6 @@ export function BuilderClient() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </main>
+    </div>
   );
 }

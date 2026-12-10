@@ -242,6 +242,37 @@ describe.skipIf(!url)("admin routes", () => {
     expect((await as(admin).put("/api/admin/questions/video").send({ uid, videoId: "short" })).status).toBe(400);
   });
 
+  it("shows and hides videos per question and per paper; the public sees only shown ones", async () => {
+    const key = (await request(app).get("/api/papers")).body[0].paperKey;
+    const publicVideo = async () =>
+      (await request(app).get(`/api/questions?paperKey=${encodeURIComponent(key)}`)).body.find(
+        (q: { pk: number }) => q.pk === questionId,
+      ).videoUrl;
+    const adminVideo = async () =>
+      (await as(admin).get(`/api/questions?paperKey=${encodeURIComponent(key)}`)).body.find(
+        (q: { pk: number }) => q.pk === questionId,
+      ).videoUrl;
+    expect(await publicVideo()).toBe("");
+    expect(await adminVideo()).toBe("https://example.com/v");
+
+    const papers = (await as(admin).get("/api/admin/locks/papers")).body;
+    expect(papers[0]).toMatchObject({ paperKey: key, videos: 1, videosShown: 0 });
+    const number = (await as(admin).get(`/api/admin/locks/questions?paperKey=${encodeURIComponent(key)}`)).body.find(
+      (q: { hasVideo: boolean }) => q.hasVideo,
+    ).number;
+
+    expect((await as(admin).put("/api/admin/locks").send({ paperKey: key, numbers: [number], video: true })).body).toEqual({
+      updated: 1,
+    });
+    expect(await publicVideo()).toBe("https://example.com/v");
+    await as(admin).put("/api/admin/locks").send({ paperKey: key, video: false });
+    expect(await publicVideo()).toBe("");
+
+    expect((await as(admin).put("/api/admin/locks").send({ paperKey: key })).status).toBe(400);
+    expect((await as(admin).put("/api/admin/locks").send({ paperKey: "nope", video: true })).status).toBe(404);
+    expect((await as(student).get("/api/admin/locks/papers")).status).toBe(403);
+  });
+
   it("deletes a module, then a paper with its questions", async () => {
     expect((await as(admin).delete(`/api/admin/modules/${moduleId}`)).status).toBe(204);
     expect((await as(admin).delete(`/api/admin/modules/${moduleId}`)).status).toBe(404);

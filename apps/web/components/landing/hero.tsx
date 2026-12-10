@@ -32,7 +32,7 @@ export function Hero() {
             className="mt-6 max-w-[520px] text-lg leading-relaxed text-ink-muted"
           >
             Cambridge questions as clean text you can search, filter and read on any screen, with the mark
-            scheme and a worked solution one tap away.
+            scheme one tap away. Worked solutions are coming soon.
           </motion.p>
 
           <motion.div

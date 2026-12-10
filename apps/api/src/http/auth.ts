@@ -36,6 +36,17 @@ export async function callerOf(req: Request, res: Response, db: Db): Promise<Cal
   return caller;
 }
 
+/**
+ * Whether the caller is an admin, for routes that are public but show admins
+ * more. The answer differs by cookie, so the response must not be shared.
+ */
+export async function isAdmin(req: Request, res: Response, db: Db): Promise<boolean> {
+  res.set("Vary", "Cookie");
+  const admin = (await callerOf(req, res, db))?.roles.includes("admin") ?? false;
+  if (admin) res.set("Cache-Control", "private, no-store");
+  return admin;
+}
+
 export function requireUser(db: Db): RequestHandler {
   return async (req, res, next) => {
     if (await callerOf(req, res, db)) next();

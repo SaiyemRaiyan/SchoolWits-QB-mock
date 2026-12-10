@@ -39,7 +39,7 @@ export async function getModule(db: Db, id: number) {
 }
 
 /** A module's questions in its order, with the module's own edited copy applied. */
-export async function moduleQuestions(db: Db, id: number) {
+export async function moduleQuestions(db: Db, id: number, admin = false) {
   const { rows } = await db.query<QuestionRow & Record<string, unknown>>(
     `select ${QUESTION_COLUMNS("q")}, ${PAPER_COLUMNS("p")},
             mq.sort_order as mq_sort_order, mq.content_override as mq_override
@@ -51,8 +51,7 @@ export async function moduleQuestions(db: Db, id: number) {
     [id],
   );
   return rows.map((r) => ({
-    ...toQuestion(r),
-    content: r.mq_override ?? r.content ?? null,
+    ...toQuestion(r, { admin, content: r.mq_override ?? r.content }),
     hasOverride: r.mq_override != null,
     sortOrder: r.mq_sort_order as number,
   }));

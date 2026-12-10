@@ -40,10 +40,10 @@ const VIEWS: View[] = [
   },
   {
     n: "03",
-    label: "Worked solution",
+    label: "Worked solution · Coming soon",
     title: "Then see how it is done.",
-    body: "Step by step, from the data to the answer, and a video on the questions that need one.",
-    cta: { href: "/browse", label: "Try a worked solution" },
+    body: "Step by step, from the data to the answer, and a video on the questions that need one. Coming soon, with paid modules.",
+    cta: { href: "/modules", label: "See modules" },
     sheet: <SolutionSheet />,
     tone: "bg-brand border-brand text-white",
   },

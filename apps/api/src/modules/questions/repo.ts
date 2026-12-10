@@ -19,7 +19,7 @@ const SELECT = `select ${QUESTION_COLUMNS("q")}, ${PAPER_COLUMNS("p")}
   from questions q join papers p on p.id = q.paper_id`;
 
 /** Every filter given must match. No filter at all returns the whole bank. */
-export async function searchQuestions(db: Db, f: SearchFilters) {
+export async function searchQuestions(db: Db, f: SearchFilters, admin = false) {
   const where: string[] = [];
   const args: unknown[] = [];
   const add = (sql: string, value: unknown) => {
@@ -41,7 +41,7 @@ export async function searchQuestions(db: Db, f: SearchFilters) {
   const sql = `${SELECT}${where.length ? ` where ${where.join(" and ")}` : ""}
     order by p.paper_key collate "C", q.question_number, q.id`;
   const { rows } = await db.query<QuestionRow & Record<string, unknown>>(sql, args);
-  return rows.map(toQuestion);
+  return rows.map((r) => toQuestion(r, { admin }));
 }
 
 /** The papers of a subject with at least one question on a topic. */

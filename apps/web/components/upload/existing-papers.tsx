@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Paper } from "@/lib/api";
 
 type ExistingPapersProps = { papers: Paper[]; onDelete: (paperKey: string) => Promise<void> };
@@ -113,36 +114,49 @@ export function ExistingPapers({ papers, onDelete }: ExistingPapersProps) {
           No paper matches those filters.
         </p>
       ) : (
-        <ul className="grid gap-2 p-4 sm:px-6 sm:pb-6 md:grid-cols-2 2xl:grid-cols-3">
-          {shown.map((p) => (
-            <li
-              key={p.paperKey}
-              className="flex items-center gap-3 rounded-[12px] border border-line p-3"
-            >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-chip font-code text-xs font-semibold text-brand">
-                {p.subjectCode || p.paper + p.variant}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-code text-sm font-semibold">{p.label}</p>
-                <p className="truncate text-sm text-ink-muted">
-                  {p.subject} · Paper {p.paper} · Variant {p.variant} · {p.session} {p.year}
-                </p>
-              </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                aria-label={`Delete ${p.label}`}
-                onClick={() => {
-                  setError("");
-                  setPending(p);
-                }}
-              >
-                <Trash2 className="size-3.5" />
-                <span className="hidden sm:inline">Delete</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <div className="px-2 pb-4 sm:px-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Paper</TableHead>
+                <TableHead>Subject</TableHead>
+                <TableHead>Component</TableHead>
+                <TableHead>Session</TableHead>
+                <TableHead className="w-24 text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {shown.map((p) => (
+                <TableRow key={p.paperKey}>
+                  <TableCell className="font-code font-semibold text-ink">{p.label}</TableCell>
+                  <TableCell className="text-ink-muted">{p.subject}</TableCell>
+                  <TableCell className="text-ink-muted">
+                    Paper {p.paper} · Variant {p.variant}
+                  </TableCell>
+                  <TableCell className="text-ink-muted">
+                    {p.session} {p.year}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      aria-label={`Delete ${p.label}`}
+                      onClick={() => {
+                        setError("");
+                        setPending(p);
+                      }}
+                    >
+                      <Trash2 className="size-3.5" />
+                      <span className="hidden sm:inline">Delete</span>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       <AlertDialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>

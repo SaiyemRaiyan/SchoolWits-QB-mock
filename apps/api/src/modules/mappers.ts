@@ -30,6 +30,8 @@ export type QuestionRow = {
   content: unknown;
   video_id: string;
   video_url: string;
+  solution_visible: boolean;
+  video_visible: boolean;
   created_at: Date;
 };
 
@@ -52,7 +54,7 @@ export const PAPER_COLUMNS = (alias: string) =>
     .join(", ");
 
 export const QUESTION_COLUMNS = (alias: string) =>
-  ["id", "question_number", "kind", "topics", "marks", "ref", "q_text", "content", "video_id", "video_url", "created_at"]
+  ["id", "question_number", "kind", "topics", "marks", "ref", "q_text", "content", "video_id", "video_url", "solution_visible", "video_visible", "created_at"]
     .map((c) => `${alias}.${c}`)
     .join(", ");
 
@@ -71,10 +73,21 @@ export function toPaper(row: PaperRow) {
   };
 }
 
-/** A row from a join: question columns plain, paper columns as p_*. */
-export function toQuestion(row: QuestionRow & Record<string, unknown>) {
+/**
+ * A row from a join: question columns plain, paper columns as p_*.
+ *
+ * Worked solutions and videos are paid: unless `admin`, a hidden one is
+ * removed here, so no public route can send it. Pass `content` to map a
+ * module's edited copy instead of the question's own.
+ */
+export function toQuestion(
+  row: QuestionRow & Record<string, unknown>,
+  { admin = false, content = row.content }: { admin?: boolean; content?: unknown } = {},
+) {
   const p = paperFromPrefixed(row);
   const topics = row.topics || [];
+  const showSolution = admin || row.solution_visible;
+  const showVideo = admin || row.video_visible;
   return {
     pk: Number(row.id),
     uid: `${p.paper_key}::${row.question_number}`,
@@ -92,12 +105,23 @@ export function toQuestion(row: QuestionRow & Record<string, unknown>) {
     marks: row.marks,
     ref: row.ref,
     qText: row.q_text,
-    content: row.content ?? null,
-    videoId: row.video_id,
+    content: showSolution ? (content ?? null) : withoutSolution(content),
+    videoId: showVideo ? row.video_id : "",
     // video_url wins over video_id when both are set.
-    videoUrl: row.video_url || "",
+    videoUrl: showVideo ? row.video_url || "" : "",
+    solutionVisible: row.solution_visible,
+    videoVisible: row.video_visible,
     createdAt: row.created_at.getTime(),
   };
+}
+
+/** The content with its worked solution taken out; the mark scheme stays. */
+function withoutSolution(content: unknown): unknown {
+  if (!content || typeof content !== "object") return content ?? null;
+  const c = content as { answer?: Record<string, unknown> | null };
+  if (!c.answer || !("workedSolution" in c.answer)) return content;
+  const { workedSolution: _hidden, ...answer } = c.answer;
+  return { ...c, answer };
 }
 
 function paperFromPrefixed(row: Record<string, unknown>): PaperRow {

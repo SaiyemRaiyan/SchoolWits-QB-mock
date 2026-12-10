@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
 import { BrowseHome, ContinueCard } from "@/components/browse/browse-home";
 import { BrowseSearch } from "@/components/browse/browse-search";
@@ -52,6 +52,11 @@ export function BrowseClient() {
   const subjects = useMemo(() => groups?.flatMap((g) => g.subjects) ?? [], [groups]);
   const subject = subjects.find((s) => s.code === code);
   const subjectName = code ? (subjectNameByCode?.get(code) ?? "") : "";
+  // The tab and bookmark name for a subject page (/browse?code=5054).
+  const subjectTitle = subject ? `${subject.title} ${subject.code} past papers` : "";
+  useEffect(() => {
+    if (subjectTitle) document.title = `${subjectTitle} · School Wits`;
+  }, [subjectTitle]);
   const titleOf = useCallback((c: string) => subjects.find((s) => s.code === c)?.title ?? c, [subjects]);
 
   const subjectPapers = useMemo(() => (papers ?? []).filter((p) => p.subjectCode === code), [papers, code]);

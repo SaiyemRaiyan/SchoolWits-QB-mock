@@ -66,6 +66,14 @@ export function PaperClient() {
     [papers, meta?.subjectCode],
   );
 
+  // The tab and bookmark name: one static page serves every paper.
+  const pageTitle = meta && "label" in meta && subjectTitle
+    ? `${subjectTitle} ${meta.subjectCode} ${sessionLabel(meta)} ${paperName(meta)}`
+    : "";
+  useEffect(() => {
+    if (pageTitle) document.title = `${pageTitle} · School Wits`;
+  }, [pageTitle]);
+
   // Where you were, for the Continue card and Recent on Browse.
   const shownId = question?.id;
   useEffect(() => {

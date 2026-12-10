@@ -5,7 +5,7 @@ import { PressButton } from "@/components/ds/press-button";
 import { SiteNav } from "@/components/ds/site-nav";
 
 export const metadata: Metadata = {
-  title: "Design system · School Wits",
+  title: "Design system",
   robots: { index: false, follow: false },
 };
 

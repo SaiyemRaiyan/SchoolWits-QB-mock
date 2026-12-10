@@ -1,5 +1,6 @@
+import { SiteFooter } from "@/components/ds/site-footer";
 import { SiteNav } from "@/components/ds/site-nav";
-import { FinalCta, SiteFooter } from "@/components/landing/closing";
+import { FinalCta } from "@/components/landing/closing";
 import { Hero } from "@/components/landing/hero";
 import { LandingDataProvider } from "@/components/landing/landing-data";
 import { ModulesSection } from "@/components/landing/modules-section";

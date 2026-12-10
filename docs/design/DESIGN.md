@@ -30,6 +30,7 @@ Newest first. Add a line whenever a choice changes what is built.
 | Buttons | `apps/web/components/ds/press-button.tsx`: `PressButton`, `PressLink` (primary / secondary / quiet) |
 | Chips, codes | `apps/web/components/ds/chip.tsx` |
 | Top bar | `apps/web/components/ds/site-nav.tsx` |
+| Footer | `apps/web/components/ds/site-footer.tsx` |
 | Everything on one page | `/design-system` on the site (not linked, not indexed) |
 | Landing page | `apps/web/app/page.tsx`, sections in `apps/web/components/landing/` |
 
@@ -124,7 +125,8 @@ The Cambridge risk is accepted with safeguards:
 ## Built without a board
 
 - **Top bar** (`SiteNav`): logo, Browse, Modules, one primary action. Hairline rule when scrolled, no shadow. Mobile: menu button opening a list.
-- **Landing page**: (1) hero with kinetic headline, two-tap subject picker (qualification chip, then subject by code), live counts, and a CSS-3D stack of three exam sheets that fans out on scroll; (2) one statement pinned while its words fill in; (3) Question / Mark scheme / Worked solution cards stacking as you scroll; (4) subjects from the bank by code, with codes drifting behind; (5) modules with generated covers; (6) final call to action. Smooth scrolling (Lenis) and motion are off for anyone with reduced motion set.
+- **Footer** (`SiteFooter`): dark ink band closing every page: logo and one line, link columns, the wordmark set large, a bottom bar with the trademark note and Back to top.
+- **Landing page**: no small eyebrow labels above headings (removed at the owner's request). (1) hero with kinetic headline, two-tap subject picker (qualification chip, then subject by code), live counts, and a CSS-3D stack of three exam sheets that fans out on scroll; (2) one statement pinned while its words fill in; (3) Question / Mark scheme / Worked solution cards stacking as you scroll; (4) subjects from the bank by code, with codes drifting behind; (5) modules with generated covers; (6) final call to action. Smooth scrolling (Lenis) and motion are off for anyone with reduced motion set.
 
 ## Not designed yet
 

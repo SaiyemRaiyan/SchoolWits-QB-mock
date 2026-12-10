@@ -36,10 +36,9 @@ export function SubjectsSection() {
       )}
 
       <div className="relative mx-auto max-w-6xl px-4 md:px-6">
-        <p className="text-[13px] font-semibold tracking-wide text-brand uppercase">What we have</p>
         <KineticText
           text="Every subject, by its code."
-          className="mt-4 text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-ink md:text-6xl"
+          className="text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-ink md:text-6xl"
         />
         <Reveal>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">

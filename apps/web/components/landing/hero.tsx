@@ -16,16 +16,7 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 md:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pt-20 lg:pb-24">
         <div>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE_OUT }}
-            className="inline-flex h-8 items-center rounded-full bg-chip px-3 text-[13px] font-semibold text-brand"
-          >
-            Cambridge O Level · IGCSE · A Level
-          </motion.p>
-
-          <h1 className="mt-5 text-[44px] leading-[1.02] font-extrabold tracking-[-0.035em] text-ink sm:text-6xl lg:text-[72px]">
+          <h1 className="text-[44px] leading-[1.02] font-extrabold tracking-[-0.035em] text-ink sm:text-6xl lg:text-[72px]">
             <KineticText as="span" inView={false} delay={0.1} text="Every past paper." className="block" />
             <KineticText as="span" inView={false} delay={0.3} text="Every mark scheme." className="block" />
             <span className="relative inline-block">

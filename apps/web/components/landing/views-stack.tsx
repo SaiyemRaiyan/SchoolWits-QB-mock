@@ -3,7 +3,6 @@
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef, type ReactNode } from "react";
 
-import { Code } from "@/components/ds/chip";
 import { PressLink } from "@/components/ds/press-button";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +24,7 @@ const VIEWS: View[] = [
     n: "01",
     label: "Question",
     title: "Read the question, not a scan.",
-    body: "Clean text at a size you choose, with the figures where the paper puts them. Every part shows its marks, so you know how much to write.",
+    body: "Clean text with the figures where the paper puts them. Every part shows its marks, so you know how much to write.",
     cta: { href: "/browse", label: "Open a paper" },
     sheet: <QuestionSheet />,
     tone: "bg-page border-line",
@@ -34,7 +33,7 @@ const VIEWS: View[] = [
     n: "02",
     label: "Mark scheme",
     title: "Check every mark point.",
-    body: "The examiner's points, in Cambridge's own semicolon style, under the question they belong to. See exactly where the marks come from.",
+    body: "The examiner's mark points, under the question they belong to. See exactly where the marks come from.",
     cta: { href: "/browse", label: "See a mark scheme" },
     sheet: <MarkSchemeSheet />,
     tone: "bg-brand-tint border-chip-edge",
@@ -63,10 +62,9 @@ export function ViewsStack() {
   return (
     <section className="bg-page py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-4 md:px-6">
-        <p className="text-[13px] font-semibold tracking-wide text-brand uppercase">One question, three views</p>
         <KineticText
           text="Question, mark scheme, worked solution. One tap apart."
-          className="mt-4 max-w-3xl text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-ink md:text-6xl"
+          className="max-w-3xl text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-ink md:text-6xl"
         />
 
         <div ref={ref} className="mt-14 space-y-6 pb-[8vh]">
@@ -107,11 +105,7 @@ function Card({
         )}
       >
         <div>
-          <p className={cn("flex items-center gap-3 text-[15px] font-semibold", dark ? "text-white/80" : "text-brand")}>
-            <Code>{view.n}</Code>
-            <span>{view.label}</span>
-          </p>
-          <h3 className={cn("mt-4 text-3xl leading-tight font-extrabold tracking-[-0.025em] md:text-[44px]", dark ? "text-white" : "text-ink")}>
+          <h3 className={cn("text-3xl leading-tight font-extrabold tracking-[-0.025em] md:text-[44px]", dark ? "text-white" : "text-ink")}>
             {view.title}
           </h3>
           <p className={cn("mt-4 max-w-md text-lg leading-relaxed", dark ? "text-white/80" : "text-ink-muted")}>{view.body}</p>

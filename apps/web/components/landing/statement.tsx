@@ -6,7 +6,7 @@ import { useRef } from "react";
 import { PressLink } from "@/components/ds/press-button";
 
 const TEXT =
-  "Most past papers are scanned PDFs. Ours are text. So you can search every question, filter by paper, year and session, and read it at a comfortable size on any screen.";
+  "Every question here is text, not a scanned page. So you can search the whole bank, filter by paper, year and session, and read it on any screen.";
 
 /**
  * Section 2: one sentence, pinned while it is read. Each word fills in as
@@ -24,8 +24,7 @@ export function Statement() {
     <section ref={ref} className="relative h-[260vh] bg-brand-tint" aria-label="Why School Wits">
       <div className="sticky top-0 flex h-svh items-center">
         <div className="mx-auto max-w-5xl px-4 md:px-6">
-          <p className="text-[13px] font-semibold tracking-wide text-brand uppercase">Questions, not scans</p>
-          <p className="mt-5 text-[30px] leading-[1.18] font-bold tracking-[-0.02em] text-ink sm:text-5xl lg:text-[56px]">
+          <p className="text-[30px] leading-[1.18] font-bold tracking-[-0.02em] text-ink sm:text-5xl lg:text-[56px]">
             <span className="sr-only">{TEXT}</span>
             <span aria-hidden="true">
               {words.map((w, i) => (

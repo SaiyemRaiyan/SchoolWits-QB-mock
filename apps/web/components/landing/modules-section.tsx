@@ -26,15 +26,14 @@ export function ModulesSection() {
   return (
     <section ref={ref} className="overflow-hidden bg-ink py-24 text-white md:py-32">
       <div className="mx-auto max-w-6xl px-4 md:px-6">
-        <p className="text-[13px] font-semibold tracking-wide text-marker uppercase">Modules</p>
         <KineticText
           text="Topic packs, built from the bank."
-          className="mt-4 max-w-3xl text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] md:text-6xl"
+          className="max-w-3xl text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] md:text-6xl"
         />
         <Reveal>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-            Past papers stay free. Modules group questions by topic and add our own explanations, worked
-            solutions and videos.
+            Past papers stay free. Modules gather questions on one topic from many papers into a single
+            set to practise.
           </p>
         </Reveal>
       </div>

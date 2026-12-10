@@ -70,9 +70,11 @@
 }
 
 /* A part: its label in the margin, the text beside it, a rule above. */
+/* The margin is at least 2.75rem and grows for a long label like (c)(ii). */
 .question-body .qpart {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
+  grid-template-columns: minmax(2.75rem, max-content) minmax(0, 1fr);
+  column-gap: 12px;
   padding: 16px 0;
   border-top: 1px solid var(--line);
 }
@@ -96,6 +98,7 @@
 
 .question-body .pmark {
   font-weight: 700;
+  white-space: nowrap;
 }
 
 /* The mark: mono, in brackets, at the right edge like the printed paper. */
@@ -402,7 +405,8 @@
 
 .worked-solution .worked-solution-part {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
+  grid-template-columns: minmax(2.75rem, max-content) minmax(0, 1fr);
+  column-gap: 12px;
   grid-template-areas:
     "ref title"
     "ref body";
@@ -426,7 +430,7 @@
 .worked-solution .ws-ref {
   grid-area: ref;
   font-weight: 700;
-  word-break: break-word;
+  white-space: nowrap;
 }
 
 .worked-solution .ws-title {
@@ -456,7 +460,8 @@
 @media (max-width: 640px) {
   .question-body .qpart,
   .worked-solution .worked-solution-part {
-    grid-template-columns: 2.25rem minmax(0, 1fr);
+    grid-template-columns: minmax(2.25rem, max-content) minmax(0, 1fr);
+    column-gap: 8px;
   }
   .question-body .qpart > div {
     padding-right: 44px;
@@ -475,4 +480,19 @@
   .ms-row {
     grid-template-columns: minmax(0, 1fr) 4.75rem;
   }
+}
+
+/* A TikZ diagram the parser could not draw (data-error="diagram"). Loud on
+   purpose: it is a gap in the paper, not decoration. */
+[data-error="diagram"] {
+  display: block;
+  margin: 12px 0;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, transparent);
+  border: 2px dashed var(--bad);
+  border-radius: 12px;
 }

@@ -18,8 +18,8 @@ export function WarningsList({ warnings }: { warnings: ParseWarning[] }) {
     <section
       role={serious ? "alert" : "status"}
       className={cn(
-        "grid gap-3 rounded-[16px] border-l-[6px] p-5 text-ink",
-        serious ? "border-bad bg-bad/10" : "border-marker bg-marker/15",
+        "grid gap-3 rounded-[16px] p-5 text-ink",
+        serious ? "bg-bad/10" : "bg-marker/15",
       )}
     >
       <h2 className="flex items-center gap-2 text-lg font-bold">
@@ -28,7 +28,7 @@ export function WarningsList({ warnings }: { warnings: ParseWarning[] }) {
           ? "Check before saving: some of this will be wrong"
           : `${warnings.length} thing${warnings.length === 1 ? "" : "s"} to check`}
       </h2>
-      <ul className="grid max-h-64 gap-2 overflow-y-auto pr-1 text-[15px]">
+      <ul className="grid max-h-80 gap-3 overflow-y-auto pr-1 text-[15px] [scrollbar-color:var(--edge)_transparent] [scrollbar-width:thin]">
         {warnings.map((w, i) => (
           <li key={i} className="flex gap-2.5">
             <code className="h-fit shrink-0 rounded-md bg-page px-1.5 py-0.5 font-code text-[12px]">

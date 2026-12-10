@@ -167,15 +167,23 @@ const SYMBOLS: [RegExp, string][] = [
 
 
 /**
- * Environments that draw a picture from code. They cannot be shown in a
- * browser, and left alone their coordinates and options print as text, so
- * they are removed. `countDiagrams` lets the caller say so in a warning
- * rather than dropping them silently.
+ * Environments that draw a picture from code. Nothing draws them yet, and
+ * left alone their coordinates and options print as text. Each is swapped
+ * for a marker that inlineToHtml turns into a visible "not drawn" element,
+ * so a reviewer sees where a diagram belongs instead of it vanishing.
+ * `countDiagrams` lets the caller say so in a warning too.
  */
 const DIAGRAM_ENV = /\\begin\{(tikzpicture|pgfpicture|picture)\*?\}[\s\S]*?\\end\{\1\*?\}/g;
 
-export function stripDiagrams(src: string): string {
-  return src.replace(DIAGRAM_ENV, '');
+/** Survives every step of the conversion: no LaTeX or HTML specials in it. */
+const DIAGRAM_MARK = '\u27E6sw-diagram\u27E7';
+
+/** The element a diagram becomes. A data attribute, not a CSS class: the
+    site's stylesheet decides how an unrendered diagram looks. */
+const DIAGRAM_HTML = '<span data-error="diagram">TikZ diagram: not drawn yet</span>';
+
+export function markDiagrams(src: string): string {
+  return src.replace(DIAGRAM_ENV, ` ${DIAGRAM_MARK} `);
 }
 
 export function countDiagrams(src: string): number {
@@ -219,7 +227,7 @@ function listsToHtml(src: string): string {
  * handled real paragraph boundaries (blank lines).
  */
 export function inlineToHtml(src: string): string {
-  const { text, slots } = protectMath(stripDiagrams(src));
+  const { text, slots } = protectMath(markDiagrams(src));
   let out = listsToHtml(escapeHtml(text));
 
   // Structural: line breaks before anything else consumes the backslashes.
@@ -282,5 +290,6 @@ export function inlineToHtml(src: string): string {
   out = out.replace(/[{}]/g, '');
 
   out = out.replace(/[ \t]{2,}/g, ' ').trim();
+  out = out.split(DIAGRAM_MARK).join(DIAGRAM_HTML);
   return restoreMath(out, slots);
 }

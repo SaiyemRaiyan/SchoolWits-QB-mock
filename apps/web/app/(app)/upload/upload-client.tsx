@@ -268,7 +268,8 @@ function UploadWorkspace() {
             hint="Figures are cut from the source PDF, or matched by filename, and uploaded before the final parse."
             done={Boolean(qp)}
           >
-            <div className="grid gap-3 sm:grid-cols-2">
+            {/* Stacked: the column is too narrow for two boxes side by side. */}
+            <div className="grid gap-3">
               <div className="grid gap-2">
                 <Dropzone
                   id="tex-q"

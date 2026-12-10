@@ -88,9 +88,9 @@ describe('inlineToHtml — things that used to leak onto the page', () => {
     expect(inlineToHtml('\\begin{enumerate}\\item a')).toBe('<ol><li>a</li></ol>');
   });
 
-  it('removes a tikzpicture entirely, coordinates and all', () => {
+  it('shows a tikzpicture as a "not drawn" marker, with none of its code', () => {
     const out = inlineToHtml('before \\begin{tikzpicture}[scale=0.7]\\draw (0,0) -- (1,1);\\end{tikzpicture} after');
-    expect(out).toBe('before after');
+    expect(out).toBe('before <span data-error="diagram">TikZ diagram: not drawn yet</span> after');
     expect(countDiagrams('a \\begin{tikzpicture}x\\end{tikzpicture} b \\begin{tikzpicture}y\\end{tikzpicture}')).toBe(2);
   });
 });

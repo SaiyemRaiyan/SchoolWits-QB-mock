@@ -58,7 +58,7 @@ export function Dropzone({
         if (!disabled) onFiles(e.dataTransfer.files);
       }}
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-1.5 rounded-[12px] border-2 border-dashed p-5 text-center text-ink transition-colors",
+        "flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-[12px] border-2 border-dashed p-5 text-center text-ink transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
         over ? "border-solid border-brand bg-brand-tint" : filled ? "border-solid border-ok bg-ok/5" : "border-edge hover:bg-chip",
         disabled && "pointer-events-none opacity-50",

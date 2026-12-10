@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>School Wits switch paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1B1530; font-family: 'Inter', system-ui, sans-serif; overflow: hidden">
+
+  <div style="height: 64px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid #E3DEF2">
+    <a href="Browse.dc.html" aria-label="Back to browse" style="width: 48px; height: 48px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: {{primary}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <button onClick="{{ openSheet }}" aria-label="Switch paper" style="flex: 1; min-width: 0; height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: #1B1530">
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 16px; line-height: 24px; font-weight: 600">{{ titleLine }}</div>
+        <div style="font-size: 14px; line-height: 16px; color: #5F5878">{{ subLine }}</div>
+      </div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{primary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <button aria-label="Text size and theme" style="width: 48px; height: 48px; border: 0; background: transparent; border-radius: 8px; font-size: 18px; font-weight: 600; color: {{primary}}">Aa</button>
+  </div>
+
+  <div style="height: 56px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 8px; background: #F5F2FD; font-size: 16px; font-weight: 600">Question 1 of 23</div>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 24px">
+    <sc-if value="{{ onStart }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Question 1</h1>
+        <div style="height: 32px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; background: #FFC933; font-size: 14px; line-height: 32px; font-weight: 600">4 marks</div>
+      </div>
+      <p style="margin: 24px 0 16px; font-size: 20px; line-height: 32px">Work out.</p>
+      <div style="display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #E3DEF2; font-size: 20px; line-height: 32px"><span style="width: 32px; font-weight: 700; color: {{primary}}">(a)</span><span style="flex: 1">6 − 2 × (0)</span><span style="font-size: 16px; color: #5F5878">[1]</span></div>
+      <div style="display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #E3DEF2; border-bottom: 1px solid #E3DEF2; font-size: 20px; line-height: 32px"><span style="width: 32px; font-weight: 700; color: {{primary}}">(b)</span><span style="flex: 1">80 × 0.2</span><span style="font-size: 16px; color: #5F5878">[1]</span></div>
+    </sc-if>
+    <sc-if value="{{ notStart }}" hint-placeholder-val="{{ false }}">
+      <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Question 1</h1>
+      <div style="margin-top: 24px; padding: 24px; border: 1px dashed #B9B0DC; border-radius: 8px; font-size: 16px; line-height: 24px; color: #5F5878">[Question 1 of {{ code }}]</div>
+    </sc-if>
+  </div>
+
+  <div style="flex-shrink: 0; box-sizing: border-box; padding: 16px; border-top: 1px solid #E3DEF2">
+    <div style="display: flex; padding: 8px; border-radius: 16px; background: #F3F0FC">
+      <button style="flex: 1; height: 48px; border: 0; border-radius: 8px; background: {{primary}}; color: #FFFFFF; font-size: 16px; font-weight: 600">Question</button>
+      <button style="flex: 1; height: 48px; border: 0; border-radius: 8px; background: transparent; color: {{primary}}; font-size: 16px; font-weight: 600">Mark scheme</button>
+      <button style="flex: 1; height: 48px; border: 0; border-radius: 8px; background: transparent; color: {{primary}}; font-size: 16px; font-weight: 600">Solution</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: flex-end">
+      <button onClick="{{ closeSheet }}" aria-label="Close without switching" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; border: 0; padding: 0; background: rgba(27, 21, 48, 0.48)"></button>
+      <div style="position: relative; box-sizing: border-box; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; background: #FFFFFF">
+
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0 24px">
+          <h2 style="margin: 0; font-size: 20px; line-height: 32px; font-weight: 700">Switch paper</h2>
+          <button onClick="{{ closeSheet }}" aria-label="Close" style="width: 48px; height: 48px; border: 0; background: transparent; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: {{primary}}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 16px; margin: 8px 24px 0; padding: 8px 0 8px 16px; border-radius: 8px; background: #F5F2FD">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F5878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          <div style="flex: 1; min-width: 0">
+            <div style="font-size: 14px; line-height: 16px; color: #5F5878">Subject</div>
+            <div style="font-size: 16px; line-height: 24px; font-weight: 600">Mathematics D 4024 · O Level</div>
+          </div>
+          <a href="Browse.dc.html" style="height: 48px; display: flex; align-items: center; padding: 0 16px; text-decoration: none; font-size: 14px; font-weight: 600; color: {{primary}}">Change</a>
+        </div>
+
+        <div style="box-sizing: border-box; padding: 16px 24px 8px; display: flex; flex-direction: column; gap: 16px">
+          <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="4">
+            <div>
+              <div style="margin-bottom: 8px; font-size: 16px; line-height: 24px; font-weight: 600">{{ sec.title }}</div>
+              <div style="display: flex; gap: 8px">
+                <sc-for list="{{ sec.pills }}" as="pill" hint-placeholder-count="3">
+                  <button onClick="{{ pill.pick }}" disabled="{{ pill.disabled }}" aria-pressed="{{ pill.selected }}" style="flex: 1; height: 48px; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; background: {{ pill.bg }}; color: {{ pill.fg }}; opacity: {{ pill.opacity }}">{{ pill.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 14px; line-height: 24px; color: #5F5878">{{ note }}</div>
+          </sc-if>
+        </div>
+
+        <div style="box-sizing: border-box; padding: 16px 24px 24px; border-top: 1px solid #E3DEF2">
+          <button onClick="{{ openDraft }}" disabled="{{ sameAsCurrent }}" style="width: 100%; height: 48px; border: 0; border-radius: 8px; background: {{primary}}; color: #FFFFFF; font-size: 16px; font-weight: 600; opacity: {{ openOpacity }}">{{ openLabel }}</button>
+        </div>
+
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"primary":{"editor":"color","default":"#5B34D6","options":["#5B34D6","#6D44E8","#4B2BB8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const start = { year: '2025', session: 'M/J', paper: '1', variant: '2' };
+    this.state = { current: start, draft: { ...start }, sheet: true, note: '' };
+  }
+  variantsFor(session) {
+    return session === 'F/M' ? ['2'] : ['1', '2', '3'];
+  }
+  code(p) {
+    return '4024/' + p.paper + p.variant + '/' + p.session + '/' + p.year.slice(2);
+  }
+  pick(key, value) {
+    const d = { ...this.state.draft, [key]: value };
+    let note = '';
+    const ok = this.variantsFor(d.session);
+    if (ok.indexOf(d.variant) === -1) {
+      note = 'Variant ' + d.variant + ' doesn’t exist for ' + d.session + ', so it switched to Variant ' + ok[0] + '.';
+      d.variant = ok[0];
+    }
+    this.setState({ draft: d, note });
+  }
+  renderVals() {
+    const primary = this.props.primary ?? '#5B34D6';
+    const { current, draft, sheet, note } = this.state;
+    const okVariants = this.variantsFor(draft.session);
+    const facets = [
+      { key: 'year', title: 'Year', values: ['2025', '2024', '2023'], label: (v) => v },
+      { key: 'session', title: 'Session', values: ['F/M', 'M/J', 'O/N'], label: (v) => v },
+      { key: 'paper', title: 'Paper', values: ['1', '2'], label: (v) => 'Paper ' + v },
+      { key: 'variant', title: 'Variant', values: ['1', '2', '3'], label: (v) => v }
+    ];
+    const sections = facets.map((f) => ({
+      title: f.title,
+      pills: f.values.map((v) => {
+        const sel = draft[f.key] === v;
+        const off = f.key === 'variant' && okVariants.indexOf(v) === -1;
+        return {
+          label: f.label(v),
+          selected: sel,
+          disabled: off,
+          opacity: off ? 0.4 : 1,
+          bg: sel ? primary : '#F3F0FC',
+          fg: sel ? '#FFFFFF' : primary,
+          pick: () => this.pick(f.key, v)
+        };
+      })
+    }));
+    const same = ['year', 'session', 'paper', 'variant'].every((k) => draft[k] === current[k]);
+    const isStart = current.year === '2025' && current.session === 'M/J' && current.paper === '1' && current.variant === '2';
+    return {
+      primary,
+      sections,
+      note,
+      hasNote: !!note,
+      sheetOpen: sheet,
+      code: this.code(current),
+      titleLine: 'Maths D · ' + current.session + ' ' + current.year,
+      subLine: 'Paper ' + current.paper + ' · Variant ' + current.variant,
+      onStart: isStart,
+      notStart: !isStart,
+      sameAsCurrent: same,
+      openOpacity: same ? 0.4 : 1,
+      openLabel: same ? 'You’re on this paper' : 'Open ' + this.code(draft),
+      openSheet: () => this.setState({ sheet: true, draft: { ...current }, note: '' }),
+      closeSheet: () => this.setState({ sheet: false }),
+      openDraft: () => this.setState({ current: { ...draft }, sheet: false, note: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

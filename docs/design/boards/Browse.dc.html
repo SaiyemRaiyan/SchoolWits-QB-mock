@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>School Wits mobile browse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+input::placeholder{color:#5F5878}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1B1530; font-family: 'Inter', system-ui, sans-serif; overflow: hidden">
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="height: 64px; flex-shrink: 0; display: flex; align-items: center; padding: 0 24px">
+      <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Papers</h1>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isPick }}" hint-placeholder-val="{{ false }}">
+    <div style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 8px">
+      <button onClick="{{ goHome }}" aria-label="Back" style="width: 48px; height: 48px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; justify-content: center; color: {{primary}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <h1 style="margin: 0; font-size: 20px; line-height: 32px; font-weight: 700">All subjects</h1>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isSubject }}" hint-placeholder-val="{{ false }}">
+    <div style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-bottom: 1px solid #E3DEF2">
+      <button onClick="{{ goHome }}" aria-label="Back" style="width: 48px; height: 48px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; justify-content: center; color: {{primary}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 18px; line-height: 24px; font-weight: 700">{{ subjName }} {{ subjCode }}</div>
+        <div style="font-size: 14px; line-height: 16px; color: #5F5878">{{ subjQual }}</div>
+      </div>
+      <button onClick="{{ togglePin }}" aria-pressed="{{ isPinned }}" style="height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; font-size: 14px; font-weight: 600; border: 1px solid {{ pinBorder }}; background: {{ pinBg }}; color: {{ pinFg }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M8 3h8l-1 7 3 4H6l3-4z"></path></svg>
+        <span>{{ pinLabel }}</span>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showSearch }}" hint-placeholder-val="{{ true }}">
+    <div style="flex-shrink: 0; padding: 0 16px 8px">
+      <label style="display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid #CFC8E8; border-radius: 8px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F5878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <input type="text" value="{{ query }}" onChange="{{ onSearch }}" aria-label="Search subject or paper code" placeholder="Subject or code, e.g. 5054" style="flex: 1; min-width: 0; height: 24px; border: 0; outline: 0; padding: 0; background: transparent; font-size: 16px; color: #1B1530">
+      </label>
+    </div>
+  </sc-if>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding-bottom: 24px">
+
+    <sc-if value="{{ isSearching }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ hasPaperHit }}" hint-placeholder-val="{{ false }}">
+        <a href="Main.dc.html" style="display: flex; align-items: center; gap: 16px; min-height: 64px; box-sizing: border-box; padding: 8px 24px; border-bottom: 1px solid #E3DEF2; text-decoration: none; color: #1B1530">
+          <div style="flex: 1"><div style="font-size: 16px; line-height: 24px; font-weight: 600">Open paper {{ paperHit }}</div><div style="font-size: 14px; line-height: 24px; color: #5F5878">Jump straight to this paper</div></div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{primary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </sc-if>
+      <sc-for list="{{ hits }}" as="h" hint-placeholder-count="3">
+        <button onClick="{{ h.open }}" style="width: 100%; min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 8px 24px; border: 0; border-bottom: 1px solid #E3DEF2; background: transparent; text-align: left; color: #1B1530">
+          <div style="flex: 1"><div style="font-size: 16px; line-height: 24px; font-weight: 600">{{ h.name }} {{ h.code }}</div><div style="font-size: 14px; line-height: 24px; color: #5F5878">{{ h.qual }}</div></div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{primary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </sc-for>
+      <sc-if value="{{ noHits }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 24px; font-size: 16px; line-height: 24px; color: #5F5878">No subject or paper matches “{{ query }}”. Try a code like 0625 or a name like Chemistry.</div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{ homeBody }}" hint-placeholder-val="{{ true }}">
+      <div style="padding: 16px 24px 8px; font-size: 16px; line-height: 24px; font-weight: 700">Continue</div>
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 16px; margin: 0 16px; padding: 16px; border-radius: 16px; background: #F5F2FD; text-decoration: none; color: #1B1530">
+        <div style="flex: 1; min-width: 0">
+          <div style="font-size: 16px; line-height: 24px; font-weight: 600">Mathematics D 4024</div>
+          <div style="font-size: 14px; line-height: 24px; color: #5F5878">M/J 2025 · Paper 1 · Variant 2</div>
+          <div style="margin-top: 8px; font-size: 14px; line-height: 24px; font-weight: 600; color: {{primary}}">Question 7 of 23</div>
+        </div>
+        <div style="width: 48px; height: 48px; border-radius: 24px; background: {{primary}}; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+      </a>
+
+      <div style="padding: 24px 24px 8px; font-size: 16px; line-height: 24px; font-weight: 700">Your subjects</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px">
+        <sc-for list="{{ pinnedChips }}" as="p" hint-placeholder-count="2">
+          <button onClick="{{ p.open }}" style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 0; border-radius: 24px; background: #F3F0FC; font-size: 16px; font-weight: 600; color: {{primary}}"><span>{{ p.name }}</span><span style="font-weight: 400">{{ p.code }}</span></button>
+        </sc-for>
+        <button onClick="{{ goPick }}" style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px dashed #B9B0DC; border-radius: 24px; background: #FFFFFF; font-size: 16px; font-weight: 600; color: {{primary}}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>All subjects</span>
+        </button>
+      </div>
+      <sc-if value="{{ noPins }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 8px 24px 0; font-size: 14px; line-height: 24px; color: #5F5878">Pin a subject from its page to keep it here.</div>
+      </sc-if>
+
+      <div style="padding: 24px 24px 8px; font-size: 16px; line-height: 24px; font-weight: 700">Recent</div>
+      <sc-for list="{{ recent }}" as="r" hint-placeholder-count="3">
+        <a href="Main.dc.html" style="display: flex; align-items: center; gap: 16px; min-height: 64px; box-sizing: border-box; padding: 8px 24px; border-top: 1px solid #E3DEF2; text-decoration: none; color: #1B1530">
+          <div style="flex: 1; min-width: 0"><div style="font-size: 16px; line-height: 24px; font-weight: 600">{{ r.title }}</div><div style="font-size: 14px; line-height: 24px; color: #5F5878">{{ r.sub }}</div></div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{primary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ pickBody }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 8px; padding: 8px 16px 16px">
+        <sc-for list="{{ qualChips }}" as="q" hint-placeholder-count="3">
+          <button onClick="{{ q.pick }}" aria-pressed="{{ q.selected }}" style="flex: 1; height: 48px; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; background: {{ q.bg }}; color: {{ q.fg }}">{{ q.label }}</button>
+        </sc-for>
+      </div>
+      <sc-for list="{{ subjectRows }}" as="s" hint-placeholder-count="4">
+        <button onClick="{{ s.open }}" style="width: 100%; min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 8px 24px; border: 0; border-top: 1px solid #E3DEF2; background: transparent; text-align: left; color: #1B1530">
+          <div style="flex: 1; font-size: 16px; line-height: 24px; font-weight: 600">{{ s.name }}</div>
+          <sc-if value="{{ s.pinned }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: {{primary}}">Pinned</span></sc-if>
+          <span style="width: 48px; font-size: 16px; color: #5F5878; text-align: right">{{ s.code }}</span>
+        </button>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ isSubject }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 8px; padding: 16px 16px 0; overflow-x: auto; white-space: nowrap">
+        <sc-for list="{{ yearChips }}" as="c" hint-placeholder-count="4">
+          <button onClick="{{ c.pick }}" aria-pressed="{{ c.selected }}" style="flex-shrink: 0; height: 40px; padding: 0 16px; border: 0; border-radius: 20px; font-size: 14px; font-weight: 600; background: {{ c.bg }}; color: {{ c.fg }}">{{ c.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px; padding: 8px 16px 0; overflow-x: auto; white-space: nowrap">
+        <sc-for list="{{ sessionChips }}" as="c" hint-placeholder-count="4">
+          <button onClick="{{ c.pick }}" aria-pressed="{{ c.selected }}" style="flex-shrink: 0; height: 40px; padding: 0 16px; border: 0; border-radius: 20px; font-size: 14px; font-weight: 600; background: {{ c.bg }}; color: {{ c.fg }}">{{ c.label }}</button>
+        </sc-for>
+      </div>
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+        <div style="padding: 24px 24px 8px; font-size: 16px; line-height: 24px; font-weight: 700">{{ g.title }}</div>
+        <sc-for list="{{ g.papers }}" as="p" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 64px; box-sizing: border-box; padding: 8px 24px; border-top: 1px solid #E3DEF2">
+            <div style="flex: 1; font-size: 16px; line-height: 24px; font-weight: 600">Paper {{ p.paper }}</div>
+            <sc-for list="{{ p.variants }}" as="v" hint-placeholder-count="3">
+              <a href="Main.dc.html" aria-label="Open variant {{ v }}" style="width: 48px; height: 48px; border-radius: 8px; background: #F3F0FC; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; font-weight: 600; color: {{primary}}">{{ v }}</a>
+            </sc-for>
+          </div>
+        </sc-for>
+      </sc-for>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"primary":{"editor":"color","default":"#5B34D6","options":["#5B34D6","#6D44E8","#4B2BB8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'home', qual: 'O Level', subject: null, pinned: ['5054', '4024'], query: '', year: null, session: null };
+  }
+  subjects() {
+    return [
+      { name: 'Mathematics D', code: '4024', qual: 'O Level' },
+      { name: 'Physics', code: '5054', qual: 'O Level' },
+      { name: 'Chemistry', code: '5070', qual: 'O Level' },
+      { name: 'Biology', code: '5090', qual: 'O Level' },
+      { name: 'Mathematics', code: '0580', qual: 'IGCSE' },
+      { name: 'Physics', code: '0625', qual: 'IGCSE' },
+      { name: 'Chemistry', code: '0620', qual: 'IGCSE' },
+      { name: 'Biology', code: '0610', qual: 'IGCSE' },
+      { name: 'Mathematics', code: '9709', qual: 'A Level' },
+      { name: 'Physics', code: '9702', qual: 'A Level' },
+      { name: 'Chemistry', code: '9701', qual: 'A Level' },
+      { name: 'Biology', code: '9700', qual: 'A Level' }
+    ];
+  }
+  chip(sel, primary) {
+    return { bg: sel ? primary : '#F3F0FC', fg: sel ? '#FFFFFF' : primary };
+  }
+  renderVals() {
+    const primary = this.props.primary ?? '#5B34D6';
+    const s = this.state;
+    const all = this.subjects();
+    const find = (code) => all.find((x) => x.code === code);
+    const openSubject = (code) => () => this.setState({ screen: 'subject', subject: code, query: '', year: null, session: null });
+
+    const q = s.query.trim().toLowerCase();
+    const isSearching = q.length > 0 && s.screen !== 'subject';
+    const paperMatch = q.match(/^(\d{4})\/?(\d)(\d)/);
+    const hasPaperHit = !!(paperMatch && find(paperMatch[1]));
+    const hits = isSearching ? all.filter((x) => x.code.indexOf(q) === 0 || x.name.toLowerCase().indexOf(q) !== -1 || (q.length >= 4 && q.indexOf(x.code) === 0)).map((x) => ({ ...x, open: openSubject(x.code) })) : [];
+
+    const pinnedChips = s.pinned.map(find).filter(Boolean).map((x) => ({ name: x.name, code: x.code, open: openSubject(x.code) }));
+    const recent = [
+      { title: 'Physics 5054 · O/N 2024', sub: 'Paper 2 · Variant 1' },
+      { title: 'Mathematics D 4024 · O/N 2024', sub: 'Paper 2 · Variant 2' },
+      { title: 'Physics 5054 · M/J 2024', sub: 'Paper 1 · Variant 3' }
+    ];
+
+    const qualChips = ['O Level', 'IGCSE', 'A Level'].map((label) => ({ label, selected: s.qual === label, ...this.chip(s.qual === label, primary), pick: () => this.setState({ qual: label }) }));
+    const subjectRows = all.filter((x) => x.qual === s.qual).map((x) => ({ ...x, pinned: s.pinned.indexOf(x.code) !== -1, open: openSubject(x.code) }));
+
+    const subj = s.subject ? find(s.subject) : null;
+    const isPinned = !!subj && s.pinned.indexOf(subj.code) !== -1;
+    let groups = [];
+    let yearChips = [];
+    let sessionChips = [];
+    if (subj) {
+      const papers = subj.qual === 'O Level' ? ['1', '2'] : subj.qual === 'IGCSE' ? ['2', '4'] : ['1', '2', '4'];
+      const sessions = subj.qual === 'O Level' ? ['O/N', 'M/J'] : ['O/N', 'M/J', 'F/M'];
+      const years = ['2025', '2024', '2023'];
+      years.forEach((y) => {
+        if (s.year && s.year !== y) return;
+        sessions.forEach((se) => {
+          if (s.session && s.session !== se) return;
+          if (y === '2025' && se === 'O/N') return;
+          groups.push({
+            title: se + ' ' + y,
+            papers: papers.map((p) => ({ paper: p, variants: se === 'F/M' ? [p + '2'] : [p + '1', p + '2', p + '3'] }))
+          });
+        });
+      });
+      yearChips = [null].concat(years).map((v) => ({ label: v || 'All years', selected: s.year === v, ...this.chip(s.year === v, primary), pick: () => this.setState({ year: v }) }));
+      sessionChips = [null].concat(sessions).map((v) => ({ label: v || 'All sessions', selected: s.session === v, ...this.chip(s.session === v, primary), pick: () => this.setState({ session: v }) }));
+    }
+
+    return {
+      primary,
+      isHome: s.screen === 'home',
+      isPick: s.screen === 'pick',
+      isSubject: s.screen === 'subject',
+      showSearch: s.screen !== 'subject',
+      query: s.query,
+      onSearch: (e) => this.setState({ query: e.target.value }),
+      isSearching,
+      hasPaperHit,
+      paperHit: hasPaperHit ? paperMatch[1] + '/' + paperMatch[2] + paperMatch[3] : '',
+      hits,
+      noHits: isSearching && !hasPaperHit && hits.length === 0,
+      homeBody: s.screen === 'home' && !isSearching,
+      pickBody: s.screen === 'pick' && !isSearching,
+      pinnedChips,
+      noPins: pinnedChips.length === 0,
+      recent,
+      qualChips,
+      subjectRows,
+      subjName: subj ? subj.name : '',
+      subjCode: subj ? subj.code : '',
+      subjQual: subj ? subj.qual : '',
+      isPinned,
+      pinLabel: isPinned ? 'Pinned' : 'Pin',
+      pinBg: isPinned ? primary : '#FFFFFF',
+      pinFg: isPinned ? '#FFFFFF' : primary,
+      pinBorder: primary,
+      togglePin: () => this.setState({ pinned: isPinned ? s.pinned.filter((c) => c !== subj.code) : s.pinned.concat(subj.code) }),
+      groups,
+      yearChips,
+      sessionChips,
+      goHome: () => this.setState({ screen: 'home', query: '' }),
+      goPick: () => this.setState({ screen: 'pick', query: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>School Wits modules desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+input::placeholder{color:#5F5878}
+.press{transition:transform .08s ease}
+.press:active{transform:translateY(4px);box-shadow:0 0 0 transparent !important}
+.cover{transition:transform .15s ease}
+.card:hover .cover{transform:translateY(-4px)}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1B1530; font-family: 'Inter', system-ui, sans-serif">
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; min-height: 72px; box-sizing: border-box; padding: 16px 24px; border-bottom: 1px solid #E3DEF2">
+    <a href="DesktopBrowse.dc.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #1B1530">
+      <span style="width: 32px; height: 32px; border-radius: 8px; background: #5B34D6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">S</span>
+      <span style="font-size: 16px; font-weight: 700">School Wits</span>
+    </a>
+    <div style="margin-left: auto; display: flex; gap: 24px; font-size: 14px; font-weight: 600">
+      <a href="DesktopBrowse.dc.html" style="text-decoration: none; color: #5F5878">Papers</a>
+      <span style="color: #5B34D6">Modules</span>
+    </div>
+  </div>
+
+  <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 40px 40px 64px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+      <div>
+        <h1 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 700">Modules</h1>
+        <p style="margin: 8px 0 0; max-width: 560px; font-size: 17px; line-height: 28px; color: #5F5878">Past paper questions grouped by topic across years, with mark schemes and worked solutions.</p>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; width: 360px; max-width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid #CFC8E8; border-radius: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <input type="text" value="{{ query }}" onChange="{{ onSearch }}" aria-label="Search modules" placeholder="Search topics, e.g. electricity" style="flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; background: transparent; font-size: 15px; color: #1B1530">
+      </label>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; padding-bottom: 16px; border-bottom: 1px solid #E3DEF2">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+          <button onClick="{{ c.pick }}" aria-pressed="{{ c.sel }}" style="height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; font-weight: 600; border: 1px solid {{ c.border }}; background: {{ c.bg }}; color: {{ c.fg }}">{{ c.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <span style="font-size: 14px; color: #5F5878">{{ countLabel }}</span>
+        <div style="display: flex; padding: 4px; border-radius: 10px; background: #F3F0FC">
+          <sc-for list="{{ views }}" as="t" hint-placeholder-count="2">
+            <button onClick="{{ t.pick }}" aria-pressed="{{ t.sel }}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="1">
+      <section style="margin-top: 32px">
+        <sc-if value="{{ g.showTitle }}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 16px; font-size: 20px; line-height: 28px; font-weight: 700">{{ g.title }}</h2>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 40px 28px">
+          <sc-for list="{{ g.items }}" as="m" hint-placeholder-count="8">
+            <div class="card" style="display: flex; flex-direction: column">
+              <div class="cover" style="position: relative; aspect-ratio: 16 / 10; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 18px; border-radius: 16px; background: {{ m.tint }}">
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: #5B34D6">{{ m.code }} · {{ m.qual }}</span>
+                  <span style="height: 26px; box-sizing: border-box; padding: 0 10px; border-radius: 13px; background: #FFFFFF; font-size: 12px; line-height: 26px; font-weight: 700; color: {{ m.priceFg }}">{{ m.priceLabel }}</span>
+                </div>
+                <div style="font-size: 26px; line-height: 32px; font-weight: 700; color: #1B1530">{{ m.title }}</div>
+              </div>
+              <div style="margin-top: 14px; font-size: 17px; line-height: 24px; font-weight: 700">{{ m.title }}</div>
+              <div style="margin-top: 2px; font-size: 14px; line-height: 22px; color: #5F5878">{{ m.subject }} {{ m.code }} · {{ m.q }} questions · {{ m.years }}</div>
+              <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px">
+                <a href="Desktop.dc.html" class="press" style="height: 44px; padding: 0 20px; border-radius: 12px; display: flex; align-items: center; text-decoration: none; font-size: 15px; font-weight: 700; background: {{ m.ctaBg }}; color: {{ m.ctaFg }}; box-shadow: {{ m.ctaShadow }}">{{ m.cta }}</a>
+                <sc-if value="{{ m.paid }}" hint-placeholder-val="{{ false }}">
+                  <a href="Desktop.dc.html" style="text-decoration: none; font-size: 14px; font-weight: 600; color: #5B34D6">Try 3 free</a>
+                </sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top: 32px; padding: 32px; border: 1px dashed #B9B0DC; border-radius: 12px; font-size: 16px; color: #5F5878">No modules match. Try another topic or clear the filters.</div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { query: '', filter: 'all', view: 'topic' };
+  }
+  modules() {
+    const m = (id, title, subject, code, qual, q, years, price, owned) => ({ id, title, subject, code, qual, q, years, price, owned });
+    return [
+      m('elec', 'Electricity', 'Physics', '5054', 'O Level', 42, '2018–2025', 0, false),
+      m('enz', 'Enzymes', 'Biology', '5090', 'O Level', 28, '2018–2025', 0, false),
+      m('org', 'Organic chemistry', 'Chemistry', '5070', 'O Level', 54, '2017–2025', 350, true),
+      m('quad', 'Quadratics', 'Mathematics D', '4024', 'O Level', 48, '2017–2025', 300, false),
+      m('kin', 'Motion and forces', 'Physics', '5054', 'O Level', 36, '2018–2025', 250, false),
+      m('prob', 'Probability', 'Mathematics D', '4024', 'O Level', 33, '2018–2025', 0, false),
+      m('therm', 'Thermal physics', 'Physics', '0625', 'IGCSE', 39, '2018–2025', 300, false),
+      m('mech', 'Mechanics', 'Physics', '9702', 'A Level', 46, '2017–2025', 450, false)
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const primary = '#5B34D6';
+    const all = this.modules();
+    const q = s.query.trim().toLowerCase();
+    const list = all.filter((x) => {
+      if (q && (x.title + ' ' + x.subject + ' ' + x.code).toLowerCase().indexOf(q) === -1) return false;
+      if (s.filter === 'free') return x.price === 0;
+      if (s.filter === 'owned') return x.owned;
+      if (s.filter !== 'all') return x.qual === s.filter;
+      return true;
+    });
+    const deco = (x) => {
+      const i = all.indexOf(x);
+      const free = x.price === 0;
+      const buy = !x.owned && !free;
+      return {
+        ...x,
+        tint: i % 2 === 0 ? '#EEE9FC' : '#FFF4CC',
+        priceLabel: x.owned ? 'Owned' : free ? 'Free' : '৳' + x.price,
+        priceFg: x.owned ? '#1E7B4F' : free ? primary : '#1B1530',
+        cta: x.owned ? 'Open module' : free ? 'Start free' : 'Buy ৳' + x.price,
+        paid: buy,
+        ctaBg: buy ? primary : '#F3F0FC',
+        ctaFg: buy ? '#FFFFFF' : primary,
+        ctaShadow: buy ? '0 4px 0 #3A1C9E' : '0 4px 0 #D6CDF3'
+      };
+    };
+    let groups;
+    if (s.view === 'subject') {
+      const names = [];
+      list.forEach((x) => { const k = x.subject + ' ' + x.code + ' · ' + x.qual; if (names.indexOf(k) === -1) names.push(k); });
+      groups = names.map((k) => ({ title: k, showTitle: true, items: list.filter((x) => x.subject + ' ' + x.code + ' · ' + x.qual === k).map(deco) }));
+    } else {
+      groups = [{ title: '', showTitle: false, items: list.map(deco) }];
+    }
+    const chipDefs = [['all', 'All'], ['free', 'Free'], ['owned', 'Owned'], ['O Level', 'O Level'], ['IGCSE', 'IGCSE'], ['A Level', 'A Level']];
+    return {
+      query: s.query,
+      onSearch: (e) => this.setState({ query: e.target.value }),
+      chips: chipDefs.map((c) => { const on = s.filter === c[0]; return { label: c[1], sel: on, bg: on ? primary : '#FFFFFF', fg: on ? '#FFFFFF' : '#1B1530', border: on ? primary : '#CFC8E8', pick: () => this.setState({ filter: c[0] }) }; }),
+      views: [['topic', 'By topic'], ['subject', 'By subject']].map((v) => { const on = s.view === v[0]; return { label: v[1], sel: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#1B1530' : primary, pick: () => this.setState({ view: v[0] }) }; }),
+      groups,
+      empty: list.length === 0,
+      countLabel: list.length + (list.length === 1 ? ' module' : ' modules')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,49 +1,41 @@
-import { LandingGateway } from "@/components/landing/landing-gateway";
-import { LandingFooter } from "@/components/landing/landing-footer";
-import { LandingHeader } from "@/components/landing/landing-header";
-import { LandingStage } from "@/components/landing/landing-stage";
-
-import "@/styles/landing.css";
+import { SiteNav } from "@/components/ds/site-nav";
+import { FinalCta, SiteFooter } from "@/components/landing/closing";
+import { Hero } from "@/components/landing/hero";
+import { LandingDataProvider } from "@/components/landing/landing-data";
+import { ModulesSection } from "@/components/landing/modules-section";
+import { LandingMotion } from "@/components/landing/motion";
+import { Statement } from "@/components/landing/statement";
+import { SubjectsSection } from "@/components/landing/subjects-section";
+import { ViewsStack } from "@/components/landing/views-stack";
 
 /**
- * The gateway page. Everything here is static markup except the picker,
- * which is the one client island (see LandingGateway).
+ * The landing page, on the design system (docs/design/DESIGN.md). It is the
+ * one page allowed motion and depth; the app pages stay strict.
  *
- * `.landing-body` carries what `body.landing-body` used to: Next owns the
- * document, so the page cannot style <body> itself.
+ *   1 Hero        kinetic headline, subject picker, the 3D paper stack
+ *   2 Statement   one sentence that fills in as you scroll
+ *   3 Views       Question / Mark scheme / Worked solution cards stacking up
+ *   4 Subjects    what is in the bank, by code
+ *   5 Modules     topic packs with generated covers
+ *   6 Final CTA
  */
 export default function LandingPage() {
   return (
-    <div className="landing-body">
-      <div className="landing">
-        <LandingHeader />
-
-        <main className="landing-hero">
-          <div className="landing-hero-grid">
-          <div className="landing-hero-inner">
-            <span className="landing-eyebrow">
-              <span className="dot" />
-              Cambridge O Level &amp; IGCSE
-            </span>
-            <h1 className="landing-title">
-              Past papers, mark schemes{" "}
-              <br />
-              and <em>worked solutions</em>
-            </h1>
-            <p className="landing-subtitle">
-              Choose your subject and curriculum to jump straight into the question bank. Narrow it
-              down to a topic if you already know what you want to revise, though that part is
-              entirely optional.
-            </p>
-
-            <LandingGateway />
-          </div>
-          <LandingStage />
-          </div>
-        </main>
-
-        <LandingFooter />
-      </div>
-    </div>
+    <LandingMotion>
+      <LandingDataProvider>
+        <div className="min-h-full w-full bg-page font-ui text-ink [overflow-x:clip]">
+          <SiteNav />
+          <main>
+            <Hero />
+            <Statement />
+            <ViewsStack />
+            <SubjectsSection />
+            <ModulesSection />
+            <FinalCta />
+          </main>
+          <SiteFooter />
+        </div>
+      </LandingDataProvider>
+    </LandingMotion>
   );
 }

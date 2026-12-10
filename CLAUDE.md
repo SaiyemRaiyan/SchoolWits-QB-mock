@@ -67,15 +67,17 @@ The site never imports the parser, and the API never imports the site.
 
 ## Styling
 
-- School Wits colours live in `apps/web/app/globals.css` as `--sw-*`, with the shadcn
-  semantic tokens defined in terms of them. Change the token, not the
-  component, when a colour is wrong in several places at once.
+- **The design system is `docs/design/DESIGN.md`.** Read it before any UI
+  work, and update its decisions log when a choice changes. Tokens live in
+  `apps/web/styles/tokens.css` (`bg-brand`, `text-ink`, `border-line`...);
+  never put a hex value in a component. Shared pieces are in
+  `apps/web/components/ds/`; `/design-system` shows them all.
+- Pages not yet redesigned still use the old dark theme: `--sw-*` in
+  `apps/web/app/globals.css`, with the shadcn semantic tokens defined in terms
+  of them. It goes when the last page moves to the design system.
 - `apps/web/styles/question-content.css` styles the HTML `packages/render/` emits. Tailwind
   cannot reach inside `dangerouslySetInnerHTML`, so that file is the only way
   to style a question body.
-- `apps/web/styles/landing.css` is the landing page's own stylesheet, carried over from
-  the static site. It must not style `<body>` or anything outside `.landing-*`:
-  page CSS stays in the document after a client-side navigation and will leak.
 
 ## Checks
 

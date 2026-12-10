@@ -1,0 +1,142 @@
+# School Wits: design handoff
+
+A Cambridge O Level / IGCSE / A Level past-paper question bank. Content is LaTeX parsed to JSON, so questions are text, not PDF. That is the product's leverage.
+
+Each paper has three views per question: **Question**, **Mark scheme**, **Worked solution**.
+
+Mobile first, then desktop. Edexcel is out of scope for now.
+
+## How to use the files in `boards/`
+
+- Each `*.dc.html` is a design mockup of one screen. Treat them as a **visual and behaviour reference**, not production code.
+- Rebuild them as Next.js components. Do not copy the markup, the `{{holes}}` or the `DCLogic` classes.
+- `canvas.json` shows where each board sits on the design canvas and its size. Ignore it for the build.
+- **All content in the boards is sample data.** Questions, mark schemes, worked solutions, paper structures, session availability per qualification, module names, question counts and prices were invented for the mock. Replace with real data from the JSON.
+
+## Decisions log
+
+Newest first. Add a line whenever a choice changes what is built.
+
+- **2026-12-10.** Build with the tokens below (Inter, purple, yellow); the client spec stays a later swap.
+- **2026-12-10.** The landing page may use motion, depth and parallax; the app pages follow the design rules strictly. Same tokens and buttons everywhere.
+- **2026-12-10.** In this redesign: Continue / Recent / pinned subjects (stored in the browser) and the desktop Split view. Self-marking and the copyright safeguards come later; leave room for them.
+- **2026-12-10.** Order: foundation and landing page, then Browse + viewer, then Modules, then the admin pages (Upload, builder, edit) restyled to match.
+
+## In the code
+
+| What | Where |
+|---|---|
+| Tokens (colours, fonts) | `apps/web/styles/tokens.css`: the one file to change. Tailwind names: `bg-brand`, `text-ink`, `text-ink-muted`, `border-line`, `border-edge`, `bg-chip`, `bg-marker`, `font-ui`, `font-code` |
+| Buttons | `apps/web/components/ds/press-button.tsx`: `PressButton`, `PressLink` (primary / secondary / quiet) |
+| Chips, codes | `apps/web/components/ds/chip.tsx` |
+| Top bar | `apps/web/components/ds/site-nav.tsx` |
+| Everything on one page | `/design-system` on the site (not linked, not indexed) |
+| Landing page | `apps/web/app/page.tsx`, sections in `apps/web/components/landing/` |
+
+Never write a hex value in a component: add a token. Pages not yet redesigned still use the old dark theme (`--sw-*` in `app/globals.css`); it is deleted once the last of them moves over.
+
+## Tokens
+
+| Token | Value |
+|---|---|
+| Primary (purple) | #5B34D6 |
+| Primary dark edge (pressed buttons) | #3A1C9E |
+| Secondary (yellow) | #FFC933 |
+| Text | #1B1530 |
+| Muted text | #5F5878 |
+| Lines | #E3DEF2 |
+| Chip background | #F3F0FC |
+| Border | #CFC8E8 |
+| UI font | Inter |
+| Mono (codes, marks) | JetBrains Mono |
+| Spacing | 8px grid |
+| Tap targets | 48px minimum |
+
+### Known open item: client spec differs
+
+The client supplied a separate fonts and colours spec: Recoleta (headings, 600) plus IBM Plex Sans, primary #6648FF, secondary #C5E57E (lime), dark text #16161D. It also has good question-text rules (see below).
+
+**Decision for now: keep the tokens above.** The client spec is a later swap. Keep all colours and fonts behind tokens or CSS variables so the swap is one file. Do not "fix" the mismatch on your own.
+
+The mono font breaks the one-font rule. This has not been confirmed. If kept, IBM Plex Mono fits the client's font family.
+
+### Question text rules (from the client spec, worth adopting now)
+
+- Size 16 to 17px, line height about 1.55.
+- Narrow no-break space (`&#8239;`) between a number and its unit: 1.5 N.
+- Powers with `<sup>`, never Unicode superscripts.
+- Variables in italic (x, y, n); numbers and units upright.
+- Greek and symbols as Unicode: α β Ω × °. Use × for multiplication, not x.
+- Simple fractions as CSS stacked fractions. KaTeX only for complex expressions.
+- Never set question content in a display serif: it may lack Greek letters and arrows.
+
+## Design rules
+
+1. Every element must serve a task. If it doesn't, remove it.
+2. No drop shadows by default. (The current live site is full of them, and the owner dislikes it.)
+3. Colour is for meaning only: primary for actions and active state, yellow for filter and active markers.
+4. Content gets most of the screen.
+5. Reading text is large with a comfortable line length (desktop reading column max 720px).
+6. **No highlighting of command words or question text.** It was tried and rejected as distracting.
+7. No gamification: no streaks, badges or timers.
+8. Buttons are the "chunky pressable" style: filled, with a darker bottom edge that compresses on press. The owner likes this.
+9. Direction A "exam paper" character: ink-style self-marking ticks, margin question numbers, monospace [marks] and paper codes.
+
+## Information architecture
+
+Hierarchy: **Qualification** (O Level / IGCSE / A Level) → **Subject plus code** (e.g. Physics 5054 / 0625 / 9702, because "Physics" alone is ambiguous) → **Year / Session / Paper / Variant**.
+
+- Search is a shortcut that sets the subject and clears itself. It is never a second filter.
+- Paper-code jump is supported ("5054/42").
+- Pinned subjects, Recent and a Continue card sit on the home state.
+- Desktop filters are live with counts per option. Zero-count options are disabled. Mobile uses a bottom sheet with an Apply button.
+
+## Screen map (`boards/`)
+
+| File | Platform | What it shows |
+|---|---|---|
+| `Main.dc.html` | Mobile | Viewer. Top bar, "Question N of 23" button opening a question-grid sheet, prev/next, bottom tabs Question / Mark scheme / Solution |
+| `Browse.dc.html` | Mobile | Home (Continue, pinned subjects, Recent), qualification then subject picker, subject page with year and session chips, search |
+| `Switch.dc.html` | Mobile | Viewer variation: tap the title to open a "Switch paper" sheet (subject locked, Year / Session / Paper / Variant chips) |
+| `LongQuestion.dc.html` | Mobile | Long structured question (Biology 5090 Q1, 24 marks): part chips with marks, collapsible context stem, answer space sized by marks, inline figure |
+| `Modules.dc.html` | Mobile | Modules storefront: search, filter chips, list rows with price pill, detail sheet |
+| `Desktop.dc.html` | Desktop | Viewer. Paper dropdowns, left question rail, tabs by default plus a Split view toggle, MCQ checking, 720px reading column |
+| `DesktopBrowse.dc.html` | Desktop | Left filters (qualification, subject, multi-select Year / Session / Paper), live results grouped by session and year, variant buttons |
+| `DesktopModules.dc.html` | Desktop | Modules storefront: unboxed YouTube-style card grid with generated covers |
+| `CharacterSheet.dc.html` | Reference | Character A1 Clean ink (default). A2 and A3 are variations. Still contain the rejected highlighter demo, ignore that part |
+
+## Behaviour notes
+
+- Viewer tabs: Question / Mark scheme / Solution. Tabs are the desktop default. Split view shows two at once.
+- Self-marking: ticks against mark scheme points, with a score.
+- Mark schemes use Cambridge semicolon style.
+- Modules: Cambridge content is always free. Paid modules sell only original material (solutions, explanations, videos, tags). Covers are generated from data (code, title, tint), not images. Prices in BDT only.
+- Variant: picking F/M auto-switches the variant to 2 with a note.
+
+## Copyright policy (affects the data model)
+
+The Cambridge risk is accepted with safeguards:
+- A source flag on every item.
+- Instant unpublish.
+- A takedown page and attribution.
+- Never paywall Cambridge content and never sell bundles of it.
+
+## Built without a board
+
+- **Top bar** (`SiteNav`): logo, Browse, Modules, one primary action. Hairline rule when scrolled, no shadow. Mobile: menu button opening a list.
+- **Landing page**: (1) hero with kinetic headline, two-tap subject picker (qualification chip, then subject by code), live counts, and a CSS-3D stack of three exam sheets that fans out on scroll; (2) one statement pinned while its words fill in; (3) Question / Mark scheme / Worked solution cards stacking as you scroll; (4) subjects from the bank by code, with codes drifting behind; (5) modules with generated covers; (6) final call to action. Smooth scrolling (Lenis) and motion are off for anyone with reduced motion set.
+
+## Not designed yet
+
+- Full page / focus mode (mobile and desktop)
+- Aa sheet (text size, dark mode, figure handling) and figure tap-to-zoom
+- Topical filtering and the By topic / By subject toggle (placeholder only)
+- Module detail page on desktop, module builder, admin and creator panel
+- Progress tracking (plain CRUD, later), annotation and markup (later)
+- Empty states, Teach mode
+
+## Known gaps in the boards
+
+- LongQuestion: part chips don't follow scroll. Parts (a)(ii) to (d) are placeholders.
+- Desktop paper, year, session and variant dropdowns are cosmetic only.
+- Only Q1 of Maths D 4024 M/J 2025 has real-shaped content on mobile.

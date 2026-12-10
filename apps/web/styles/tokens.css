@@ -1,0 +1,48 @@
+/* =====================================================================
+   School Wits design tokens: docs/design/DESIGN.md.
+
+   The one file to change for a new colour or font. Components use the
+   Tailwind names on the right (bg-brand, text-ink, border-line,
+   font-code...), never a hex value, so a swap here reaches every page
+   built on the design system.
+
+   The older dark theme (--sw-* in app/globals.css) still styles the pages
+   not yet redesigned. It goes when the last of them moves over.
+   ===================================================================== */
+
+:root {
+  /* Colour is for meaning only. */
+  --brand: #5b34d6; /* actions, active state */
+  --brand-edge: #3a1c9e; /* the pressed-button bottom edge */
+  --brand-tint: #f5f2fd; /* quiet bars behind controls */
+  --marker: #ffc933; /* filters and active markers */
+  --ink: #1b1530; /* text */
+  --ink-muted: #5f5878; /* secondary text */
+  --line: #e3def2; /* rules between things */
+  --edge: #cfc8e8; /* borders of controls */
+  --chip: #f3f0fc; /* chip and secondary-button fill */
+  --chip-edge: #d6cdf3; /* secondary-button bottom edge */
+  --page: #ffffff;
+  --ok: #1b7f5c; /* a correct answer, a tick */
+  --bad: #c0392b; /* a wrong answer, an error */
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-edge: var(--brand-edge);
+  --color-brand-tint: var(--brand-tint);
+  --color-marker: var(--marker);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-chip: var(--chip);
+  --color-chip-edge: var(--chip-edge);
+  --color-page: var(--page);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+
+  /* One UI font; mono only for paper codes and [marks]. */
+  --font-ui: var(--font-inter), system-ui, sans-serif;
+  --font-code: var(--font-jetbrains), ui-monospace, monospace;
+}

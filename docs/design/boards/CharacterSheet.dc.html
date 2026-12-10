@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+.press{transition:transform .08s ease}
+.press:active{transform:translate(2px,4px);box-shadow:0 0 0 transparent !important}
+.hl{animation:sweep .6s ease-out both}
+@keyframes sweep{from{background-size:0% var(--hh)}to{background-size:100% var(--hh)}}
+.tick path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .35s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+</style>
+</helmet>
+<div style="width: 1040px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 32px; background: {{ v.bg }}; color: #1B1530; font-family: 'Inter', system-ui, sans-serif">
+
+  <div>
+    <div style="font-size: 28px; line-height: 36px; font-weight: 700">{{ v.name }}</div>
+    <div style="margin-top: 4px; font-size: 15px; line-height: 24px; color: #5F5878">{{ v.desc }}</div>
+  </div>
+
+  <div style="flex: 1; min-height: 0; display: flex; gap: 40px">
+
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+      <div>
+        <div style="padding-top: 8px; margin-bottom: 10px; border-top: {{ v.headRule }}; font-size: 12px; line-height: 16px; font-weight: 700; color: #5F5878">COLOUR</div>
+        <div style="display: flex; gap: 16px">
+          <sc-for list="{{ swatches }}" as="s" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #E3DEF2; background: {{ s.c }}"></span>
+              <span style="font-size: 13px; line-height: 16px"><strong>{{ s.n }}</strong><br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5F5878">{{ s.c }}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div>
+        <div style="padding-top: 8px; margin-bottom: 10px; border-top: {{ v.headRule }}; font-size: 12px; line-height: 16px; font-weight: 700; color: #5F5878">TYPE</div>
+        <div style="display: flex; align-items: baseline; gap: 24px">
+          <span style="font-size: 20px; line-height: 32px">Question text, Inter 20/32</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: #5B34D6">5090/22/M/J/25</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="padding-top: 8px; margin-bottom: 10px; border-top: {{ v.headRule }}; font-size: 12px; line-height: 16px; font-weight: 700; color: #5F5878">HIGHLIGHTER: SELECTION AND COMMAND WORDS</div>
+        <div style="font-size: 18px; line-height: 30px"><span class="hl" style="--hh: {{ v.hlH }}; padding: 0 4px; font-weight: 600; background-image: linear-gradient({{ v.hl }}, {{ v.hl }}); background-repeat: no-repeat; background-position: {{ v.hlPos }}; background-size: 100% {{ v.hlH }}; border-radius: {{ v.hlRadius }}">Explain</span> why the rate decreases above the optimum.</div>
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <sc-for list="{{ yearChips }}" as="c" hint-placeholder-count="3">
+            <button onClick="{{ c.pick }}" aria-pressed="{{ c.sel }}" style="height: 36px; padding: 0 14px; border-radius: {{ v.chipRadius }}; font-size: 14px; font-weight: 600; color: #1B1530; border: {{ c.border }}; --hh: {{ v.hlH }}; background-color: transparent; background-image: {{ c.img }}; background-repeat: no-repeat; background-position: {{ v.hlPos }}; background-size: 100% {{ v.hlH }}">{{ c.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div>
+        <div style="padding-top: 8px; margin-bottom: 10px; border-top: {{ v.headRule }}; font-size: 12px; line-height: 16px; font-weight: 700; color: #5F5878">NUMBERING AND MARKS</div>
+        <div style="display: flex; align-items: flex-start; gap: 16px">
+          <div style="width: 40px; height: 40px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: {{ v.numBorder }}; border-radius: 4px; border-right: {{ v.marginLine }}; font-size: {{ v.numSize }}; font-weight: 700; color: #5B34D6">1</div>
+          <div style="flex: 1; display: flex; align-items: baseline; gap: 8px; font-size: 18px; line-height: 30px">
+            <span style="font-weight: 700; color: #5B34D6">(a)</span>
+            <span>State what is meant by an enzyme.</span>
+            <span style="flex: 1; min-width: 16px; border-bottom: {{ v.leader }}"></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; color: #5F5878">[2]</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; padding-top: 8px; margin-bottom: 4px; border-top: {{ v.headRule }}; font-size: 12px; line-height: 16px; font-weight: 700; color: #5F5878"><span>SELF-MARKING (TAP A POINT)</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #1B1530">{{ score }} / 3</span></div>
+        <sc-for list="{{ points }}" as="p" hint-placeholder-count="3">
+          <button onClick="{{ p.toggle }}" aria-pressed="{{ p.on }}" style="width: 100%; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; border-bottom: 1px solid #E3DEF2; background: transparent; text-align: left; font-size: 16px; color: #1B1530">
+            <span style="width: 28px; height: 28px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: {{ v.tickBox }}; border-radius: {{ v.tickRadius }}">
+              <sc-if value="{{ p.on }}" hint-placeholder-val="{{ false }}">
+                <svg class="tick" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ v.tickColor }}" stroke-width="{{ v.tickW }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"></path></svg>
+              </sc-if>
+            </span>
+            <span style="flex: 1">{{ p.t }}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div>
+        <div style="padding-top: 8px; margin-bottom: 12px; border-top: {{ v.headRule }}; font-size: 12px; line-height: 16px; font-weight: 700; color: #5F5878">BUTTONS (PRESS THEM)</div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button class="press" style="height: 48px; padding: 0 24px; border-radius: {{ v.btnRadius }}; border: {{ v.btnBorder }}; background: #5B34D6; color: #FFFFFF; font-size: 16px; font-weight: 700; box-shadow: {{ v.btnShadow }}">Next question</button>
+          <button class="press" style="height: 48px; padding: 0 20px; border-radius: {{ v.btnRadius }}; border: {{ v.secBorder }}; background: {{ v.secBg }}; color: #5B34D6; font-size: 16px; font-weight: 600; box-shadow: {{ v.secShadow }}">Mark scheme</button>
+          <div style="display: flex; padding: 4px; border-radius: 12px; background: #F3F0FC">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+              <button onClick="{{ t.pick }}" aria-pressed="{{ t.sel }}" style="height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 600; border: {{ t.border }}; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="width: 390px; height: 748px; flex-shrink: 0; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #DCD5EE; border-radius: 32px; background: {{ v.paper }}">
+      <div style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 12px; border-bottom: 1px solid #E3DEF2">
+        <span style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #5B34D6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span>
+        <div style="flex: 1">
+          <div style="font-size: 15px; line-height: 20px; font-weight: 600">Biology 5090 · M/J 2025</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 18px; font-weight: 600; color: #5B34D6">5090/22/M/J/25</div>
+        </div>
+        <span style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: #5B34D6">Aa</span>
+      </div>
+      <div style="flex-shrink: 0; display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid #E3DEF2">
+        <sc-for list="{{ qChips }}" as="c" hint-placeholder-count="6">
+          <button onClick="{{ c.pick }}" style="width: 44px; height: 36px; border-radius: {{ v.chipRadius }}; font-size: 14px; font-weight: 700; color: #1B1530; border: {{ c.border }}; background-color: transparent; --hh: {{ v.hlH }}; background-image: {{ c.img }}; background-repeat: no-repeat; background-position: {{ v.hlPos }}; background-size: 100% {{ v.hlH }}">{{ c.n }}</button>
+        </sc-for>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow: hidden; display: flex; background-image: {{ v.ruled }}; background-position: 0 14px">
+        <div style="width: 56px; flex-shrink: 0; box-sizing: border-box; padding-top: 20px; display: flex; justify-content: center; border-right: {{ v.marginLine }}">
+          <div style="width: 36px; height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: {{ v.numBorder }}; border-radius: 4px; font-size: {{ v.numSize }}; font-weight: 700; color: #5B34D6">{{ qNum }}</div>
+        </div>
+        <div style="flex: 1; min-width: 0; box-sizing: border-box; padding: 20px 20px 0 16px">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 13px; line-height: 16px; font-weight: 600; color: #5F5878">Enzymes</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: #5F5878">[6 marks]</span>
+          </div>
+          <p style="margin: 12px 0 0; font-size: 17px; line-height: 32px">A student investigates the effect of temperature on the activity of an enzyme.</p>
+          <sc-for list="{{ parts }}" as="p" hint-placeholder-count="3">
+            <div style="padding: 12px 0 8px; border-top: {{ v.rule }}; margin-top: 8px">
+              <div style="display: flex; gap: 8px; font-size: 17px; line-height: 32px">
+                <span style="width: 44px; flex-shrink: 0; font-weight: 700; color: #5B34D6">{{ p.l }}</span>
+                <span style="flex: 1"><span class="hl" style="--hh: {{ v.hlH }}; padding: 0 3px; font-weight: 600; background-image: linear-gradient({{ v.hl }}, {{ v.hl }}); background-repeat: no-repeat; background-position: {{ v.hlPos }}; background-size: 100% {{ v.hlH }}; border-radius: {{ v.hlRadius }}">{{ p.cw }}</span> {{ p.t }}</span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 8px; margin-left: 52px">
+                <span style="flex: 1; border-bottom: {{ v.leader }}"></span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: #5F5878">[{{ p.m }}]</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 12px 16px 20px; border-top: 1px solid #E3DEF2; background: {{ v.paper }}">
+        <div style="flex: 1; display: flex; padding: 4px; border-radius: 12px; background: #F3F0FC">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+            <button onClick="{{ t.pick }}" style="flex: 1; height: 40px; border-radius: 8px; font-size: 13px; font-weight: 600; border: {{ t.border }}; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.short }}</button>
+          </sc-for>
+        </div>
+        <button class="press" onClick="{{ nextQ }}" aria-label="Next question" style="width: 52px; height: 48px; border-radius: {{ v.btnRadius }}; border: {{ v.btnBorder }}; background: #5B34D6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: {{ v.btnShadow }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["a1","a2","a3"],"default":"a1"},"$preview":{"width":1040,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { year: '2024', points: [true, false, true], tab: 'q', q: 1 };
+  }
+  tokens(id) {
+    const base = { bg: '#FFFFFF', paper: '#FFFFFF', hl: '#FFE066', hlH: '100%', hlPos: 'left center', hlRadius: '4px', chipRadius: '18px', headRule: '1px solid #E3DEF2', rule: '1px solid #E3DEF2', ruled: 'none', marginLine: '0 solid transparent', numBorder: '0 solid transparent', numSize: '20px', leader: '0 solid transparent', tickBox: '2px solid #CFC8E8', tickRadius: '8px', tickColor: '#5B34D6', tickW: 2.5, btnRadius: '12px', btnBorder: '0', btnShadow: '0 4px 0 #3A1C9E', secBorder: '0', secBg: '#F3F0FC', secShadow: '0 4px 0 #D6CDF3', tabSel: 'white' };
+    if (id === 'a2') return { ...base,
+      name: 'A2 · Ruled paper',
+      desc: 'Warm paper, faint ruled lines and a margin line. Big margin numbers and a hand-drawn marker. The most "exam paper" of the three.',
+      bg: '#FBF8F1', paper: '#FBF8F1', hl: 'rgba(255, 210, 63, 0.75)', hlH: '78%', hlRadius: '3px 10px 4px 12px', chipRadius: '10px',
+      rule: '0 solid transparent', ruled: 'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #ECE5F7 31px, #ECE5F7 32px)',
+      marginLine: '2px solid #D9CFF5', numSize: '28px', tickBox: '2px solid #B9B0DC', tickRadius: '4px', tickW: 3.5, btnRadius: '14px', tabSel: 'hl' };
+    if (id === 'a3') return { ...base,
+      name: 'A3 · Examiner',
+      desc: 'Formal and structured, like a printed paper. Boxed question numbers, dotted answer leaders, underline highlighter and ink-outlined buttons.',
+      hl: '#FFD84D', hlH: '42%', hlPos: 'left bottom', hlRadius: '0', chipRadius: '6px', headRule: '3px double #1B1530',
+      numBorder: '2px solid #1B1530', numSize: '17px', leader: '2px dotted #CFC8E8', tickBox: '2px solid #1B1530', tickRadius: '4px', tickColor: '#1B1530', tickW: 3,
+      btnRadius: '8px', btnBorder: '2px solid #1B1530', btnShadow: '4px 4px 0 #1B1530', secBorder: '2px solid #1B1530', secBg: '#FFFFFF', secShadow: '3px 3px 0 #1B1530', tabSel: 'ink' };
+    return { ...base,
+      name: 'A1 · Clean ink',
+      desc: 'A quiet white page. Only the highlighter, the self-marking ticks and one chunky button carry the character.' };
+  }
+  renderVals() {
+    const v = this.tokens(this.props.variant ?? 'a1');
+    const s = this.state;
+    const hlImg = 'linear-gradient(' + v.hl + ', ' + v.hl + ')';
+    const selTab = (sel) => {
+      if (!sel) return { bg: 'transparent', fg: '#5B34D6', border: '0' };
+      if (v.tabSel === 'hl') return { bg: v.hl, fg: '#1B1530', border: '0' };
+      if (v.tabSel === 'ink') return { bg: '#5B34D6', fg: '#FFFFFF', border: '2px solid #1B1530' };
+      return { bg: '#FFFFFF', fg: '#1B1530', border: '0' };
+    };
+    const chip = (sel) => ({ img: sel ? hlImg : 'none', border: sel ? '1px solid transparent' : '1px solid #CFC8E8' });
+    const swatches = [
+      { n: 'Ink', c: '#5B34D6' },
+      { n: 'Highlighter', c: v.hl.indexOf('rgba') === 0 ? '#FFD23F' : v.hl },
+      { n: 'Paper', c: v.paper },
+      { n: 'Text', c: '#1B1530' }
+    ];
+    const pointText = ['biological catalyst ;', 'protein ;', 'speeds up a reaction, not used up ;'];
+    return {
+      v,
+      swatches,
+      yearChips: ['2025', '2024', '2023'].map((y) => ({ label: y, sel: s.year === y, ...chip(s.year === y), pick: () => this.setState({ year: y }) })),
+      points: pointText.map((t, i) => ({ t, on: s.points[i], toggle: () => { const p = s.points.slice(); p[i] = !p[i]; this.setState({ points: p }); } })),
+      score: s.points.filter(Boolean).length,
+      tabs: [{ id: 'q', label: 'Question', short: 'Question' }, { id: 'ms', label: 'Mark scheme', short: 'Mark scheme' }].map((t) => ({ ...t, sel: s.tab === t.id, ...selTab(s.tab === t.id), pick: () => this.setState({ tab: t.id }) })),
+      qChips: [1, 2, 3, 4, 5, 6].map((n) => ({ n, ...chip(s.q === n), pick: () => this.setState({ q: n }) })),
+      qNum: s.q,
+      nextQ: () => this.setState({ q: s.q === 6 ? 1 : s.q + 1 }),
+      parts: [
+        { l: '(a)(i)', cw: 'State', t: 'what is meant by the term enzyme.', m: 2 },
+        { l: '(a)(ii)', cw: 'Explain', t: 'why the rate decreases above the optimum temperature.', m: 3 },
+        { l: '(b)', cw: 'Suggest', t: 'one variable to keep constant.', m: 1 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

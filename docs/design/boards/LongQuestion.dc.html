@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>School Wits long question test</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+html{scroll-behavior:smooth}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1B1530; font-family: 'Inter', system-ui, sans-serif; overflow: hidden">
+
+  <div style="height: 64px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid #E3DEF2">
+    <a href="Browse.dc.html" aria-label="Back to browse" style="width: 48px; height: 48px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: {{primary}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <button aria-label="Switch paper" style="flex: 1; min-width: 0; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: #1B1530">
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 16px; line-height: 24px; font-weight: 600">Biology 5090 · M/J 2025</div>
+        <div style="font-size: 14px; line-height: 16px; color: #5F5878">Paper 6 · Variant 2</div>
+      </div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{primary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <button aria-label="Text size and theme" style="width: 48px; height: 48px; border: 0; background: transparent; border-radius: 8px; font-size: 18px; font-weight: 600; color: {{primary}}">Aa</button>
+  </div>
+
+  <div style="flex-shrink: 0; background: #F5F2FD">
+    <div style="height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 24px">
+      <div style="font-size: 16px; font-weight: 600">Question 1 of 3</div>
+      <div style="height: 32px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; background: #FFC933; font-size: 14px; line-height: 32px; font-weight: 600">24 marks</div>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 0 16px 8px; overflow-x: auto; white-space: nowrap">
+      <sc-for list="{{ partChips }}" as="c" hint-placeholder-count="6">
+        <a href="{{ c.href }}" onClick="{{ c.pick }}" style="flex-shrink: 0; height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: 600; background: {{ c.bg }}; color: {{ c.fg }}"><span>{{ c.label }}</span><span style="font-weight: 400; opacity: 0.8">{{ c.marks }}</span></a>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 0 24px 48px">
+
+    <div id="part-stem" style="padding-top: 24px">
+      <button onClick="{{ toggleStem }}" aria-expanded="{{ stemOpen }}" style="width: 100%; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0; border: 0; background: transparent; font-size: 16px; font-weight: 700; color: #1B1530">
+        <span>Context</span>
+        <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: {{primary}}">{{ stemLabel }}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ stemIcon }}"></path></svg></span>
+      </button>
+      <sc-if value="{{ stemOpen }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size: 18px; line-height: 30px">
+          <p style="margin: 8px 0 16px; font-weight: 600">Catalase is an enzyme found in living cells. This enzyme catalyses the breakdown of hydrogen peroxide into oxygen and water. Some plant cells are a source of catalase.</p>
+          <p style="margin: 0 0 16px">If some material from a plant is crushed and added to water, a suspension of the contents of the plant’s cells can be obtained.</p>
+          <p style="margin: 0 0 16px">When hydrogen peroxide solution is added to this suspension, the oxygen produced is released as bubbles of gas. These bubbles collect to form a foam on top of the suspension.</p>
+          <p style="margin: 0 0 16px">The height of any foam produced can be measured. Greater height indicates greater catalase activity.</p>
+          <p style="margin: 0 0 16px">A student investigated the activity of catalase in the cells of three different species of plant by measuring the height of foam produced in each, using celery, apple and potato.</p>
+          <p style="margin: 0 0 8px">The student followed these instructions:</p>
+          <ul style="margin: 0 0 16px; padding-left: 24px">
+            <li>use a clean stirring rod to stir the celery cell suspension</li>
+            <li>add 2 cm³ of celery cell suspension to a clean test-tube</li>
+            <li>add 2 cm³ of hydrogen peroxide solution</li>
+            <li>immediately start timing</li>
+            <li>after 60 seconds, measure the height of any foam</li>
+          </ul>
+          <p style="margin: 0">Repeat using the apple and then the potato cell suspension.</p>
+        </div>
+      </sc-if>
+      <sc-if value="{{ stemClosed }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 16px; line-height: 24px; color: #5F5878">Catalase breaks down hydrogen peroxide; foam height shows activity in celery, apple and potato.</div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ showQ }}" hint-placeholder-val="{{ true }}">
+      <div id="part-a" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #E3DEF2">
+        <div style="display: flex; gap: 16px; font-size: 18px; line-height: 30px">
+          <span style="width: 32px; flex-shrink: 0; font-weight: 700; color: {{primary}}">(a)</span>
+          <span>Fig. 1.1 shows the total contents of each of the three test-tubes after 60 seconds.</span>
+        </div>
+        <figure style="margin: 16px 0 0; padding: 16px; border: 1px solid #E3DEF2; border-radius: 8px">
+          <svg viewBox="0 0 300 200" width="100%" role="img" aria-label="Placeholder figure: three test-tubes labelled celery, apple and potato, with foam layers of different heights">
+            <g fill="none" stroke="#1B1530" stroke-width="2">
+              <path d="M60 20v140a15 15 0 0 0 30 0V20"></path>
+              <path d="M135 20v140a15 15 0 0 0 30 0V20"></path>
+              <path d="M210 20v140a15 15 0 0 0 30 0V20"></path>
+            </g>
+            <g fill="#CFC8E8"><rect x="61" y="110" width="28" height="64" rx="12"></rect><rect x="136" y="110" width="28" height="64" rx="12"></rect><rect x="211" y="110" width="28" height="64" rx="12"></rect></g>
+            <g fill="#FFFFFF" stroke="#1B1530" stroke-dasharray="2 3"><rect x="61" y="60" width="28" height="50"></rect><rect x="211" y="88" width="28" height="22"></rect></g>
+            <g font-family="Inter, sans-serif" font-size="13" fill="#1B1530" text-anchor="middle"><text x="75" y="195">celery</text><text x="150" y="195">apple</text><text x="225" y="195">potato</text></g>
+          </svg>
+          <figcaption style="margin-top: 8px; font-size: 14px; line-height: 24px; font-weight: 600; text-align: center">Fig. 1.1 (placeholder drawing)</figcaption>
+        </figure>
+      </div>
+
+      <sc-for list="{{ parts }}" as="p" hint-placeholder-count="5">
+        <div id="{{ p.id }}" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #E3DEF2">
+          <div style="display: flex; gap: 16px; font-size: 18px; line-height: 30px">
+            <span style="width: 32px; flex-shrink: 0; font-weight: 700; color: {{primary}}">{{ p.label }}</span>
+            <span style="flex: 1">{{ p.text }}</span>
+            <span style="flex-shrink: 0; font-size: 16px; color: #5F5878">[{{ p.marks }}]</span>
+          </div>
+          <div style="margin: 16px 0 0 48px; height: {{ p.space }}; border-bottom: 1px dashed #CFC8E8"></div>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ showMs }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ parts }}" as="p" hint-placeholder-count="5">
+        <div id="{{ p.id }}" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #E3DEF2">
+          <div style="display: flex; gap: 16px; font-size: 18px; line-height: 30px">
+            <span style="width: 32px; flex-shrink: 0; font-weight: 700; color: {{primary}}">{{ p.label }}</span>
+            <span style="flex: 1; color: #5F5878">[Mark scheme points for {{ p.label }}]</span>
+            <span style="flex-shrink: 0; font-size: 16px; color: #5F5878">{{ p.marks }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ showWs }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ parts }}" as="p" hint-placeholder-count="5">
+        <div id="{{ p.id }}" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #E3DEF2">
+          <div style="display: flex; gap: 16px; font-size: 18px; line-height: 30px">
+            <span style="width: 32px; flex-shrink: 0; font-weight: 700; color: {{primary}}">{{ p.label }}</span>
+            <span style="flex: 1; color: #5F5878">[Worked solution for {{ p.label }}]</span>
+          </div>
+        </div>
+      </sc-for>
+    </sc-if>
+
+  </div>
+
+  <div style="flex-shrink: 0; box-sizing: border-box; padding: 16px; border-top: 1px solid #E3DEF2">
+    <div style="display: flex; padding: 8px; border-radius: 16px; background: #F3F0FC">
+      <sc-for list="{{ tabItems }}" as="t" hint-placeholder-count="3">
+        <button onClick="{{ t.pick }}" aria-pressed="{{ t.selected }}" style="flex: 1; height: 48px; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"primary":{"editor":"color","default":"#5B34D6","options":["#5B34D6","#6D44E8","#4B2BB8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'q', part: 'stem', stem: true };
+  }
+  renderVals() {
+    const primary = this.props.primary ?? '#5B34D6';
+    const { tab, part, stem } = this.state;
+    const parts = [
+      { id: 'part-ai', label: '(i)', chip: '(a)(i)', marks: 3, text: 'Measure the height of any foam produced in each test-tube and record these values in a table.', space: '96px' },
+      { id: 'part-aii', label: '(ii)', chip: '(a)(ii)', marks: 2, text: '[Part (a)(ii) text]', space: '64px' },
+      { id: 'part-b', label: '(b)', chip: '(b)', marks: 4, text: '[Part (b) text]', space: '128px' },
+      { id: 'part-c', label: '(c)', chip: '(c)', marks: 6, text: '[Part (c) text, e.g. plan an investigation]', space: '192px' },
+      { id: 'part-d', label: '(d)', chip: '(d)', marks: 9, text: '[Part (d) text, e.g. draw a graph]', space: '256px' }
+    ];
+    const chipDefs = [{ id: 'part-stem', chip: 'Context', marks: '' }].concat(parts.map((p) => ({ id: p.id, chip: p.chip, marks: p.marks })));
+    const partChips = chipDefs.map((c) => {
+      const sel = part === c.id;
+      return {
+        label: c.chip,
+        marks: c.marks,
+        href: '#' + c.id,
+        bg: sel ? primary : '#FFFFFF',
+        fg: sel ? '#FFFFFF' : primary,
+        pick: () => this.setState({ part: c.id })
+      };
+    });
+    const tabs = [{ id: 'q', label: 'Question' }, { id: 'ms', label: 'Mark scheme' }, { id: 'ws', label: 'Solution' }];
+    const tabItems = tabs.map((t) => ({
+      label: t.label,
+      selected: tab === t.id,
+      bg: tab === t.id ? primary : 'transparent',
+      fg: tab === t.id ? '#FFFFFF' : primary,
+      pick: () => this.setState({ tab: t.id, stem: t.id === 'q' ? stem : false })
+    }));
+    return {
+      primary,
+      parts,
+      partChips,
+      tabItems,
+      showQ: tab === 'q',
+      showMs: tab === 'ms',
+      showWs: tab === 'ws',
+      stemOpen: stem,
+      stemClosed: !stem,
+      stemLabel: stem ? 'Hide' : 'Show',
+      stemIcon: stem ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+      toggleStem: () => this.setState({ stem: !stem })
+    };
+  }
+}
+</script>
+</body>
+</html>

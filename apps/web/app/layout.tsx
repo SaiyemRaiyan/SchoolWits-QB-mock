@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Inter } from "next/font/google";
+import { Fraunces, IBM_Plex_Mono, Inter, JetBrains_Mono } from "next/font/google";
 
 import "./globals.css";
 
@@ -28,6 +28,14 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+// The design system's mono (styles/tokens.css): paper codes and [marks] only.
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "School Wits · Cambridge Question Bank",
   description:
@@ -39,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${inter.variable} ${plexMono.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
     
       <body className="min-h-full flex flex-col" suppressHydrationWarning>

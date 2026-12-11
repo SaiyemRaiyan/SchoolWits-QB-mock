@@ -32,6 +32,9 @@ const Env = z.object({
     .enum(["on", "off"])
     .default("on")
     .transform((v) => v === "on"),
+  // Requests per visitor (src/http/rate-limit.ts). On unless set to off;
+  // tests run without it unless they ask.
+  RATE_LIMIT: z.enum(["on", "off"]).optional(),
   // The API's own public address: sign-in redirects come back to it.
   PUBLIC_URL: z.url().default("https://backend.schoolwits.com"),
   // Where a sign-in returns to when the page did not say.

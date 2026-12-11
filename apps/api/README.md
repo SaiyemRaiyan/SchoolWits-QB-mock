@@ -95,6 +95,12 @@ that fails is a warning and shows as a red box, never a failed upload. The
 folder's files wait in `INBOX_DIR` and are deleted once the paper is saved,
 skipped or removed.
 
+Requests are rate limited per visitor (`src/http/rate-limit.ts`): 300 a
+minute overall, 60 a minute on `/api/questions`, 20 sign-in starts per 15
+minutes; the admin upload queue is exempt. A blocked request gets 429 and a
+plain `error`. The counts are in memory, which is right for one pm2 process;
+several processes would need a shared store (Redis).
+
 Worked solutions are paid, so the diagrams in them are too. On save, a file
 only worked solutions use moves from `FILES_DIR` to `PRIVATE_FILES_DIR` and
 its address becomes `/api/files/...`, which checks the solution is shown

@@ -85,7 +85,9 @@ export function BrowseHome({ papers, groups, titleOf }: { papers: Paper[]; group
   const pinned = pinnedCodes.filter((code) => papers.some((p) => p.subjectCode === code));
 
   return (
-    <div className="grid gap-10">
+    // minmax(0,1fr): a grid column otherwise grows to its longest line, and the
+    // Continue card's title would push the page wider than a phone.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
       <ContinueCard papers={papers} titleOf={titleOf} />
 
       {pinned.length > 0 && (

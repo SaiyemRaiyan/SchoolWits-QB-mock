@@ -8,6 +8,7 @@ import helmet from "helmet";
 import type { Config } from "./config.js";
 import type { Db } from "./db.js";
 import { checkOrigin } from "./http/auth.js";
+import { rateLimits } from "./http/rate-limit.js";
 import { adminRoutes } from "./modules/admin/routes.js";
 import { allowedOrigins, authRoutes } from "./modules/auth/routes.js";
 import { configuredProviders } from "./modules/auth/providers/index.js";
@@ -29,6 +30,11 @@ export function createApp(config: Config, db: Db | null, deps: { fetch?: Fetch; 
   app.use(helmet());
   app.use(cors({ origin: config.CORS_ORIGINS, credentials: true }));
   app.use(checkOrigin(allowedOrigins(config)));
+
+  const limits = rateLimits(config.RATE_LIMIT ? config.RATE_LIMIT === "on" : config.NODE_ENV !== "test");
+  app.use("/api", limits.all);
+  app.use("/api/auth", limits.auth);
+  app.use("/api/questions", limits.search);
 
   app.use("/api/health", healthRoutes(db));
   app.use("/api/auth", authRoutes(config, db, configuredProviders(config, deps.fetch)));

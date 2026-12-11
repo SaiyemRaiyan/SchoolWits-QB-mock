@@ -15,7 +15,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 import type { Db } from "../../db.js";
-import { HttpError, parseQuery } from "../../http/validate.js";
+import { HttpError, parseQuery, zodMessage } from "../../http/validate.js";
 
 /** SQL: the question has a worked solution with at least one segment. */
 const HAS_SOLUTION = `jsonb_array_length(coalesce(q.content->'answer'->'workedSolution', '[]'::jsonb)) > 0`;
@@ -98,7 +98,7 @@ export function lockRoutes(db: Db): Router {
 
   router.put("/", async (req, res) => {
     const parsed = SetBody.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+    if (!parsed.success) throw new HttpError(400, zodMessage(parsed.error));
     const { paperKey, numbers, solution, video } = parsed.data;
     // coalesce keeps a flag that was not given as it is.
     const { rowCount } = await db.query(

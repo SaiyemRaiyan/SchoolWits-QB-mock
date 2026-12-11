@@ -19,6 +19,9 @@ const Env = z.object({
   // Uploaded files live here on disk; nginx serves the folder at FILES_BASE_URL.
   FILES_DIR: z.string().default("/var/lib/schoolwits/files"),
   FILES_BASE_URL: z.url().default("https://backend.schoolwits.com/files"),
+  // Files only worked solutions use: never served by nginx, only through
+  // /api/files, which checks the solution is shown. Never inside FILES_DIR.
+  PRIVATE_FILES_DIR: z.string().default("/var/lib/schoolwits/private"),
   // Upload folders wait here until read and saved, then are deleted. Never
   // inside FILES_DIR: nginx must not serve them.
   INBOX_DIR: z.string().default("/var/lib/schoolwits/inbox"),

@@ -8,3 +8,4 @@
 export { collectLeaves, applyEdits, addFigure, listFigureContainers, EditError } from './leaves.js';
 export type { Leaf, Edit, FigureContainer, PathSegment } from './leaves.js';
 export { flattenQuestion } from '../latex/flatten.js';
+export { cleanHtml } from './clean-html.js';

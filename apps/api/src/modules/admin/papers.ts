@@ -16,7 +16,7 @@ import { z } from "zod";
 
 import type { Config } from "../../config.js";
 import type { Db } from "../../db.js";
-import { HttpError } from "../../http/validate.js";
+import { HttpError, zodMessage } from "../../http/validate.js";
 import { extractPaper } from "@schoolwits/parser";
 
 import { savePaper } from "../uploads/save.js";
@@ -38,7 +38,7 @@ export function paperRoutes(config: Config, db: Db): Router {
 
   router.post("/parse", async (req, res) => {
     const parsedBody = ParseBody.safeParse(req.body);
-    if (!parsedBody.success) throw new HttpError(400, z.prettifyError(parsedBody.error));
+    if (!parsedBody.success) throw new HttpError(400, zodMessage(parsedBody.error));
     const { qpTex, qaTex, images, subject, commit } = parsedBody.data;
 
     const parsed = extractPaper({ questions: qpTex, answers: qaTex ?? undefined, images });

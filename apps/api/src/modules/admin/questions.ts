@@ -21,7 +21,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 import type { Db } from "../../db.js";
-import { HttpError } from "../../http/validate.js";
+import { HttpError, zodMessage } from "../../http/validate.js";
 import {
   addFigure,
   applyEdits,
@@ -64,7 +64,7 @@ export function questionAdminRoutes(db: Db): Router {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, "A numeric question id is required.");
     const parsed = EditBody.safeParse(req.body ?? {});
-    if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+    if (!parsed.success) throw new HttpError(400, zodMessage(parsed.error));
     const body = parsed.data;
     const moduleId = body.moduleId ?? null;
 
@@ -200,7 +200,7 @@ export function questionAdminRoutes(db: Db): Router {
    */
   router.put("/video", async (req, res) => {
     const parsed = VideoBody.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+    if (!parsed.success) throw new HttpError(400, zodMessage(parsed.error));
     const { uid, videoId, videoUrl } = parsed.data;
     if (videoId && !/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw new HttpError(400, "A YouTube id is 11 characters.");
     if (videoUrl && !videoUrl.startsWith("https://")) throw new HttpError(400, "The video address must start with https://");

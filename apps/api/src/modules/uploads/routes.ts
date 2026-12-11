@@ -22,7 +22,7 @@ import { z } from "zod";
 import type { Config } from "../../config.js";
 import type { Db } from "../../db.js";
 import { callerOf } from "../../http/auth.js";
-import { HttpError } from "../../http/validate.js";
+import { HttpError, zodMessage } from "../../http/validate.js";
 import { commitJob, inboxOf, LIST_COLUMNS, toJob, type JobRow, type Worker } from "./jobs.js";
 
 const PIECE = 1024 * 1024;
@@ -71,7 +71,7 @@ export function uploadRoutes(config: Config, db: Db, worker: Worker | null): Rou
 
   router.post("/", async (req, res) => {
     const parsed = CreateBody.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+    if (!parsed.success) throw new HttpError(400, zodMessage(parsed.error));
     const { folder, files, mode, replace, subject } = parsed.data;
     if (new Set(files.map((f) => f.toLowerCase())).size !== files.length) throw new HttpError(400, "A file is named twice.");
     if (!files.some((f) => /\.tex$/i.test(f))) throw new HttpError(400, `${folder || "This folder"}: no .tex file.`);

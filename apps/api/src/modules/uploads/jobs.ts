@@ -9,6 +9,7 @@
  * again with the figures already made, so the bank only ever holds parser
  * output. The folder's files are deleted once the job is finished.
  */
+import { protectSolutionFiles } from "../files/protect.js";
 import { readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
@@ -76,6 +77,12 @@ async function update(db: Db, id: string, fields: Record<string, unknown>) {
   );
 }
 
+/** The parsed paper with its solution-only files moved out of public reach. */
+async function withProtectedFiles<P extends { questions: unknown[] }>(config: Config, parsed: P): Promise<P> {
+  const { contents } = await protectSolutionFiles(config, parsed.questions);
+  return { ...parsed, questions: contents };
+}
+
 /** Reads one claimed job to the end: done, skipped, review or failed. */
 export async function runJob(db: Db, config: Config, job: JobRow): Promise<void> {
   const dir = inboxOf(config, job.id);
@@ -97,7 +104,7 @@ export async function runJob(db: Db, config: Config, job: JobRow): Promise<void>
       await update(db, job.id, { ...common, paper_key: existing, status: "skipped", result: null });
       await rm(dir, { recursive: true, force: true });
     } else if (job.mode === "auto" && !serious) {
-      const saved = await savePaper(db, read.parsed, { subject: job.subject, images: read.images, filesBase });
+      const saved = await savePaper(db, await withProtectedFiles(config, read.parsed), { subject: job.subject, images: read.images, filesBase });
       await update(db, job.id, { ...common, paper_key: saved.paperKey, warnings: [...read.warnings, ...saved.warnings.slice(read.parsed.warnings.length)], status: "done", result: null });
       await rm(dir, { recursive: true, force: true });
     } else {
@@ -117,7 +124,7 @@ export async function commitJob(db: Db, config: Config, job: JobRow) {
   const parsed = extractPaper({ questions, answers, images: job.images });
   if (!parsed.paper) throw new Error("The paper id could not be read.");
   const filesBase = `${config.FILES_BASE_URL.replace(/\/+$/, "")}/`;
-  const saved = await savePaper(db, parsed, { subject: job.subject, images: job.images, filesBase });
+  const saved = await savePaper(db, await withProtectedFiles(config, parsed), { subject: job.subject, images: job.images, filesBase });
   await update(db, job.id, { status: "done", paper_key: saved.paperKey, question_count: saved.questionCount, result: null });
   await rm(dir, { recursive: true, force: true });
   return saved;

@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, Layers, Lock, Upload } from "lucide-react";
+import { BookOpen, LayoutDashboard, Layers, Lock, Upload } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -14,6 +14,7 @@ export const ADMIN_SECTIONS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/uploads", label: "Uploads", icon: Upload },
   { href: "/admin/modules", label: "Modules", icon: Layers },
+  { href: "/admin/subjects", label: "Subjects", icon: BookOpen },
   { href: "/admin/locked", label: "Locked content", icon: Lock },
 ] as const;
 

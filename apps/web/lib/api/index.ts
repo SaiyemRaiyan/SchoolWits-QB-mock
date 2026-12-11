@@ -84,6 +84,15 @@ export {
 } from "./uploads";
 export { getLockPapers, getLockQuestions, setLocks, type LockPaper, type LockQuestion } from "./locks";
 export {
+  addSyllabus,
+  deleteSyllabus,
+  getAdminSyllabuses,
+  updateSyllabus,
+  type AdminSyllabus,
+  type MissingSyllabus,
+  type SyllabusInput,
+} from "./subjects-admin";
+export {
   getSyllabuses,
   invalidateSyllabusCache,
   type QualificationGroup,

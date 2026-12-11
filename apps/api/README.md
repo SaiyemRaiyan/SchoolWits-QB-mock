@@ -44,6 +44,11 @@ only through it (`apps/web/lib/api/` in the site).
 | `GET /api/admin/locks/papers` | admin: per paper, how many worked solutions and videos it has and how many are shown |
 | `GET /api/admin/locks/questions?paperKey=` | admin: one paper's questions with their solution and video flags |
 | `PUT /api/admin/locks` | admin: `{ paperKey, numbers?, solution?, video? }`; show (true) or hide (false); no `numbers` is the whole paper |
+| `GET /api/admin/syllabuses` | admin: the subject catalogue with paper counts, and codes papers use that it lacks |
+| `POST /api/admin/syllabuses` | admin: add `{ code, title, qualification, board?, sortOrder? }`; 409 if the code exists |
+| `PUT /api/admin/syllabuses/:code` | admin: change its title, qualification, board or order |
+| `DELETE /api/admin/syllabuses/:code` | admin: remove it; 409 while papers use the code |
+| `GET /api/files/<path>` | a file only worked solutions use: 403 unless the solution is shown or the caller is an admin |
 | `GET /api/admin/uploads` | admin: the upload queue, newest first |
 | `GET /api/admin/uploads/:id` | admin: one upload, with the read paper while it waits for review |
 | `POST /api/admin/uploads` | admin: `{ folder, files, mode: auto\|review, replace, subject }` → a job, status `uploading` |
@@ -89,6 +94,14 @@ diagram to SVG (Tectonic, then `pdftocairo -svg`), into
 that fails is a warning and shows as a red box, never a failed upload. The
 folder's files wait in `INBOX_DIR` and are deleted once the paper is saved,
 skipped or removed.
+
+Worked solutions are paid, so the diagrams in them are too. On save, a file
+only worked solutions use moves from `FILES_DIR` to `PRIVATE_FILES_DIR` and
+its address becomes `/api/files/...`, which checks the solution is shown
+(`src/modules/files/`). Papers saved before this need one run of
+`npm run protect:solution-files` on the server. Edited question text is
+cleaned to the parser's own inline tags before it is saved
+(`packages/parser/src/edit/clean-html.ts`).
 
 The server needs `poppler-utils` (apt) and Tectonic in `~/.local/bin`
 (`TECTONIC_BIN`). Tectonic downloads its LaTeX packages on its first run, a

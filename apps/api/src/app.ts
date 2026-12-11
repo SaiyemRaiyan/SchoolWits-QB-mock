@@ -13,6 +13,7 @@ import { allowedOrigins, authRoutes } from "./modules/auth/routes.js";
 import { configuredProviders } from "./modules/auth/providers/index.js";
 import type { Fetch } from "./modules/auth/providers/provider.js";
 import { catalogueRoutes } from "./modules/catalogue/routes.js";
+import { fileRoutes } from "./modules/files/routes.js";
 import { moduleRoutes } from "./modules/modules/routes.js";
 import { questionRoutes } from "./modules/questions/routes.js";
 import type { Worker } from "./modules/uploads/jobs.js";
@@ -34,6 +35,7 @@ export function createApp(config: Config, db: Db | null, deps: { fetch?: Fetch; 
   app.use("/api/admin", adminRoutes(config, db, deps.worker ?? null));
   app.use("/api/questions", questionRoutes(db));
   app.use("/api/modules", moduleRoutes(db));
+  app.use("/api/files", fileRoutes(config, db));
   app.use("/api", catalogueRoutes(db));
 
   app.use("/api", (_req, res) => {

@@ -17,7 +17,8 @@
     "migrate:dev": "tsx --env-file-if-exists=.env src/db/migrate.ts",
     "import:supabase": "node --env-file-if-exists=.env dist/scripts/import-supabase.js",
     "pretest": "npm run build -w @schoolwits/parser",
-    "predev": "npm run build -w @schoolwits/parser"
+    "predev": "npm run build -w @schoolwits/parser",
+    "protect:solution-files": "node --env-file-if-exists=.env dist/scripts/protect-solution-files.js"
   },
   "dependencies": {
     "@schoolwits/parser": "*",

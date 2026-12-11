@@ -26,6 +26,8 @@
  */
 
 /** A path segment: an object key or an array index. */
+import { cleanHtml } from './clean-html.js';
+
 export type PathSegment = string | number;
 
 export interface Leaf {
@@ -283,9 +285,10 @@ export function applyEdits(content: unknown, edits: unknown): { content: unknown
 
   for (const raw of edits) {
     if (!isPlainObject(raw)) throw new EditError('Each edit must be an object.');
-    const { path, value } = raw as { path?: unknown; value?: unknown };
+    const { path, value: rawValue } = raw as { path?: unknown; value?: unknown };
     if (!Array.isArray(path)) throw new EditError('Each edit needs a path array.');
-    if (typeof value !== 'string') throw new EditError('Each edit needs a string value.');
+    if (typeof rawValue !== 'string') throw new EditError('Each edit needs a string value.');
+    let value = rawValue;
     if (value.length > MAX_VALUE_LENGTH) {
       throw new EditError(`A value exceeds ${MAX_VALUE_LENGTH} characters.`);
     }
@@ -300,6 +303,10 @@ export function applyEdits(content: unknown, edits: unknown): { content: unknown
     if (leaf.kind === 'image' && value.trim() !== '' && !/^https:\/\//.test(value)) {
       throw new EditError('A figure image must be an https:// URL.');
     }
+
+    // Every other field is shown with innerHTML: keep only the parser's own
+    // inline tags, so a saved edit can never carry a script to a student.
+    if (leaf.kind !== 'image') value = cleanHtml(value);
 
     if (value === leaf.value) continue; // no-op, do not count it
 

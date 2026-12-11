@@ -7,6 +7,7 @@
  *   /questions  edit a question, set its video       (questions.ts)
  *   /modules    save, link a question, delete        (modules.ts)
  *   /locks      show or hide solutions and videos    (locks.ts)
+ *   /syllabuses the subject catalogue                (syllabuses.ts)
  *   /uploads    the upload queue                     (../uploads/routes.ts)
  */
 import express, { Router } from "express";
@@ -21,6 +22,7 @@ import { uploadRoutes } from "../uploads/routes.js";
 import { moduleAdminRoutes } from "./modules.js";
 import { paperRoutes } from "./papers.js";
 import { questionAdminRoutes } from "./questions.js";
+import { syllabusAdminRoutes } from "./syllabuses.js";
 
 export function adminRoutes(config: Config, db: Db | null, worker: Worker | null = null): Router {
   const router = Router();
@@ -37,6 +39,7 @@ export function adminRoutes(config: Config, db: Db | null, worker: Worker | null
   router.use("/questions", questionAdminRoutes(db));
   router.use("/modules", moduleAdminRoutes(db));
   router.use("/locks", lockRoutes(db));
+  router.use("/syllabuses", syllabusAdminRoutes(db));
   router.use("/uploads", uploadRoutes(config, db, worker));
   router.use((_req, res) => void res.status(404).json({ error: "Not found" }));
   return router;

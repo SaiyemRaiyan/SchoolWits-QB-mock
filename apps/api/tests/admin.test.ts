@@ -3,7 +3,7 @@
  * parser on a real paper (fixtures/: 5054 Physics, M/J 2016, paper 22, question
  * and answers .tex as uploaded) and a scratch files folder.
  */
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -15,6 +15,7 @@ import { createApp } from "../src/app.js";
 import { loadConfig } from "../src/config.js";
 import { migrate } from "../src/db/migrate.js";
 import { createSession } from "../src/modules/auth/sessions.js";
+import { protectSolutionFiles } from "../src/modules/files/protect.js";
 
 const url = process.env.TEST_DATABASE_URL;
 const ORIGIN = "https://site.example.test";
@@ -23,6 +24,8 @@ const fixtures = join(import.meta.dirname, "fixtures");
 describe.skipIf(!url)("admin routes", () => {
   const pool = new pg.Pool({ connectionString: url });
   let filesDir = "";
+  let privateDir = "";
+  let config: ReturnType<typeof loadConfig>;
   let app: ReturnType<typeof createApp>;
   let admin = "";
   let student = "";
@@ -57,15 +60,16 @@ describe.skipIf(!url)("admin routes", () => {
     await pool.query("drop schema public cascade; create schema public");
     await migrate(url!, () => {});
     filesDir = await mkdtemp(join(tmpdir(), "sw-files-"));
-    app = createApp(
-      loadConfig({
-        NODE_ENV: "test",
-        CORS_ORIGINS: ORIGIN,
-        FILES_DIR: filesDir,
-        FILES_BASE_URL: "https://files.example.test/files",
-      }),
-      pool,
-    );
+    privateDir = await mkdtemp(join(tmpdir(), "sw-private-"));
+    config = loadConfig({
+      NODE_ENV: "test",
+      CORS_ORIGINS: ORIGIN,
+      FILES_DIR: filesDir,
+      PRIVATE_FILES_DIR: privateDir,
+      FILES_BASE_URL: "https://files.example.test/files",
+      PUBLIC_URL: "https://api.example.test",
+    });
+    app = createApp(config, pool);
     admin = await userWithSession("boss@example.com", true);
     student = await userWithSession("student@example.com", false);
     qpTex = await readFile(join(fixtures, "5054_s16_qp_22.tex"), "utf8");
@@ -74,6 +78,7 @@ describe.skipIf(!url)("admin routes", () => {
   afterAll(async () => {
     await pool.end();
     await rm(filesDir, { recursive: true, force: true });
+    await rm(privateDir, { recursive: true, force: true });
   });
 
   it("lets only admins in", async () => {
@@ -271,6 +276,69 @@ describe.skipIf(!url)("admin routes", () => {
     expect((await as(admin).put("/api/admin/locks").send({ paperKey: key })).status).toBe(400);
     expect((await as(admin).put("/api/admin/locks").send({ paperKey: "nope", video: true })).status).toBe(404);
     expect((await as(student).get("/api/admin/locks/papers")).status).toBe(403);
+  });
+
+  it("adds, edits and removes a subject in the catalogue, with plain errors", async () => {
+    expect((await as(student).get("/api/admin/syllabuses")).status).toBe(403);
+
+    const bad = await as(admin).post("/api/admin/syllabuses").send({ code: "12", title: "", qualification: "IGCSE" });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toContain("A syllabus code is four digits");
+    expect(bad.body.error).toContain("Give the subject a name.");
+
+    const added = await as(admin).post("/api/admin/syllabuses").send({ code: "0452", title: "Accounting", qualification: "IGCSE" });
+    expect(added.status).toBe(201);
+    expect(added.body).toMatchObject({ code: "0452", board: "Cambridge", paperCount: 0 });
+    expect((await as(admin).post("/api/admin/syllabuses").send({ code: "0452", title: "Again", qualification: "IGCSE" })).status).toBe(409);
+    expect((await request(app).get("/api/syllabuses")).body).toContainEqual(expect.objectContaining({ code: "0452", qualification: "IGCSE" }));
+
+    const edited = await as(admin).put("/api/admin/syllabuses/0452").send({ title: "Accounting", qualification: "IGCSE", sortOrder: 3 });
+    expect(edited.body).toMatchObject({ sortOrder: 3 });
+    expect((await as(admin).put("/api/admin/syllabuses/9999").send({ title: "X", qualification: "Y" })).status).toBe(404);
+
+    // A code papers use cannot be removed.
+    const used = (await request(app).get("/api/papers")).body[0].subjectCode as string;
+    await pool.query("insert into syllabuses (code, title, qualification) values ($1, 'Physics', 'O Level') on conflict do nothing", [used]);
+    const refused = await as(admin).delete(`/api/admin/syllabuses/${used}`);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error).toMatch(/paper/);
+
+    expect((await as(admin).delete("/api/admin/syllabuses/0452")).status).toBe(204);
+  });
+
+  it("keeps a worked solution's diagram private until the solution is shown", async () => {
+    const rel = "question-images/p1/diagram-abc.svg";
+    await mkdir(join(filesDir, "question-images/p1"), { recursive: true });
+    await writeFile(join(filesDir, rel), '<svg xmlns="http://www.w3.org/2000/svg"/>');
+    const img = `<img data-diagram src="https://files.example.test/files/${rel}" alt="Diagram">`;
+    const { rows } = await pool.query<{ id: string; content: Record<string, unknown> }>(
+      `update questions set solution_visible = false,
+         content = jsonb_set(content, '{answer}', jsonb_build_object('markScheme', '[]'::jsonb, 'workedSolution', $1::jsonb))
+       where id = (select min(id) from questions) returning id, content`,
+      [JSON.stringify([{ ref: null, heading: null, html: img }])],
+    );
+
+    const { contents, moved } = await protectSolutionFiles(config, [rows[0]!.content]);
+    expect(moved).toBe(1);
+    await pool.query("update questions set content = $2 where id = $1", [rows[0]!.id, JSON.stringify(contents[0])]);
+    expect(JSON.stringify(contents[0])).toContain(`https://api.example.test/api/files/${rel}`);
+    await expect(stat(join(filesDir, rel))).rejects.toThrow();
+    expect((await stat(join(privateDir, rel))).isFile()).toBe(true);
+
+    const locked = await request(app).get(`/api/files/${rel}`);
+    expect(locked.status).toBe(403);
+    expect(locked.body.error).toBe("This worked solution is locked.");
+    expect((await as(student).get(`/api/files/${rel}`)).status).toBe(403);
+    const forAdmin = await as(admin).get(`/api/files/${rel}`);
+    expect(forAdmin.status).toBe(200);
+    expect(forAdmin.headers["content-type"]).toContain("image/svg+xml");
+    expect(forAdmin.headers["content-security-policy"]).toContain("sandbox");
+
+    await pool.query("update questions set solution_visible = true where id = $1", [rows[0]!.id]);
+    expect((await request(app).get(`/api/files/${rel}`)).status).toBe(200);
+
+    expect((await request(app).get("/api/files/question-images/p1/..%2F..%2Fsecret.svg")).status).toBe(404);
+    expect((await request(app).get("/api/files/question-images/p1/other.svg")).status).toBe(404);
   });
 
   it("deletes a module, then a paper with its questions", async () => {

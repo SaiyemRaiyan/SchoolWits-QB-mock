@@ -11,7 +11,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 import type { Db } from "../../db.js";
-import { HttpError } from "../../http/validate.js";
+import { HttpError, zodMessage } from "../../http/validate.js";
 
 const SaveBody = z.object({
   id: z.number().int().positive().nullish(),
@@ -41,7 +41,7 @@ export function moduleAdminRoutes(db: Db): Router {
 
   router.put("/", async (req, res) => {
     const parsed = SaveBody.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+    if (!parsed.success) throw new HttpError(400, zodMessage(parsed.error));
     const m = parsed.data;
     // The builder derives topics from the picked questions, where they repeat.
     const topics = Array.from(new Set(m.topics.map((t) => t.trim()).filter(Boolean)));
@@ -117,7 +117,7 @@ export function moduleAdminRoutes(db: Db): Router {
   router.post("/:id/questions", async (req, res) => {
     const id = positiveId(req.params.id, "The module id");
     const parsed = LinkBody.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+    if (!parsed.success) throw new HttpError(400, zodMessage(parsed.error));
     const exists = await db.query(
       "select 1 from modules m, questions q where m.id = $1 and q.id = $2",
       [id, parsed.data.questionPk],

@@ -16,10 +16,20 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * A zod failure as one plain sentence for the page: each problem's message,
+ * after the field it is about ("title: A module needs a title.").
+ */
+export function zodMessage(error: z.ZodError): string {
+  return error.issues
+    .map((i) => (i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message))
+    .join(" ");
+}
+
 /** Parse req.query with a zod schema, or answer 400 with what was wrong. */
 export function parseQuery<S extends z.ZodType>(schema: S, req: Request): z.infer<S> {
   const parsed = schema.safeParse(req.query);
-  if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+  if (!parsed.success) throw new HttpError(400, zodMessage(parsed.error));
   return parsed.data;
 }
 

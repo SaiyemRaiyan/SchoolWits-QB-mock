@@ -59,6 +59,11 @@ The site never imports the parser, and the API never imports the site.
   `apps/api/src/modules/mappers.ts` removes a hidden one unless the caller is an
   admin, so every route that sends a question must go through it. Flags are
   per question (`solution_visible`, `video_visible`); `/api/admin/locks` sets them.
+  Files only worked solutions use live in `PRIVATE_FILES_DIR` and are served by
+  `/api/files`, which checks the same flag (`apps/api/src/modules/files/`).
+- **Edited text is cleaned on the server.** `applyEdits` keeps only the parser's
+  own inline tags (`packages/parser/src/edit/clean-html.ts`), because the site
+  shows content with innerHTML.
 - **The API is the security boundary.** Every UI gate (`useAuth().admin`,
   `AdminGate`) is presentation; every `/api/admin` route runs `requireAdmin`.
   The login is an httpOnly session cookie the page never sees.
